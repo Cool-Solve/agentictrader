@@ -72,19 +72,30 @@ class FundamentalsView(View):
    - `score(symbol: str, now: datetime, window_minutes: int = 60) -> SentimentView`
    - Reads `news_briefs` where `now - window_minutes <= generated_at <= now` and `symbol in tickers`.
    - Weighted by `magnitude * exp(-age_minutes / 30)` (half-life 30 min).
-   - `weighted_direction` sums `+1` for bullish, `-1` for bearish, `0.3 * sign` for mixed, 0 for neutral.
-3. **`fundamentals.py`** — thin wrapper over Upstox instrument endpoint; cache response for 1 hour per symbol.
+   - `weighted_direction` sums `+1` for bullish, `-1` for bearish, and `0` for mixed/neutral because Phase 01 briefs do not carry a directional tilt field.
+3. **`fundamentals.py`** — Upstox quote/ohlc wrapper with 1-hour cache per symbol; enriches `market_cap` + `sector` via `yfinance` because Upstox does not expose those two fields directly in the quote payload.
 
 ## Acceptance criteria
 
-- [ ] `pytest tests/test_technical.py` passes on `candles_reliance_1m.csv`:
+- [x] `pytest tests/test_technical.py` passes on `candles_reliance_1m.csv`:
   - RSI, MACD values match hand-computed reference (assert close within 1e-3).
   - MACD cross detection identifies at least one cross in the fixture at the expected bar.
-- [ ] `pytest tests/test_sentiment.py` passes on `briefs_hdfcbank.json`:
+- [x] `pytest tests/test_sentiment.py` passes on `briefs_hdfcbank.json`:
   - Weighted direction computed correctly for a known mix of 3 bullish + 1 bearish briefs.
   - Empty window returns `SentimentView` with `n_briefs=0` and `score=0.0` (no divide-by-zero).
-- [ ] `pytest tests/test_fundamentals.py` passes with mocked Upstox responses; cache hit on second call is asserted.
-- [ ] `python -m src.signals.technical --symbol RELIANCE` (CLI smoke) prints a `TechnicalView` for the latest live candles.
+- [x] `pytest tests/test_fundamentals.py` passes with mocked Upstox responses; cache hit on second call is asserted.
+- [x] `python -m src.signals.technical --symbol RELIANCE` (CLI smoke) prints a `TechnicalView` for the latest live candles.
+- [x] `RUN_LIVE_API_TESTS=1 uv run pytest tests/tools/test_live_tools.py -m network` covers live technical + fundamentals smokes on April 13, 2026.
+- [x] Manual real-world sentiment check completed on April 13, 2026 by fetching a live Marketaux headline, generating a fresh `NewsBrief`, inserting it into SQLite, and verifying `python -m src.signals.sentiment --symbol TCS --window-minutes 240` returned a non-zero `SentimentView`.
+
+## Verification notes
+
+- Verified on April 13, 2026 with `uv run pytest`, `uv run pytest tests/test_technical.py tests/test_sentiment.py tests/test_fundamentals.py`, and `RUN_LIVE_API_TESTS=1 uv run pytest tests/tools/test_live_tools.py -m network`.
+- Live CLI smoke confirmed on April 13, 2026:
+  - `uv run python -m src.signals.technical --symbol RELIANCE`
+  - `uv run python -m src.signals.fundamentals --symbol RELIANCE`
+  - `uv run python -m src.signals.sentiment --symbol TCS --window-minutes 240`
+- `UpstoxClient` now resolves real equity `instrument_key`s from the Upstox NSE instrument master file, so live candle/quote flows do not depend on a hand-maintained `UPSTOX_SYMBOL_MAP`.
 
 ## Reference
 - [`PLAN.md`](../PLAN.md) § "Phase 2 — Signal Workers"

@@ -1,0 +1,4532 @@
+{
+  "cached_at": "2026-04-13T06:55:12.882687+00:00",
+  "value": {
+    "provider": "nselib",
+    "value": {
+      "block": [
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "DELHIVERY",
+          "SecurityName": "Delhivery Limited",
+          "ClientName": "ALPHAMINE ABSOLUTE RETURN FUND",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "5,70,000",
+          "TradePrice/Wght.Avg.Price": 442.0,
+          "Remarks": NaN
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "DELHIVERY",
+          "SecurityName": "Delhivery Limited",
+          "ClientName": "BNP PARIBAS FINANCIAL MARKETS",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "11,40,000",
+          "TradePrice/Wght.Avg.Price": 442.0,
+          "Remarks": NaN
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "DELHIVERY",
+          "SecurityName": "Delhivery Limited",
+          "ClientName": "EDELWEISS MUTUAL FUND",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "5,70,000",
+          "TradePrice/Wght.Avg.Price": 442.0,
+          "Remarks": NaN
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "DELHIVERY",
+          "SecurityName": "Delhivery Limited",
+          "ClientName": "ICICI PRUDENTIAL LIFE INSURANCE COMPANY LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "5,70,000",
+          "TradePrice/Wght.Avg.Price": 442.0,
+          "Remarks": NaN
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "DELHIVERY",
+          "SecurityName": "Delhivery Limited",
+          "ClientName": "NEXUS OPPORTUNITY FUND LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "15,62,917",
+          "TradePrice/Wght.Avg.Price": 442.0,
+          "Remarks": NaN
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "DELHIVERY",
+          "SecurityName": "Delhivery Limited",
+          "ClientName": "NEXUS VENTURES III LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "1,04,37,083",
+          "TradePrice/Wght.Avg.Price": 442.0,
+          "Remarks": NaN
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "DELHIVERY",
+          "SecurityName": "Delhivery Limited",
+          "ClientName": "NIPPON INDIA MUTUAL FUND",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "45,75,000",
+          "TradePrice/Wght.Avg.Price": 442.0,
+          "Remarks": NaN
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "DELHIVERY",
+          "SecurityName": "Delhivery Limited",
+          "ClientName": "SBI MUTUAL FUND",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "45,75,000",
+          "TradePrice/Wght.Avg.Price": 442.0,
+          "Remarks": NaN
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "JINDALPOLY",
+          "SecurityName": "Jindal Poly Films Limited",
+          "ClientName": "M PRASAD & CO LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "7,70,036",
+          "TradePrice/Wght.Avg.Price": 894.0,
+          "Remarks": NaN
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "JINDALPOLY",
+          "SecurityName": "Jindal Poly Films Limited",
+          "ClientName": "MACE VENTURE",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "2,85,000",
+          "TradePrice/Wght.Avg.Price": 894.0,
+          "Remarks": NaN
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "JINDALPOLY",
+          "SecurityName": "Jindal Poly Films Limited",
+          "ClientName": "SEETHA KUMARI .",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "10,55,036",
+          "TradePrice/Wght.Avg.Price": 894.0,
+          "Remarks": NaN
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "UFLEX",
+          "SecurityName": "UFLEX Limited",
+          "ClientName": "FIRST WATER FUND",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "7,50,000",
+          "TradePrice/Wght.Avg.Price": 340.0,
+          "Remarks": NaN
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "UFLEX",
+          "SecurityName": "UFLEX Limited",
+          "ClientName": "K2 FAMILY PRIVATE TRUST",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "7,50,000",
+          "TradePrice/Wght.Avg.Price": 340.0,
+          "Remarks": NaN
+        }
+      ],
+      "bulk": [
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "ACETEC",
+          "SecurityName": "Acetech E-Commerce Ltd",
+          "ClientName": "ARIHANT CAPITAL MARKETS LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "1,36,800",
+          "TradePrice/Wght.Avg.Price": "136.90",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "ACETEC",
+          "SecurityName": "Acetech E-Commerce Ltd",
+          "ClientName": "ARIHANT CAPITAL MARKETS LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "2,66,400",
+          "TradePrice/Wght.Avg.Price": "128.99",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "ACETEC",
+          "SecurityName": "Acetech E-Commerce Ltd",
+          "ClientName": "BALAJI WHITE CEMENT PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "2,64,000",
+          "TradePrice/Wght.Avg.Price": "129.00",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "ACETEC",
+          "SecurityName": "Acetech E-Commerce Ltd",
+          "ClientName": "DILIP RAMANLAL DOSHI",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "1,34,400",
+          "TradePrice/Wght.Avg.Price": "136.95",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "AGIIL",
+          "SecurityName": "Agi Infra Limited",
+          "ClientName": "ARIHANT CAPITAL MARKETS LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "19,25,566",
+          "TradePrice/Wght.Avg.Price": "310.01",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "AGIIL",
+          "SecurityName": "Agi Infra Limited",
+          "ClientName": "ARIHANT CAPITAL MARKETS LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "19,64,201",
+          "TradePrice/Wght.Avg.Price": "311.28",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "AGIIL",
+          "SecurityName": "Agi Infra Limited",
+          "ClientName": "ARTHKUMBH VENTURES LLP",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "7,68,000",
+          "TradePrice/Wght.Avg.Price": "311.34",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "AGIIL",
+          "SecurityName": "Agi Infra Limited",
+          "ClientName": "BEACON STONE CAPITAL VCC - BEACON STONE I",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "7,97,000",
+          "TradePrice/Wght.Avg.Price": "310.00",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "AMIRCHAND",
+          "SecurityName": "Amir Chand Jag Kum (E) L",
+          "ClientName": "ISHAAN TRADEFIN LLP",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "3,22,385",
+          "TradePrice/Wght.Avg.Price": "162.21",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "AMIRCHAND",
+          "SecurityName": "Amir Chand Jag Kum (E) L",
+          "ClientName": "ISHAAN TRADEFIN LLP",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "25,00,235",
+          "TradePrice/Wght.Avg.Price": "162.07",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "AMIRCHAND",
+          "SecurityName": "Amir Chand Jag Kum (E) L",
+          "ClientName": "JAIMIN KAILASH GUPTA",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "11,50,000",
+          "TradePrice/Wght.Avg.Price": "162.00",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "AMIRCHAND",
+          "SecurityName": "Amir Chand Jag Kum (E) L",
+          "ClientName": "MANSI SHARE AND STOCK BROKING PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "8,16,559",
+          "TradePrice/Wght.Avg.Price": "162.00",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "AMIRCHAND",
+          "SecurityName": "Amir Chand Jag Kum (E) L",
+          "ClientName": "MANSI SHARE AND STOCK BROKING PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "13,59,528",
+          "TradePrice/Wght.Avg.Price": "162.40",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "AMIRCHAND",
+          "SecurityName": "Amir Chand Jag Kum (E) L",
+          "ClientName": "NEO APEX SHARE BROKING SERVICES LLP",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "3,80,800",
+          "TradePrice/Wght.Avg.Price": "162.00",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "AMIRCHAND",
+          "SecurityName": "Amir Chand Jag Kum (E) L",
+          "ClientName": "NEO APEX SHARE BROKING SERVICES LLP",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "7,50,000",
+          "TradePrice/Wght.Avg.Price": "162.00",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "ARUNAYA",
+          "SecurityName": "Arunaya Organics Limited",
+          "ClientName": "MNM STOCK BROKING PVT LTD",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "1,08,000",
+          "TradePrice/Wght.Avg.Price": "15.40",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "ATALREAL",
+          "SecurityName": "Atal Realtech Limited",
+          "ClientName": "BULLPULSE MARKETEDGE PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "7,00,000",
+          "TradePrice/Wght.Avg.Price": "24.51",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "ATALREAL",
+          "SecurityName": "Atal Realtech Limited",
+          "ClientName": "BULLPULSE MARKETEDGE PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "7,00,000",
+          "TradePrice/Wght.Avg.Price": "24.46",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "ATALREAL",
+          "SecurityName": "Atal Realtech Limited",
+          "ClientName": "HJS SECURITIES PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "7,85,000",
+          "TradePrice/Wght.Avg.Price": "24.53",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "ATALREAL",
+          "SecurityName": "Atal Realtech Limited",
+          "ClientName": "HJS SECURITIES PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "7,85,000",
+          "TradePrice/Wght.Avg.Price": "24.53",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "AUSL",
+          "SecurityName": "Aditya Ultra Steel Ltd",
+          "ClientName": "ASHOKBHAI MADHUBHAI KORAT",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "1,48,000",
+          "TradePrice/Wght.Avg.Price": "17.70",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "BANKA",
+          "SecurityName": "Banka BioLoo Limited",
+          "ClientName": "KUSUM K ANAM",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "60,000",
+          "TradePrice/Wght.Avg.Price": "50.16",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "CKKRETAIL",
+          "SecurityName": "C K K Retail Mart Limited",
+          "ClientName": "CRAFT EMERGING MARKET FUND PCC- CITADEL CAPITAL FUND",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "3,54,400",
+          "TradePrice/Wght.Avg.Price": "125.00",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "CKKRETAIL",
+          "SecurityName": "C K K Retail Mart Limited",
+          "ClientName": "JAGID VANITABEN RAJENDRAPRASAD",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "1,61,600",
+          "TradePrice/Wght.Avg.Price": "125.01",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "EASTSILK",
+          "SecurityName": "Eastern Silk Indust. Ltd.",
+          "ClientName": "BAUMANN DEKOR PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "84,338",
+          "TradePrice/Wght.Avg.Price": "60.42",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "EASTSILK",
+          "SecurityName": "Eastern Silk Indust. Ltd.",
+          "ClientName": "KHUSHBU ANKURKUMAR KHAMBHOLJA",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "33,241",
+          "TradePrice/Wght.Avg.Price": "60.42",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "GANECOS",
+          "SecurityName": "Ganesha Ecosphere Limited",
+          "ClientName": "HRTI PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "3,64,284",
+          "TradePrice/Wght.Avg.Price": "1,105.19",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "GANECOS",
+          "SecurityName": "Ganesha Ecosphere Limited",
+          "ClientName": "HRTI PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "3,69,783",
+          "TradePrice/Wght.Avg.Price": "1,104.26",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "GANECOS",
+          "SecurityName": "Ganesha Ecosphere Limited",
+          "ClientName": "IRAGE BROKING SERVICES LLP",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "97,740",
+          "TradePrice/Wght.Avg.Price": "1,107.87",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "GANECOS",
+          "SecurityName": "Ganesha Ecosphere Limited",
+          "ClientName": "IRAGE BROKING SERVICES LLP",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "1,52,797",
+          "TradePrice/Wght.Avg.Price": "1,105.65",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "GANECOS",
+          "SecurityName": "Ganesha Ecosphere Limited",
+          "ClientName": "JUNOMONETA FINSOL PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "2,66,993",
+          "TradePrice/Wght.Avg.Price": "1,105.47",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "GANECOS",
+          "SecurityName": "Ganesha Ecosphere Limited",
+          "ClientName": "JUNOMONETA FINSOL PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "2,67,423",
+          "TradePrice/Wght.Avg.Price": "1,106.36",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "GANECOS",
+          "SecurityName": "Ganesha Ecosphere Limited",
+          "ClientName": "NK SECURITIES RESEARCH PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "1,82,759",
+          "TradePrice/Wght.Avg.Price": "1,109.23",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "GANECOS",
+          "SecurityName": "Ganesha Ecosphere Limited",
+          "ClientName": "NK SECURITIES RESEARCH PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "1,82,759",
+          "TradePrice/Wght.Avg.Price": "1,108.84",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "GANECOS",
+          "SecurityName": "Ganesha Ecosphere Limited",
+          "ClientName": "PUMA SECURITIES",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "1,37,241",
+          "TradePrice/Wght.Avg.Price": "1,107.90",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "GANECOS",
+          "SecurityName": "Ganesha Ecosphere Limited",
+          "ClientName": "PUMA SECURITIES",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "1,37,241",
+          "TradePrice/Wght.Avg.Price": "1,107.12",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "GANECOS",
+          "SecurityName": "Ganesha Ecosphere Limited",
+          "ClientName": "QE SECURITIES LLP",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "1,34,260",
+          "TradePrice/Wght.Avg.Price": "1,106.20",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "GANECOS",
+          "SecurityName": "Ganesha Ecosphere Limited",
+          "ClientName": "QE SECURITIES LLP",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "1,34,484",
+          "TradePrice/Wght.Avg.Price": "1,106.54",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "HITECH",
+          "SecurityName": "Hi-Tech Pipes Limited",
+          "ClientName": "PRIME INDIA POLYMIX PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "2,000",
+          "TradePrice/Wght.Avg.Price": "79.29",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "HITECH",
+          "SecurityName": "Hi-Tech Pipes Limited",
+          "ClientName": "PRIME INDIA POLYMIX PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "11,46,283",
+          "TradePrice/Wght.Avg.Price": "79.39",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "JARO",
+          "SecurityName": "Jaro Ins of Tec Mg N Re L",
+          "ClientName": "NIDHI KETAN PATEL",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "2,00,000",
+          "TradePrice/Wght.Avg.Price": "438.20",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "JARO",
+          "SecurityName": "Jaro Ins of Tec Mg N Re L",
+          "ClientName": "SETU SECURITIES PVT LTD",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "1,50,000",
+          "TradePrice/Wght.Avg.Price": "437.62",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "MARKOLINES",
+          "SecurityName": "Markolines Pavement Tec L",
+          "ClientName": "VISTAAR TRADING SERVICE PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "1,13,995",
+          "TradePrice/Wght.Avg.Price": "154.36",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "MARKOLINES",
+          "SecurityName": "Markolines Pavement Tec L",
+          "ClientName": "VISTAAR TRADING SERVICE PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "1,15,095",
+          "TradePrice/Wght.Avg.Price": "154.14",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "OLIL",
+          "SecurityName": "Oneclick Logistics Ind L",
+          "ClientName": "AFFLUENCE GEMS PRIVATELIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "1,28,000",
+          "TradePrice/Wght.Avg.Price": "319.97",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "ONELIFECAP",
+          "SecurityName": "Onelife Cap Advisors Ltd",
+          "ClientName": "S K MERCANTILE CREDIT PVT LTD  .",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "2,00,000",
+          "TradePrice/Wght.Avg.Price": "15.00",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "ONELIFECAP",
+          "SecurityName": "Onelife Cap Advisors Ltd",
+          "ClientName": "SAHAJ TRADING AGENCY",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "8,79,750",
+          "TradePrice/Wght.Avg.Price": "15.00",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "ONELIFECAP",
+          "SecurityName": "Onelife Cap Advisors Ltd",
+          "ClientName": "TARGET VINCOM PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "3,50,000",
+          "TradePrice/Wght.Avg.Price": "15.00",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "OSIAHYPER",
+          "SecurityName": "Osia Hyper Retail Ltd",
+          "ClientName": "SACHIN GOVINDLAL MODI",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "22,77,041",
+          "TradePrice/Wght.Avg.Price": "3.35",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "RAJTV",
+          "SecurityName": "Raj Television Network Li",
+          "ClientName": "MOOLCHAND KIRAN KUMAR JAIN",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "2,87,705",
+          "TradePrice/Wght.Avg.Price": "29.96",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "RNBDENIMS",
+          "SecurityName": "R&B Denims Limited",
+          "ClientName": "NEO APEX SHARE BROKING SERVICES LLP",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "10,00,000",
+          "TradePrice/Wght.Avg.Price": "18.44",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "RPSGVENT",
+          "SecurityName": "RPSG VENTURES LIMITED",
+          "ClientName": "HRTI PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "3,90,338",
+          "TradePrice/Wght.Avg.Price": "1,078.11",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "RPSGVENT",
+          "SecurityName": "RPSG VENTURES LIMITED",
+          "ClientName": "HRTI PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "4,30,926",
+          "TradePrice/Wght.Avg.Price": "1,079.15",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "RPSGVENT",
+          "SecurityName": "RPSG VENTURES LIMITED",
+          "ClientName": "JUNOMONETA FINSOL PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "3,28,880",
+          "TradePrice/Wght.Avg.Price": "1,074.75",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "RPSGVENT",
+          "SecurityName": "RPSG VENTURES LIMITED",
+          "ClientName": "JUNOMONETA FINSOL PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "3,32,227",
+          "TradePrice/Wght.Avg.Price": "1,075.35",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "RPSGVENT",
+          "SecurityName": "RPSG VENTURES LIMITED",
+          "ClientName": "NK SECURITIES RESEARCH PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "2,41,996",
+          "TradePrice/Wght.Avg.Price": "1,076.17",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "RPSGVENT",
+          "SecurityName": "RPSG VENTURES LIMITED",
+          "ClientName": "NK SECURITIES RESEARCH PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "2,43,026",
+          "TradePrice/Wght.Avg.Price": "1,076.87",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "SANSTAR",
+          "SecurityName": "Sanstar Limited",
+          "ClientName": "ATMAN INVESTMENTS PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "10,00,000",
+          "TradePrice/Wght.Avg.Price": "77.30",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "SANSTAR",
+          "SecurityName": "Sanstar Limited",
+          "ClientName": "SAHAJ SECURITIES LLP",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "10,00,000",
+          "TradePrice/Wght.Avg.Price": "77.30",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "SENCO",
+          "SecurityName": "Senco Gold Limited",
+          "ClientName": "MICROCURVES TRADING PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "21,11,494",
+          "TradePrice/Wght.Avg.Price": "324.83",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "SENCO",
+          "SecurityName": "Senco Gold Limited",
+          "ClientName": "MICROCURVES TRADING PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "21,11,494",
+          "TradePrice/Wght.Avg.Price": "324.68",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "SENCO",
+          "SecurityName": "Senco Gold Limited",
+          "ClientName": "NK SECURITIES RESEARCH PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "12,81,200",
+          "TradePrice/Wght.Avg.Price": "322.94",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "SENCO",
+          "SecurityName": "Senco Gold Limited",
+          "ClientName": "NK SECURITIES RESEARCH PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "12,81,203",
+          "TradePrice/Wght.Avg.Price": "323.06",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "SILGO",
+          "SecurityName": "Silgo Retail Limited",
+          "ClientName": "GOLDENDUNES BUILDERS AND DEVELOPERS PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "2,39,900",
+          "TradePrice/Wght.Avg.Price": "74.46",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "SILGO",
+          "SecurityName": "Silgo Retail Limited",
+          "ClientName": "LIMITED NAI NATH COMMODITIES PRIVATE",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "2,20,000",
+          "TradePrice/Wght.Avg.Price": "74.52",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "STRIDERS",
+          "SecurityName": "Striders Impex Limited",
+          "ClientName": "LE MERITE EXPORTS LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "1,26,400",
+          "TradePrice/Wght.Avg.Price": "65.45",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "STRIDERS",
+          "SecurityName": "Striders Impex Limited",
+          "ClientName": "LONGTHRIVE CAPITAL VCC - TRENDVIEW CAPITAL FUND",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "96,000",
+          "TradePrice/Wght.Avg.Price": "67.00",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "STRIDERS",
+          "SecurityName": "Striders Impex Limited",
+          "ClientName": "UPSURGE OPPORTUNITIES FUND 1",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "1,39,200",
+          "TradePrice/Wght.Avg.Price": "67.00",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "UCL",
+          "SecurityName": "Ushanti Colour Chem Ltd",
+          "ClientName": "ORVANTA CORPORATION LLP",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "1,94,000",
+          "TradePrice/Wght.Avg.Price": "88.00",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "UCL",
+          "SecurityName": "Ushanti Colour Chem Ltd",
+          "ClientName": "RISING CORPORATION LLP",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "1,38,000",
+          "TradePrice/Wght.Avg.Price": "88.00",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "UCL",
+          "SecurityName": "Ushanti Colour Chem Ltd",
+          "ClientName": "SERA INVESTMENTS & FINANCE INDIA LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "82,000",
+          "TradePrice/Wght.Avg.Price": "88.00",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "UCL",
+          "SecurityName": "Ushanti Colour Chem Ltd",
+          "ClientName": "SILKON TRADES LLP",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "1,40,000",
+          "TradePrice/Wght.Avg.Price": "88.00",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "UCL",
+          "SecurityName": "Ushanti Colour Chem Ltd",
+          "ClientName": "VIRAJ VARUN SHETH",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "98,000",
+          "TradePrice/Wght.Avg.Price": "88.00",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "VMART",
+          "SecurityName": "Vmart Retail Ltd",
+          "ClientName": "DIPAN MEHTA COMMODITIES PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "6,05,147",
+          "TradePrice/Wght.Avg.Price": "600.49",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "VMART",
+          "SecurityName": "Vmart Retail Ltd",
+          "ClientName": "DIPAN MEHTA COMMODITIES PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "6,06,047",
+          "TradePrice/Wght.Avg.Price": "601.81",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "VMART",
+          "SecurityName": "Vmart Retail Ltd",
+          "ClientName": "ELIXIR WEALTH MANAGEMENT PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "9,35,089",
+          "TradePrice/Wght.Avg.Price": "601.93",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "VMART",
+          "SecurityName": "Vmart Retail Ltd",
+          "ClientName": "ELIXIR WEALTH MANAGEMENT PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "9,42,422",
+          "TradePrice/Wght.Avg.Price": "601.14",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "VMART",
+          "SecurityName": "Vmart Retail Ltd",
+          "ClientName": "HRTI PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "5,77,757",
+          "TradePrice/Wght.Avg.Price": "602.16",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "VMART",
+          "SecurityName": "Vmart Retail Ltd",
+          "ClientName": "HRTI PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "5,85,443",
+          "TradePrice/Wght.Avg.Price": "603.42",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "VMART",
+          "SecurityName": "Vmart Retail Ltd",
+          "ClientName": "IRAGE BROKING SERVICES LLP",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "8,78,467",
+          "TradePrice/Wght.Avg.Price": "607.66",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "VMART",
+          "SecurityName": "Vmart Retail Ltd",
+          "ClientName": "IRAGE BROKING SERVICES LLP",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "10,94,990",
+          "TradePrice/Wght.Avg.Price": "608.21",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "VMART",
+          "SecurityName": "Vmart Retail Ltd",
+          "ClientName": "JUMP TRADING FINANCIAL INDIA PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "9,22,836",
+          "TradePrice/Wght.Avg.Price": "610.82",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "VMART",
+          "SecurityName": "Vmart Retail Ltd",
+          "ClientName": "JUMP TRADING FINANCIAL INDIA PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "9,22,836",
+          "TradePrice/Wght.Avg.Price": "610.06",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "VMART",
+          "SecurityName": "Vmart Retail Ltd",
+          "ClientName": "JUNOMONETA FINSOL PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "19,21,806",
+          "TradePrice/Wght.Avg.Price": "605.84",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "VMART",
+          "SecurityName": "Vmart Retail Ltd",
+          "ClientName": "JUNOMONETA FINSOL PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "19,23,113",
+          "TradePrice/Wght.Avg.Price": "606.18",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "VMART",
+          "SecurityName": "Vmart Retail Ltd",
+          "ClientName": "MARWADI CHANDARANA INTERMEDIARIES BROKERS PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "4,47,016",
+          "TradePrice/Wght.Avg.Price": "606.97",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "VMART",
+          "SecurityName": "Vmart Retail Ltd",
+          "ClientName": "MARWADI CHANDARANA INTERMEDIARIES BROKERS PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "4,47,016",
+          "TradePrice/Wght.Avg.Price": "610.42",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "VMART",
+          "SecurityName": "Vmart Retail Ltd",
+          "ClientName": "MICROCURVES TRADING PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "9,77,325",
+          "TradePrice/Wght.Avg.Price": "600.23",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "VMART",
+          "SecurityName": "Vmart Retail Ltd",
+          "ClientName": "MICROCURVES TRADING PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "9,77,325",
+          "TradePrice/Wght.Avg.Price": "600.42",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "VMART",
+          "SecurityName": "Vmart Retail Ltd",
+          "ClientName": "MUSIGMA SECURITIES",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "4,81,148",
+          "TradePrice/Wght.Avg.Price": "610.81",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "VMART",
+          "SecurityName": "Vmart Retail Ltd",
+          "ClientName": "MUSIGMA SECURITIES",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "4,81,148",
+          "TradePrice/Wght.Avg.Price": "611.25",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "VMART",
+          "SecurityName": "Vmart Retail Ltd",
+          "ClientName": "NK SECURITIES RESEARCH PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "22,35,596",
+          "TradePrice/Wght.Avg.Price": "608.04",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "VMART",
+          "SecurityName": "Vmart Retail Ltd",
+          "ClientName": "NK SECURITIES RESEARCH PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "22,35,608",
+          "TradePrice/Wght.Avg.Price": "608.31",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "VMART",
+          "SecurityName": "Vmart Retail Ltd",
+          "ClientName": "QE SECURITIES LLP",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "7,14,751",
+          "TradePrice/Wght.Avg.Price": "604.04",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "VMART",
+          "SecurityName": "Vmart Retail Ltd",
+          "ClientName": "QE SECURITIES LLP",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "7,21,273",
+          "TradePrice/Wght.Avg.Price": "604.17",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "VMART",
+          "SecurityName": "Vmart Retail Ltd",
+          "ClientName": "QICAP MARKETS LLP",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "5,40,492",
+          "TradePrice/Wght.Avg.Price": "606.15",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "VMART",
+          "SecurityName": "Vmart Retail Ltd",
+          "ClientName": "QICAP MARKETS LLP",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "5,40,492",
+          "TradePrice/Wght.Avg.Price": "606.38",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "VMART",
+          "SecurityName": "Vmart Retail Ltd",
+          "ClientName": "TWO ROADS TRADING PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "4,37,671",
+          "TradePrice/Wght.Avg.Price": "610.12",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "VMART",
+          "SecurityName": "Vmart Retail Ltd",
+          "ClientName": "TWO ROADS TRADING PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "4,37,671",
+          "TradePrice/Wght.Avg.Price": "610.42",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "WEL",
+          "SecurityName": "Wonder Electricals Ltd",
+          "ClientName": "JUNOMONETA FINSOL PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "8,34,915",
+          "TradePrice/Wght.Avg.Price": "80.49",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "WEL",
+          "SecurityName": "Wonder Electricals Ltd",
+          "ClientName": "JUNOMONETA FINSOL PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "8,43,347",
+          "TradePrice/Wght.Avg.Price": "80.46",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "WEL",
+          "SecurityName": "Wonder Electricals Ltd",
+          "ClientName": "NK SECURITIES RESEARCH PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "7,44,536",
+          "TradePrice/Wght.Avg.Price": "80.52",
+          "Remarks": "-"
+        },
+        {
+          "Date": "06-APR-2026",
+          "Symbol": "WEL",
+          "SecurityName": "Wonder Electricals Ltd",
+          "ClientName": "NK SECURITIES RESEARCH PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "7,44,824",
+          "TradePrice/Wght.Avg.Price": "80.59",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "AARTECH",
+          "SecurityName": "Aartech Solonics Limited",
+          "ClientName": "FORTUNE MONEY CONTROL PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "2,00,000",
+          "TradePrice/Wght.Avg.Price": "44.47",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "AARTECH",
+          "SecurityName": "Aartech Solonics Limited",
+          "ClientName": "LAXMI VYANKATESH ENTERPRISES",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "1,89,784",
+          "TradePrice/Wght.Avg.Price": "44.50",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "AGIIL",
+          "SecurityName": "Agi Infra Limited",
+          "ClientName": "ARIHANT CAPITAL MARKETS LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "12,32,404",
+          "TradePrice/Wght.Avg.Price": "313.48",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "AGIIL",
+          "SecurityName": "Agi Infra Limited",
+          "ClientName": "ARIHANT CAPITAL MARKETS LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "12,44,078",
+          "TradePrice/Wght.Avg.Price": "313.16",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "ARIS",
+          "SecurityName": "Arisinfra Solutions Ltd",
+          "ClientName": "NEOMILE CORPORATE ADVISORY LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "4,93,395",
+          "TradePrice/Wght.Avg.Price": "106.50",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "ARIS",
+          "SecurityName": "Arisinfra Solutions Ltd",
+          "ClientName": "NEOMILE GROWTH FUND-SERIES I",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "5,00,000",
+          "TradePrice/Wght.Avg.Price": "106.50",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "ATALREAL",
+          "SecurityName": "Atal Realtech Limited",
+          "ClientName": "ALTIZEN VENTURES LLP",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "5,88,918",
+          "TradePrice/Wght.Avg.Price": "24.07",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "ATALREAL",
+          "SecurityName": "Atal Realtech Limited",
+          "ClientName": "ALTIZEN VENTURES LLP",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "9,48,918",
+          "TradePrice/Wght.Avg.Price": "24.05",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "CELLO",
+          "SecurityName": "Cello World Limited",
+          "ClientName": "GOLDMAN SACHS FUNDS - GOLDMAN SACHS INDIA EQUITY PORTFOLIO",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "13,82,889",
+          "TradePrice/Wght.Avg.Price": "401.00",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "CONFIPET",
+          "SecurityName": "Confidence Petro Ind Ltd.",
+          "ClientName": "HRTI PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "15,82,165",
+          "TradePrice/Wght.Avg.Price": "58.42",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "CONFIPET",
+          "SecurityName": "Confidence Petro Ind Ltd.",
+          "ClientName": "HRTI PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "17,47,496",
+          "TradePrice/Wght.Avg.Price": "58.63",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "DURLAX",
+          "SecurityName": "Durlax Top Surface Ltd",
+          "ClientName": "VISHAL MAHESH WAGHELA",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "1,52,000",
+          "TradePrice/Wght.Avg.Price": "47.41",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "EXIMROUTES",
+          "SecurityName": "Exim Routes Limited",
+          "ClientName": "EXPERTPRO REALTY PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "5,80,800",
+          "TradePrice/Wght.Avg.Price": "137.75",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "EXIMROUTES",
+          "SecurityName": "Exim Routes Limited",
+          "ClientName": "PINE OAK GLOBAL FUND",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "7,64,800",
+          "TradePrice/Wght.Avg.Price": "137.84",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "FALCONTECH",
+          "SecurityName": "Falcon Technoproj Ind Ltd",
+          "ClientName": "SHRISHTI AGRAWAL",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "2,400",
+          "TradePrice/Wght.Avg.Price": "11.95",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "FALCONTECH",
+          "SecurityName": "Falcon Technoproj Ind Ltd",
+          "ClientName": "SHRISHTI AGRAWAL",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "30,000",
+          "TradePrice/Wght.Avg.Price": "12.63",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "FIRSTCRY",
+          "SecurityName": "Brainbees Solutions Ltd",
+          "ClientName": "HRTI PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "30,69,572",
+          "TradePrice/Wght.Avg.Price": "254.87",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "FIRSTCRY",
+          "SecurityName": "Brainbees Solutions Ltd",
+          "ClientName": "HRTI PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "31,96,452",
+          "TradePrice/Wght.Avg.Price": "252.59",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "FIRSTCRY",
+          "SecurityName": "Brainbees Solutions Ltd",
+          "ClientName": "MICROCURVES TRADING PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "31,99,352",
+          "TradePrice/Wght.Avg.Price": "255.79",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "FIRSTCRY",
+          "SecurityName": "Brainbees Solutions Ltd",
+          "ClientName": "MICROCURVES TRADING PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "31,99,352",
+          "TradePrice/Wght.Avg.Price": "255.94",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "GALLANTT",
+          "SecurityName": "Gallantt Ispat Limited",
+          "ClientName": "NK SECURITIES RESEARCH PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "15,98,759",
+          "TradePrice/Wght.Avg.Price": "641.81",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "GALLANTT",
+          "SecurityName": "Gallantt Ispat Limited",
+          "ClientName": "NK SECURITIES RESEARCH PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "15,98,759",
+          "TradePrice/Wght.Avg.Price": "641.44",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "GSPCROP",
+          "SecurityName": "GSP Crop Science Limited",
+          "ClientName": "LONGTHRIVE CAPITAL VCC - GAMMA VIEW FUNDS",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "2,50,000",
+          "TradePrice/Wght.Avg.Price": "388.25",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "GSPCROP",
+          "SecurityName": "GSP Crop Science Limited",
+          "ClientName": "PSL LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "2,50,000",
+          "TradePrice/Wght.Avg.Price": "388.29",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "ICRA",
+          "SecurityName": "ICRA Limited",
+          "ClientName": "NIPPON INDIA MUTUAL FUND",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "72,333",
+          "TradePrice/Wght.Avg.Price": "5,075.00",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "INDOBORAX",
+          "SecurityName": "Indo Borax & Chemical Ltd",
+          "ClientName": "RAJASTHAN GLOBAL SECURITIES PVT LTD",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "1,62,134",
+          "TradePrice/Wght.Avg.Price": "253.97",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "JALAN",
+          "SecurityName": "Jalan Transolu. India Ltd",
+          "ClientName": "PINAKI SOLUTIONS LLP",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "75,000",
+          "TradePrice/Wght.Avg.Price": "1.75",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "JINDRILL",
+          "SecurityName": "Jindal Drilling And Indus",
+          "ClientName": "HRTI PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "2,02,390",
+          "TradePrice/Wght.Avg.Price": "549.54",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "JINDRILL",
+          "SecurityName": "Jindal Drilling And Indus",
+          "ClientName": "HRTI PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "2,17,049",
+          "TradePrice/Wght.Avg.Price": "543.66",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "JINDRILL",
+          "SecurityName": "Jindal Drilling And Indus",
+          "ClientName": "IRAGE BROKING SERVICES LLP",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "1,46,104",
+          "TradePrice/Wght.Avg.Price": "558.54",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "JINDRILL",
+          "SecurityName": "Jindal Drilling And Indus",
+          "ClientName": "IRAGE BROKING SERVICES LLP",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "1,77,790",
+          "TradePrice/Wght.Avg.Price": "560.82",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "JINDRILL",
+          "SecurityName": "Jindal Drilling And Indus",
+          "ClientName": "JUNOMONETA FINSOL PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "2,21,178",
+          "TradePrice/Wght.Avg.Price": "551.30",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "JINDRILL",
+          "SecurityName": "Jindal Drilling And Indus",
+          "ClientName": "JUNOMONETA FINSOL PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "2,22,322",
+          "TradePrice/Wght.Avg.Price": "551.44",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "JINDRILL",
+          "SecurityName": "Jindal Drilling And Indus",
+          "ClientName": "MATHISYS ADVISORS LLP",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "1,73,567",
+          "TradePrice/Wght.Avg.Price": "549.04",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "JINDRILL",
+          "SecurityName": "Jindal Drilling And Indus",
+          "ClientName": "MATHISYS ADVISORS LLP",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "1,73,574",
+          "TradePrice/Wght.Avg.Price": "546.05",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "JINDRILL",
+          "SecurityName": "Jindal Drilling And Indus",
+          "ClientName": "MICROCURVES TRADING PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "1,79,780",
+          "TradePrice/Wght.Avg.Price": "558.20",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "JINDRILL",
+          "SecurityName": "Jindal Drilling And Indus",
+          "ClientName": "MICROCURVES TRADING PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "1,79,780",
+          "TradePrice/Wght.Avg.Price": "558.70",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "JINDRILL",
+          "SecurityName": "Jindal Drilling And Indus",
+          "ClientName": "NK SECURITIES RESEARCH PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "2,45,039",
+          "TradePrice/Wght.Avg.Price": "558.32",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "JINDRILL",
+          "SecurityName": "Jindal Drilling And Indus",
+          "ClientName": "NK SECURITIES RESEARCH PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "2,45,039",
+          "TradePrice/Wght.Avg.Price": "557.97",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "LIKHITHA",
+          "SecurityName": "Likhitha Infrastruc Ltd",
+          "ClientName": "EARNEST SHIPPING AND SHIP BUILDERS LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "2,00,000",
+          "TradePrice/Wght.Avg.Price": "204.45",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "LLOYDS",
+          "SecurityName": "Lloyds Luxuries Limited",
+          "ClientName": "MAGNUM HEALTH AND SAFETY PRIVATE LIMTED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "3,08,000",
+          "TradePrice/Wght.Avg.Price": "50.01",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "LLOYDS",
+          "SecurityName": "Lloyds Luxuries Limited",
+          "ClientName": "RAKHEE RAKESH BHAGAT",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "1,51,000",
+          "TradePrice/Wght.Avg.Price": "50.54",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "LUXIND",
+          "SecurityName": "Lux Industries Limited",
+          "ClientName": "JUNOMONETA FINSOL PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "2,01,956",
+          "TradePrice/Wght.Avg.Price": "1,202.35",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "LUXIND",
+          "SecurityName": "Lux Industries Limited",
+          "ClientName": "JUNOMONETA FINSOL PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "2,02,164",
+          "TradePrice/Wght.Avg.Price": "1,201.75",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "LUXIND",
+          "SecurityName": "Lux Industries Limited",
+          "ClientName": "MICROCURVES TRADING PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "1,76,208",
+          "TradePrice/Wght.Avg.Price": "1,207.15",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "LUXIND",
+          "SecurityName": "Lux Industries Limited",
+          "ClientName": "MICROCURVES TRADING PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "1,76,208",
+          "TradePrice/Wght.Avg.Price": "1,206.96",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "LUXIND",
+          "SecurityName": "Lux Industries Limited",
+          "ClientName": "NK SECURITIES RESEARCH PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "2,57,347",
+          "TradePrice/Wght.Avg.Price": "1,202.01",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "LUXIND",
+          "SecurityName": "Lux Industries Limited",
+          "ClientName": "NK SECURITIES RESEARCH PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "2,57,347",
+          "TradePrice/Wght.Avg.Price": "1,202.50",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "MALLCOM",
+          "SecurityName": "Mallcom (India) Limited",
+          "ClientName": "GEE BEE SECURITIES PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "49,264",
+          "TradePrice/Wght.Avg.Price": "1,039.99",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "MALLCOM",
+          "SecurityName": "Mallcom (India) Limited",
+          "ClientName": "JAY KUMAR DAGA",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "50,000",
+          "TradePrice/Wght.Avg.Price": "1,040.12",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "OSIAHYPER",
+          "SecurityName": "Osia Hyper Retail Ltd",
+          "ClientName": "ISHAAN TRADEFIN LLP",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "5,262",
+          "TradePrice/Wght.Avg.Price": "3.23",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "OSIAHYPER",
+          "SecurityName": "Osia Hyper Retail Ltd",
+          "ClientName": "ISHAAN TRADEFIN LLP",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "9,00,000",
+          "TradePrice/Wght.Avg.Price": "3.43",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "OSIAHYPER",
+          "SecurityName": "Osia Hyper Retail Ltd",
+          "ClientName": "MANESH DAYASHANKAR MADEKA",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "10,45,851",
+          "TradePrice/Wght.Avg.Price": "3.19",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "OSIAHYPER",
+          "SecurityName": "Osia Hyper Retail Ltd",
+          "ClientName": "MATHISYS ADVISORS LLP",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "8,87,748",
+          "TradePrice/Wght.Avg.Price": "3.33",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "OSIAHYPER",
+          "SecurityName": "Osia Hyper Retail Ltd",
+          "ClientName": "MATHISYS ADVISORS LLP",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "8,87,748",
+          "TradePrice/Wght.Avg.Price": "3.27",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "OSIAHYPER",
+          "SecurityName": "Osia Hyper Retail Ltd",
+          "ClientName": "MULTIPLIER SHARE & STOCK ADVISORS PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "11,00,000",
+          "TradePrice/Wght.Avg.Price": "3.20",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "OSIAHYPER",
+          "SecurityName": "Osia Hyper Retail Ltd",
+          "ClientName": "MULTIPLIER SHARE & STOCK ADVISORS PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "12,50,000",
+          "TradePrice/Wght.Avg.Price": "3.22",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "OSIAHYPER",
+          "SecurityName": "Osia Hyper Retail Ltd",
+          "ClientName": "NEO APEX SHARE BROKING SERVICES LLP",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "13,54,751",
+          "TradePrice/Wght.Avg.Price": "3.50",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "OSIAHYPER",
+          "SecurityName": "Osia Hyper Retail Ltd",
+          "ClientName": "NEO APEX SHARE BROKING SERVICES LLP",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "13,54,751",
+          "TradePrice/Wght.Avg.Price": "3.19",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "OSIAHYPER",
+          "SecurityName": "Osia Hyper Retail Ltd",
+          "ClientName": "SACHIN GOVINDLAL MODI",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "24,80,959",
+          "TradePrice/Wght.Avg.Price": "3.20",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "OSIAHYPER",
+          "SecurityName": "Osia Hyper Retail Ltd",
+          "ClientName": "SAHASTRAA ADVISORS PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "6,55,000",
+          "TradePrice/Wght.Avg.Price": "3.34",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "OSIAHYPER",
+          "SecurityName": "Osia Hyper Retail Ltd",
+          "ClientName": "SAHASTRAA ADVISORS PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "10,93,863",
+          "TradePrice/Wght.Avg.Price": "3.23",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "PRECISION",
+          "SecurityName": "Precision Metaliks Ltd",
+          "ClientName": "TRADE CORNER",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "1,34,000",
+          "TradePrice/Wght.Avg.Price": "7.20",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "PRESSTONIC",
+          "SecurityName": "Presstonic Engineering L",
+          "ClientName": "PUSHPA BHAJU",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "80,800",
+          "TradePrice/Wght.Avg.Price": "30.06",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "RAJTV",
+          "SecurityName": "Raj Television Network Li",
+          "ClientName": "MOOLCHAND KIRAN KUMAR JAIN",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "9,77,763",
+          "TradePrice/Wght.Avg.Price": "23.84",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "RITEZONE",
+          "SecurityName": "Rite Zone Chemcon Ind Ltd",
+          "ClientName": "BRIJESH JITENDRA PAREKH",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "4,32,000",
+          "TradePrice/Wght.Avg.Price": "14.80",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "RITEZONE",
+          "SecurityName": "Rite Zone Chemcon Ind Ltd",
+          "ClientName": "PRIYA CHANDRAKANT JALGAONKAR",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "4,33,600",
+          "TradePrice/Wght.Avg.Price": "14.80",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "RPSGVENT",
+          "SecurityName": "RPSG VENTURES LIMITED",
+          "ClientName": "GRT STRATEGIC VENTURES LLP",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "1,75,229",
+          "TradePrice/Wght.Avg.Price": "1,104.43",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "RPSGVENT",
+          "SecurityName": "RPSG VENTURES LIMITED",
+          "ClientName": "GRT STRATEGIC VENTURES LLP",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "1,75,229",
+          "TradePrice/Wght.Avg.Price": "1,104.96",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "RPSGVENT",
+          "SecurityName": "RPSG VENTURES LIMITED",
+          "ClientName": "HRTI PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "8,17,873",
+          "TradePrice/Wght.Avg.Price": "1,114.26",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "RPSGVENT",
+          "SecurityName": "RPSG VENTURES LIMITED",
+          "ClientName": "HRTI PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "8,62,301",
+          "TradePrice/Wght.Avg.Price": "1,109.84",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "RPSGVENT",
+          "SecurityName": "RPSG VENTURES LIMITED",
+          "ClientName": "IRAGE BROKING SERVICES LLP",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "3,53,855",
+          "TradePrice/Wght.Avg.Price": "1,108.62",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "RPSGVENT",
+          "SecurityName": "RPSG VENTURES LIMITED",
+          "ClientName": "IRAGE BROKING SERVICES LLP",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "3,64,234",
+          "TradePrice/Wght.Avg.Price": "1,111.92",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "RPSGVENT",
+          "SecurityName": "RPSG VENTURES LIMITED",
+          "ClientName": "JUNOMONETA FINSOL PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "5,29,042",
+          "TradePrice/Wght.Avg.Price": "1,120.41",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "RPSGVENT",
+          "SecurityName": "RPSG VENTURES LIMITED",
+          "ClientName": "JUNOMONETA FINSOL PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "5,29,374",
+          "TradePrice/Wght.Avg.Price": "1,120.93",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "RPSGVENT",
+          "SecurityName": "RPSG VENTURES LIMITED",
+          "ClientName": "MICROCURVES TRADING PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "3,30,679",
+          "TradePrice/Wght.Avg.Price": "1,118.95",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "RPSGVENT",
+          "SecurityName": "RPSG VENTURES LIMITED",
+          "ClientName": "MICROCURVES TRADING PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "3,30,679",
+          "TradePrice/Wght.Avg.Price": "1,119.51",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "RPSGVENT",
+          "SecurityName": "RPSG VENTURES LIMITED",
+          "ClientName": "NK SECURITIES RESEARCH PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "3,40,099",
+          "TradePrice/Wght.Avg.Price": "1,116.72",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "RPSGVENT",
+          "SecurityName": "RPSG VENTURES LIMITED",
+          "ClientName": "NK SECURITIES RESEARCH PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "3,40,099",
+          "TradePrice/Wght.Avg.Price": "1,116.28",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "RPSGVENT",
+          "SecurityName": "RPSG VENTURES LIMITED",
+          "ClientName": "QE SECURITIES LLP",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "2,03,397",
+          "TradePrice/Wght.Avg.Price": "1,127.29",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "RPSGVENT",
+          "SecurityName": "RPSG VENTURES LIMITED",
+          "ClientName": "QE SECURITIES LLP",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "2,04,157",
+          "TradePrice/Wght.Avg.Price": "1,126.11",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "SAIPARENT",
+          "SecurityName": "Sai Parenterals Limited",
+          "ClientName": "BHASKARA RAO BOLLINENI",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "5,12,241",
+          "TradePrice/Wght.Avg.Price": "409.25",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "SILGO",
+          "SecurityName": "Silgo Retail Limited",
+          "ClientName": "GOLDENDUNES BUILDERS AND DEVELOPERS PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "2,56,100",
+          "TradePrice/Wght.Avg.Price": "74.77",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "TITAGARH",
+          "SecurityName": "TITAGARH RAIL SYSTEMS LTD",
+          "ClientName": "JUMP TRADING FINANCIAL INDIA PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "12,50,723",
+          "TradePrice/Wght.Avg.Price": "704.92",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "TITAGARH",
+          "SecurityName": "TITAGARH RAIL SYSTEMS LTD",
+          "ClientName": "JUMP TRADING FINANCIAL INDIA PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "12,50,723",
+          "TradePrice/Wght.Avg.Price": "704.86",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "TITAGARH",
+          "SecurityName": "TITAGARH RAIL SYSTEMS LTD",
+          "ClientName": "NK SECURITIES RESEARCH PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "8,44,002",
+          "TradePrice/Wght.Avg.Price": "705.55",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "TITAGARH",
+          "SecurityName": "TITAGARH RAIL SYSTEMS LTD",
+          "ClientName": "NK SECURITIES RESEARCH PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "8,44,002",
+          "TradePrice/Wght.Avg.Price": "705.83",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "VERITAAS",
+          "SecurityName": "Veritaas Advertising Ltd",
+          "ClientName": "ASTORNE CAPITAL VCC ARVEN",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "25,200",
+          "TradePrice/Wght.Avg.Price": "45.75",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "VIPULLTD",
+          "SecurityName": "Vipul Limited",
+          "ClientName": "PINE OAK GLOBAL FUND",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "7,86,141",
+          "TradePrice/Wght.Avg.Price": "10.25",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "VIPULLTD",
+          "SecurityName": "Vipul Limited",
+          "ClientName": "PRAVEEN    GUPTA",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "7,88,113",
+          "TradePrice/Wght.Avg.Price": "10.25",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "VIVIDEL",
+          "SecurityName": "Vivid Electromech Limited",
+          "ClientName": "AFFLUENCE GEMS PRIVATELIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "99,840",
+          "TradePrice/Wght.Avg.Price": "565.00",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "VIVIDEL",
+          "SecurityName": "Vivid Electromech Limited",
+          "ClientName": "EXCELLENT SHARES AND FINANCE SERVICES PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "49,920",
+          "TradePrice/Wght.Avg.Price": "565.00",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "VIVIDEL",
+          "SecurityName": "Vivid Electromech Limited",
+          "ClientName": "MANISH JAIN",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "58,800",
+          "TradePrice/Wght.Avg.Price": "576.44",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "VIVIDEL",
+          "SecurityName": "Vivid Electromech Limited",
+          "ClientName": "MANISH KIRIT SHAH",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "53,040",
+          "TradePrice/Wght.Avg.Price": "565.00",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "VIVIDEL",
+          "SecurityName": "Vivid Electromech Limited",
+          "ClientName": "MANISH KIRITKUMAR SHAH (HUF)",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "70,800",
+          "TradePrice/Wght.Avg.Price": "565.00",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "VIVIDEL",
+          "SecurityName": "Vivid Electromech Limited",
+          "ClientName": "MANSI SHARE AND STOCK BROKING PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "96,960",
+          "TradePrice/Wght.Avg.Price": "570.54",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "VIVIDEL",
+          "SecurityName": "Vivid Electromech Limited",
+          "ClientName": "NIKITA MANISH SHAH",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "53,040",
+          "TradePrice/Wght.Avg.Price": "565.00",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "VIVIDEL",
+          "SecurityName": "Vivid Electromech Limited",
+          "ClientName": "PRAVINKUMAR DEVICHAND JAIN",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "76,560",
+          "TradePrice/Wght.Avg.Price": "564.50",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "VIVIDEL",
+          "SecurityName": "Vivid Electromech Limited",
+          "ClientName": "RAJASTHAN GLOBAL SECURITIES PVT LTD",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "2,50,320",
+          "TradePrice/Wght.Avg.Price": "565.22",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "VMART",
+          "SecurityName": "Vmart Retail Ltd",
+          "ClientName": "ELIXIR WEALTH MANAGEMENT PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "5,20,890",
+          "TradePrice/Wght.Avg.Price": "634.78",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "VMART",
+          "SecurityName": "Vmart Retail Ltd",
+          "ClientName": "ELIXIR WEALTH MANAGEMENT PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "5,27,493",
+          "TradePrice/Wght.Avg.Price": "635.14",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "VMART",
+          "SecurityName": "Vmart Retail Ltd",
+          "ClientName": "HRTI PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "5,22,560",
+          "TradePrice/Wght.Avg.Price": "630.57",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "VMART",
+          "SecurityName": "Vmart Retail Ltd",
+          "ClientName": "HRTI PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "5,50,722",
+          "TradePrice/Wght.Avg.Price": "625.75",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "VMART",
+          "SecurityName": "Vmart Retail Ltd",
+          "ClientName": "IRAGE BROKING SERVICES LLP",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "5,70,351",
+          "TradePrice/Wght.Avg.Price": "632.25",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "VMART",
+          "SecurityName": "Vmart Retail Ltd",
+          "ClientName": "IRAGE BROKING SERVICES LLP",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "8,58,863",
+          "TradePrice/Wght.Avg.Price": "631.25",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "VMART",
+          "SecurityName": "Vmart Retail Ltd",
+          "ClientName": "JUNOMONETA FINSOL PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "9,95,682",
+          "TradePrice/Wght.Avg.Price": "632.00",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "VMART",
+          "SecurityName": "Vmart Retail Ltd",
+          "ClientName": "JUNOMONETA FINSOL PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "9,96,861",
+          "TradePrice/Wght.Avg.Price": "631.53",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "VMART",
+          "SecurityName": "Vmart Retail Ltd",
+          "ClientName": "MARWADI CHANDARANA INTERMEDIARIES BROKERS PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "4,22,047",
+          "TradePrice/Wght.Avg.Price": "625.32",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "VMART",
+          "SecurityName": "Vmart Retail Ltd",
+          "ClientName": "MARWADI CHANDARANA INTERMEDIARIES BROKERS PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "4,22,047",
+          "TradePrice/Wght.Avg.Price": "627.33",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "VMART",
+          "SecurityName": "Vmart Retail Ltd",
+          "ClientName": "MICROCURVES TRADING PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "18,84,478",
+          "TradePrice/Wght.Avg.Price": "631.27",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "VMART",
+          "SecurityName": "Vmart Retail Ltd",
+          "ClientName": "MICROCURVES TRADING PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "18,85,656",
+          "TradePrice/Wght.Avg.Price": "630.90",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "VMART",
+          "SecurityName": "Vmart Retail Ltd",
+          "ClientName": "NK SECURITIES RESEARCH PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "10,60,620",
+          "TradePrice/Wght.Avg.Price": "634.20",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "VMART",
+          "SecurityName": "Vmart Retail Ltd",
+          "ClientName": "NK SECURITIES RESEARCH PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "10,60,620",
+          "TradePrice/Wght.Avg.Price": "634.53",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "VMART",
+          "SecurityName": "Vmart Retail Ltd",
+          "ClientName": "QE SECURITIES LLP",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "7,14,765",
+          "TradePrice/Wght.Avg.Price": "630.54",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "VMART",
+          "SecurityName": "Vmart Retail Ltd",
+          "ClientName": "QE SECURITIES LLP",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "7,14,771",
+          "TradePrice/Wght.Avg.Price": "628.72",
+          "Remarks": "-"
+        },
+        {
+          "Date": "07-APR-2026",
+          "Symbol": "WHITEFORCE",
+          "SecurityName": "Happy Square Outsourc S L",
+          "ClientName": "AMIT MEHRA",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "99,200",
+          "TradePrice/Wght.Avg.Price": "34.00",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "AGIIL",
+          "SecurityName": "Agi Infra Limited",
+          "ClientName": "ARIHANT CAPITAL MARKETS LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "13,89,498",
+          "TradePrice/Wght.Avg.Price": "343.06",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "AGIIL",
+          "SecurityName": "Agi Infra Limited",
+          "ClientName": "ARIHANT CAPITAL MARKETS LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "14,98,667",
+          "TradePrice/Wght.Avg.Price": "337.40",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "AMIRCHAND",
+          "SecurityName": "Amir Chand Jag Kum (E) L",
+          "ClientName": "MANSI SHARE AND STOCK BROKING PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "1,02,149",
+          "TradePrice/Wght.Avg.Price": "131.22",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "AMIRCHAND",
+          "SecurityName": "Amir Chand Jag Kum (E) L",
+          "ClientName": "MANSI SHARE AND STOCK BROKING PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "12,35,190",
+          "TradePrice/Wght.Avg.Price": "131.22",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "AMIRCHAND",
+          "SecurityName": "Amir Chand Jag Kum (E) L",
+          "ClientName": "NEO APEX SHARE BROKING SERVICES LLP",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "3,76,756",
+          "TradePrice/Wght.Avg.Price": "131.22",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "AMIRCHAND",
+          "SecurityName": "Amir Chand Jag Kum (E) L",
+          "ClientName": "NEO APEX SHARE BROKING SERVICES LLP",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "10,69,470",
+          "TradePrice/Wght.Avg.Price": "131.22",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "AMIRCHAND",
+          "SecurityName": "Amir Chand Jag Kum (E) L",
+          "ClientName": "SAHASTRAA ADVISORS PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "5,76,771",
+          "TradePrice/Wght.Avg.Price": "131.23",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "AMIRCHAND",
+          "SecurityName": "Amir Chand Jag Kum (E) L",
+          "ClientName": "SAHASTRAA ADVISORS PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "7,40,000",
+          "TradePrice/Wght.Avg.Price": "131.22",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "AMIRCHAND",
+          "SecurityName": "Amir Chand Jag Kum (E) L",
+          "ClientName": "VISTA AXIS VCC-QUANT FUND",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "6,44,403",
+          "TradePrice/Wght.Avg.Price": "131.37",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "APOLLOPIPE",
+          "SecurityName": "Apollo Pipes Limited",
+          "ClientName": "ACE INFRACITY DEVELOPERS PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "3,89,900",
+          "TradePrice/Wght.Avg.Price": "444.81",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "ARVSMART",
+          "SecurityName": "Arvind SmartSpaces Ltd",
+          "ClientName": "NK SECURITIES RESEARCH PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "4,37,582",
+          "TradePrice/Wght.Avg.Price": "590.36",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "ARVSMART",
+          "SecurityName": "Arvind SmartSpaces Ltd",
+          "ClientName": "NK SECURITIES RESEARCH PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "4,37,582",
+          "TradePrice/Wght.Avg.Price": "590.87",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "ARVSMART",
+          "SecurityName": "Arvind SmartSpaces Ltd",
+          "ClientName": "SILVERLEAF CAPITAL SERVICES PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "2,50,568",
+          "TradePrice/Wght.Avg.Price": "591.73",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "ARVSMART",
+          "SecurityName": "Arvind SmartSpaces Ltd",
+          "ClientName": "SILVERLEAF CAPITAL SERVICES PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "2,50,568",
+          "TradePrice/Wght.Avg.Price": "591.04",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "ASIANTILES",
+          "SecurityName": "Asian Granito India Limit",
+          "ClientName": "BEACON STONE CAPITAL VCC - BEACON STONE I",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "14,75,000",
+          "TradePrice/Wght.Avg.Price": "59.53",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "ASIANTILES",
+          "SecurityName": "Asian Granito India Limit",
+          "ClientName": "BEACON STONE CAPITAL VCC - BEACON STONE I",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "15,00,000",
+          "TradePrice/Wght.Avg.Price": "59.50",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "ATALREAL",
+          "SecurityName": "Atal Realtech Limited",
+          "ClientName": "VISHAL MAHESH WAGHELA",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "5,28,132",
+          "TradePrice/Wght.Avg.Price": "24.05",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "ATALREAL",
+          "SecurityName": "Atal Realtech Limited",
+          "ClientName": "VISHAL MAHESH WAGHELA",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "7,19,880",
+          "TradePrice/Wght.Avg.Price": "24.23",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "BIRDYS",
+          "SecurityName": "Grill Splendour Ser Ltd",
+          "ClientName": "BAGARIA PROPERTIES AND INVESTMENT PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "1,50,000",
+          "TradePrice/Wght.Avg.Price": "108.67",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "BIRDYS",
+          "SecurityName": "Grill Splendour Ser Ltd",
+          "ClientName": "BLACK HAWK PROPERTIES PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "49,200",
+          "TradePrice/Wght.Avg.Price": "106.83",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "BIRDYS",
+          "SecurityName": "Grill Splendour Ser Ltd",
+          "ClientName": "BLACK HAWK PROPERTIES PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "1,00,800",
+          "TradePrice/Wght.Avg.Price": "109.57",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "DELHIVERY",
+          "SecurityName": "Delhivery Limited",
+          "ClientName": "NEXUS VENTURES III LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "1,04,37,083",
+          "TradePrice/Wght.Avg.Price": "442.00",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "DELHIVERY",
+          "SecurityName": "Delhivery Limited",
+          "ClientName": "NIPPON INDIA MUTUAL FUND",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "45,75,000",
+          "TradePrice/Wght.Avg.Price": "442.00",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "DURLAX",
+          "SecurityName": "Durlax Top Surface Ltd",
+          "ClientName": "EQUIRISE ADVISORS LLP",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "1,68,000",
+          "TradePrice/Wght.Avg.Price": "46.07",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "DURLAX",
+          "SecurityName": "Durlax Top Surface Ltd",
+          "ClientName": "VISHAL MAHESH WAGHELA",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "12,000",
+          "TradePrice/Wght.Avg.Price": "48.56",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "DURLAX",
+          "SecurityName": "Durlax Top Surface Ltd",
+          "ClientName": "VISHAL MAHESH WAGHELA",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "1,52,000",
+          "TradePrice/Wght.Avg.Price": "47.06",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "FALCONTECH",
+          "SecurityName": "Falcon Technoproj Ind Ltd",
+          "ClientName": "SHRISHTI AGRAWAL",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "18,000",
+          "TradePrice/Wght.Avg.Price": "12.42",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "FALCONTECH",
+          "SecurityName": "Falcon Technoproj Ind Ltd",
+          "ClientName": "SHRISHTI AGRAWAL",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "39,600",
+          "TradePrice/Wght.Avg.Price": "11.91",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "GALLANTT",
+          "SecurityName": "Gallantt Ispat Limited",
+          "ClientName": "JUNOMONETA FINSOL PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "13,32,374",
+          "TradePrice/Wght.Avg.Price": "688.85",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "GALLANTT",
+          "SecurityName": "Gallantt Ispat Limited",
+          "ClientName": "JUNOMONETA FINSOL PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "13,34,218",
+          "TradePrice/Wght.Avg.Price": "688.54",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "GALLANTT",
+          "SecurityName": "Gallantt Ispat Limited",
+          "ClientName": "NK SECURITIES RESEARCH PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "14,68,909",
+          "TradePrice/Wght.Avg.Price": "689.45",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "GALLANTT",
+          "SecurityName": "Gallantt Ispat Limited",
+          "ClientName": "NK SECURITIES RESEARCH PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "14,68,909",
+          "TradePrice/Wght.Avg.Price": "689.76",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "GTLINFRA",
+          "SecurityName": "GTL Infrastructure Limite",
+          "ClientName": "ANKITA VISHAL SHAH",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "2,13,19,337",
+          "TradePrice/Wght.Avg.Price": "1.25",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "GTLINFRA",
+          "SecurityName": "GTL Infrastructure Limite",
+          "ClientName": "ANKITA VISHAL SHAH",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "7,26,19,337",
+          "TradePrice/Wght.Avg.Price": "1.25",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "HECPROJECT",
+          "SecurityName": "HEC Infra Projects Ltd",
+          "ClientName": "MANOJ KUMAR VATS",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "500",
+          "TradePrice/Wght.Avg.Price": "120.11",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "HECPROJECT",
+          "SecurityName": "HEC Infra Projects Ltd",
+          "ClientName": "MANOJ KUMAR VATS",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "58,430",
+          "TradePrice/Wght.Avg.Price": "124.86",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "INFOMEDIA",
+          "SecurityName": "Infomedia 18 Limited",
+          "ClientName": "JIGNASA NIKUNJ SHAH",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "5,70,000",
+          "TradePrice/Wght.Avg.Price": "5.37",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "INFOMEDIA",
+          "SecurityName": "Infomedia 18 Limited",
+          "ClientName": "NIKUNJ PRAVIN SHAH",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "5,70,000",
+          "TradePrice/Wght.Avg.Price": "5.37",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "INTEGRITY",
+          "SecurityName": "Integrity Infrabuild De L",
+          "ClientName": "ARC FINANCE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "48,000",
+          "TradePrice/Wght.Avg.Price": "106.25",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "INTEGRITY",
+          "SecurityName": "Integrity Infrabuild De L",
+          "ClientName": "REKHABEN MUKESHKUMAR SHAH",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "64,800",
+          "TradePrice/Wght.Avg.Price": "106.19",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "ITCHOTELS",
+          "SecurityName": "ITC Hotels Limited",
+          "ClientName": "GQG PARTNERS EMERGING MARKETS EQUITY FUND",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "1,28,87,559",
+          "TradePrice/Wght.Avg.Price": "152.67",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "JINDALPOLY",
+          "SecurityName": "Jindal Poly Films Limited",
+          "ClientName": "M PRASAD & CO LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "7,70,036",
+          "TradePrice/Wght.Avg.Price": "894.00",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "JINDALPOLY",
+          "SecurityName": "Jindal Poly Films Limited",
+          "ClientName": "MACE VENTURE",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "2,85,000",
+          "TradePrice/Wght.Avg.Price": "894.00",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "JINDALPOLY",
+          "SecurityName": "Jindal Poly Films Limited",
+          "ClientName": "SEETHA KUMARI .",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "10,55,036",
+          "TradePrice/Wght.Avg.Price": "894.00",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "JTLIND",
+          "SecurityName": "JTL INDUSTRIES LIMITED",
+          "ClientName": "IRAGE BROKING SERVICES LLP",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "10,99,218",
+          "TradePrice/Wght.Avg.Price": "54.72",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "JTLIND",
+          "SecurityName": "JTL INDUSTRIES LIMITED",
+          "ClientName": "IRAGE BROKING SERVICES LLP",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "47,53,740",
+          "TradePrice/Wght.Avg.Price": "54.59",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "JTLIND",
+          "SecurityName": "JTL INDUSTRIES LIMITED",
+          "ClientName": "JINDAL OIL AND FATS PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "2,000",
+          "TradePrice/Wght.Avg.Price": "52.00",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "JTLIND",
+          "SecurityName": "JTL INDUSTRIES LIMITED",
+          "ClientName": "JINDAL OIL AND FATS PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "20,12,025",
+          "TradePrice/Wght.Avg.Price": "53.23",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "KCK",
+          "SecurityName": "Kck Industries Limited",
+          "ClientName": "DILIP RAMANLAL DOSHI",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "3,72,500",
+          "TradePrice/Wght.Avg.Price": "14.02",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "KELLTONTEC",
+          "SecurityName": "Kellton Tech Sol Ltd",
+          "ClientName": "ABUNDANTIA FUND SPC",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "74,45,854",
+          "TradePrice/Wght.Avg.Price": "15.00",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "MALLCOM",
+          "SecurityName": "Mallcom (India) Limited",
+          "ClientName": "GEE BEE SECURITIES PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "176",
+          "TradePrice/Wght.Avg.Price": "1,102.75",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "MALLCOM",
+          "SecurityName": "Mallcom (India) Limited",
+          "ClientName": "GEE BEE SECURITIES PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "50,176",
+          "TradePrice/Wght.Avg.Price": "1,109.95",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "MALLCOM",
+          "SecurityName": "Mallcom (India) Limited",
+          "ClientName": "JAY KUMAR DAGA",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "48,931",
+          "TradePrice/Wght.Avg.Price": "1,110.00",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "MARUSHIKA",
+          "SecurityName": "Marushika Technology Ltd",
+          "ClientName": "PACE STOCK BROKING SERVICES PVT LTD",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "54,000",
+          "TradePrice/Wght.Avg.Price": "97.12",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "ONELIFECAP",
+          "SecurityName": "Onelife Cap Advisors Ltd",
+          "ClientName": "SAHAJ TRADING AGENCY",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "7,75,000",
+          "TradePrice/Wght.Avg.Price": "15.05",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "ONELIFECAP",
+          "SecurityName": "Onelife Cap Advisors Ltd",
+          "ClientName": "SANGHAVI COMMODITY PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "4,00,000",
+          "TradePrice/Wght.Avg.Price": "15.05",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "ONELIFECAP",
+          "SecurityName": "Onelife Cap Advisors Ltd",
+          "ClientName": "TARGET VINCOM PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "3,50,000",
+          "TradePrice/Wght.Avg.Price": "15.05",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "PNGSREVA",
+          "SecurityName": "PNGS Reva Diamond Jewel L",
+          "ClientName": "NIRAJ RAJNIKANT SHAH",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "1,96,900",
+          "TradePrice/Wght.Avg.Price": "377.26",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "PRESSTONIC",
+          "SecurityName": "Presstonic Engineering L",
+          "ClientName": "PUSHPA BHAJU",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "6,45,600",
+          "TradePrice/Wght.Avg.Price": "30.01",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "PRESSTONIC",
+          "SecurityName": "Presstonic Engineering L",
+          "ClientName": "VIKAS ARORA",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "1,00,000",
+          "TradePrice/Wght.Avg.Price": "30.00",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "PVP",
+          "SecurityName": "PVP Ventures Limited",
+          "ClientName": "CRONY VYAPAR PVT LTD",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "9,37,086",
+          "TradePrice/Wght.Avg.Price": "30.31",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "PVP",
+          "SecurityName": "PVP Ventures Limited",
+          "ClientName": "CRONY VYAPAR PVT LTD",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "14,79,086",
+          "TradePrice/Wght.Avg.Price": "30.03",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "RAJTV",
+          "SecurityName": "Raj Television Network Li",
+          "ClientName": "MOOLCHAND KIRAN KUMAR JAIN",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "4,23,912",
+          "TradePrice/Wght.Avg.Price": "20.83",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "RNPL",
+          "SecurityName": "Renol Polychem Limited",
+          "ClientName": "DARSHAN KIRTIKUMAR SHAH",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "64,800",
+          "TradePrice/Wght.Avg.Price": "132.69",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "RNPL",
+          "SecurityName": "Renol Polychem Limited",
+          "ClientName": "SHAH RAJESH KANJI",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "18,000",
+          "TradePrice/Wght.Avg.Price": "135.87",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "RNPL",
+          "SecurityName": "Renol Polychem Limited",
+          "ClientName": "SHAH RAJESH KANJI",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "1,09,200",
+          "TradePrice/Wght.Avg.Price": "132.63",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "RPSGVENT",
+          "SecurityName": "RPSG VENTURES LIMITED",
+          "ClientName": "HRTI PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "1,56,155",
+          "TradePrice/Wght.Avg.Price": "1,059.72",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "RPSGVENT",
+          "SecurityName": "RPSG VENTURES LIMITED",
+          "ClientName": "HRTI PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "1,71,276",
+          "TradePrice/Wght.Avg.Price": "1,066.20",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "SILGO",
+          "SecurityName": "Silgo Retail Limited",
+          "ClientName": "GOLDENDUNES BUILDERS AND DEVELOPERS PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "2,51,100",
+          "TradePrice/Wght.Avg.Price": "76.73",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "SINTERCOM",
+          "SecurityName": "Sintercom India Limited",
+          "ClientName": "BELLWETHER CAPITAL PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "2,20,261",
+          "TradePrice/Wght.Avg.Price": "70.00",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "SINTERCOM",
+          "SecurityName": "Sintercom India Limited",
+          "ClientName": "SUNITA AGGARWAL",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "2,20,261",
+          "TradePrice/Wght.Avg.Price": "70.00",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "SPEB",
+          "SecurityName": "Speb Adhesives Limited",
+          "ClientName": "COMPACT STRUCTURE FUND",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "1,58,000",
+          "TradePrice/Wght.Avg.Price": "56.00",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "SPRL",
+          "SecurityName": "SP Refractories Limited",
+          "ClientName": "SHANTILAL NARSHI GADA",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "12,000",
+          "TradePrice/Wght.Avg.Price": "110.15",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "TEMBO",
+          "SecurityName": "Tembo Global Ind Ltd",
+          "ClientName": "VISHAL MAHESH WAGHELA",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "65,508",
+          "TradePrice/Wght.Avg.Price": "530.57",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "TEMBO",
+          "SecurityName": "Tembo Global Ind Ltd",
+          "ClientName": "VISHAL MAHESH WAGHELA",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "1,11,508",
+          "TradePrice/Wght.Avg.Price": "497.66",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "UCL",
+          "SecurityName": "Ushanti Colour Chem Ltd",
+          "ClientName": "RISING CORPORATION LLP",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "1,10,000",
+          "TradePrice/Wght.Avg.Price": "90.10",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "UFLEX",
+          "SecurityName": "UFLEX Limited",
+          "ClientName": "FIRST WATER FUND",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "7,50,000",
+          "TradePrice/Wght.Avg.Price": "340.00",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "UFLEX",
+          "SecurityName": "UFLEX Limited",
+          "ClientName": "K2 FAMILY PRIVATE TRUST",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "7,50,000",
+          "TradePrice/Wght.Avg.Price": "340.00",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "UMAEXPORTS",
+          "SecurityName": "Uma Exports Limited",
+          "ClientName": "INDRA KIRAN VENTURES",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "1,08,907",
+          "TradePrice/Wght.Avg.Price": "30.78",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "UMAEXPORTS",
+          "SecurityName": "Uma Exports Limited",
+          "ClientName": "INDRA KIRAN VENTURES",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "1,70,301",
+          "TradePrice/Wght.Avg.Price": "30.35",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "VGL",
+          "SecurityName": "VARVEE GLOBAL LIMITED",
+          "ClientName": "ASHOKBHAI MADHUBHAI KORAT",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "37,836",
+          "TradePrice/Wght.Avg.Price": "64.13",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "VGL",
+          "SecurityName": "VARVEE GLOBAL LIMITED",
+          "ClientName": "ASHOKBHAI MADHUBHAI KORAT",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "3,11,775",
+          "TradePrice/Wght.Avg.Price": "67.05",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "VIVIDEL",
+          "SecurityName": "Vivid Electromech Limited",
+          "ClientName": "CALLIOPE CAPITAL ADVISORS LLP",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "1,61,520",
+          "TradePrice/Wght.Avg.Price": "564.96",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "VIVIDEL",
+          "SecurityName": "Vivid Electromech Limited",
+          "ClientName": "INNOVATIVE VISION FUND",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "75,360",
+          "TradePrice/Wght.Avg.Price": "565.00",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "WHITEFORCE",
+          "SecurityName": "Happy Square Outsourc S L",
+          "ClientName": "AMIT MEHRA",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "1,00,800",
+          "TradePrice/Wght.Avg.Price": "41.00",
+          "Remarks": "-"
+        },
+        {
+          "Date": "08-APR-2026",
+          "Symbol": "ZEELEARN",
+          "SecurityName": "Zee Learn Limited",
+          "ClientName": "RATTANINDIA FINANCE PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "17,01,670",
+          "TradePrice/Wght.Avg.Price": "5.04",
+          "Remarks": "-"
+        },
+        {
+          "Date": "09-APR-2026",
+          "Symbol": "AGIIL",
+          "SecurityName": "Agi Infra Limited",
+          "ClientName": "ARIHANT CAPITAL MARKETS LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "18,94,057",
+          "TradePrice/Wght.Avg.Price": "350.32",
+          "Remarks": "-"
+        },
+        {
+          "Date": "09-APR-2026",
+          "Symbol": "AGIIL",
+          "SecurityName": "Agi Infra Limited",
+          "ClientName": "ARIHANT CAPITAL MARKETS LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "19,37,570",
+          "TradePrice/Wght.Avg.Price": "344.61",
+          "Remarks": "-"
+        },
+        {
+          "Date": "09-APR-2026",
+          "Symbol": "AGIIL",
+          "SecurityName": "Agi Infra Limited",
+          "ClientName": "HRTI PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "6,10,860",
+          "TradePrice/Wght.Avg.Price": "353.83",
+          "Remarks": "-"
+        },
+        {
+          "Date": "09-APR-2026",
+          "Symbol": "AGIIL",
+          "SecurityName": "Agi Infra Limited",
+          "ClientName": "HRTI PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "7,54,055",
+          "TradePrice/Wght.Avg.Price": "351.96",
+          "Remarks": "-"
+        },
+        {
+          "Date": "09-APR-2026",
+          "Symbol": "APOLLO",
+          "SecurityName": "Apollo Micro Systems Ltd",
+          "ClientName": "NK SECURITIES RESEARCH PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "21,74,643",
+          "TradePrice/Wght.Avg.Price": "231.74",
+          "Remarks": "-"
+        },
+        {
+          "Date": "09-APR-2026",
+          "Symbol": "APOLLO",
+          "SecurityName": "Apollo Micro Systems Ltd",
+          "ClientName": "NK SECURITIES RESEARCH PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "21,74,643",
+          "TradePrice/Wght.Avg.Price": "231.62",
+          "Remarks": "-"
+        },
+        {
+          "Date": "09-APR-2026",
+          "Symbol": "ATALREAL",
+          "SecurityName": "Atal Realtech Limited",
+          "ClientName": "MAHESH MULCHAND WAGHELA",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "6,92,558",
+          "TradePrice/Wght.Avg.Price": "25.08",
+          "Remarks": "-"
+        },
+        {
+          "Date": "09-APR-2026",
+          "Symbol": "AWHCL",
+          "SecurityName": "Antony Waste Hdg Cell Ltd",
+          "ClientName": "ELIXIR WEALTH MANAGEMENT PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "1,84,604",
+          "TradePrice/Wght.Avg.Price": "513.66",
+          "Remarks": "-"
+        },
+        {
+          "Date": "09-APR-2026",
+          "Symbol": "AWHCL",
+          "SecurityName": "Antony Waste Hdg Cell Ltd",
+          "ClientName": "ELIXIR WEALTH MANAGEMENT PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "1,84,604",
+          "TradePrice/Wght.Avg.Price": "512.16",
+          "Remarks": "-"
+        },
+        {
+          "Date": "09-APR-2026",
+          "Symbol": "AWHCL",
+          "SecurityName": "Antony Waste Hdg Cell Ltd",
+          "ClientName": "HRTI PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "1,43,950",
+          "TradePrice/Wght.Avg.Price": "506.24",
+          "Remarks": "-"
+        },
+        {
+          "Date": "09-APR-2026",
+          "Symbol": "AWHCL",
+          "SecurityName": "Antony Waste Hdg Cell Ltd",
+          "ClientName": "HRTI PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "1,46,191",
+          "TradePrice/Wght.Avg.Price": "507.71",
+          "Remarks": "-"
+        },
+        {
+          "Date": "09-APR-2026",
+          "Symbol": "AWHCL",
+          "SecurityName": "Antony Waste Hdg Cell Ltd",
+          "ClientName": "IRAGE BROKING SERVICES LLP",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "2,26,150",
+          "TradePrice/Wght.Avg.Price": "510.73",
+          "Remarks": "-"
+        },
+        {
+          "Date": "09-APR-2026",
+          "Symbol": "AWHCL",
+          "SecurityName": "Antony Waste Hdg Cell Ltd",
+          "ClientName": "IRAGE BROKING SERVICES LLP",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "2,69,538",
+          "TradePrice/Wght.Avg.Price": "511.71",
+          "Remarks": "-"
+        },
+        {
+          "Date": "09-APR-2026",
+          "Symbol": "AWHCL",
+          "SecurityName": "Antony Waste Hdg Cell Ltd",
+          "ClientName": "JUNOMONETA FINSOL PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "2,77,161",
+          "TradePrice/Wght.Avg.Price": "507.88",
+          "Remarks": "-"
+        },
+        {
+          "Date": "09-APR-2026",
+          "Symbol": "AWHCL",
+          "SecurityName": "Antony Waste Hdg Cell Ltd",
+          "ClientName": "JUNOMONETA FINSOL PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "2,80,888",
+          "TradePrice/Wght.Avg.Price": "508.35",
+          "Remarks": "-"
+        },
+        {
+          "Date": "09-APR-2026",
+          "Symbol": "AWHCL",
+          "SecurityName": "Antony Waste Hdg Cell Ltd",
+          "ClientName": "MICROCURVES TRADING PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "3,26,541",
+          "TradePrice/Wght.Avg.Price": "513.44",
+          "Remarks": "-"
+        },
+        {
+          "Date": "09-APR-2026",
+          "Symbol": "AWHCL",
+          "SecurityName": "Antony Waste Hdg Cell Ltd",
+          "ClientName": "MICROCURVES TRADING PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "3,26,541",
+          "TradePrice/Wght.Avg.Price": "512.99",
+          "Remarks": "-"
+        },
+        {
+          "Date": "09-APR-2026",
+          "Symbol": "AWHCL",
+          "SecurityName": "Antony Waste Hdg Cell Ltd",
+          "ClientName": "NK SECURITIES RESEARCH PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "5,23,569",
+          "TradePrice/Wght.Avg.Price": "512.02",
+          "Remarks": "-"
+        },
+        {
+          "Date": "09-APR-2026",
+          "Symbol": "AWHCL",
+          "SecurityName": "Antony Waste Hdg Cell Ltd",
+          "ClientName": "NK SECURITIES RESEARCH PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "5,23,569",
+          "TradePrice/Wght.Avg.Price": "512.32",
+          "Remarks": "-"
+        },
+        {
+          "Date": "09-APR-2026",
+          "Symbol": "AWHCL",
+          "SecurityName": "Antony Waste Hdg Cell Ltd",
+          "ClientName": "QE SECURITIES LLP",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "1,84,891",
+          "TradePrice/Wght.Avg.Price": "504.90",
+          "Remarks": "-"
+        },
+        {
+          "Date": "09-APR-2026",
+          "Symbol": "AWHCL",
+          "SecurityName": "Antony Waste Hdg Cell Ltd",
+          "ClientName": "QE SECURITIES LLP",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "1,85,289",
+          "TradePrice/Wght.Avg.Price": "506.30",
+          "Remarks": "-"
+        },
+        {
+          "Date": "09-APR-2026",
+          "Symbol": "AWHCL",
+          "SecurityName": "Antony Waste Hdg Cell Ltd",
+          "ClientName": "SILVERLEAF CAPITAL SERVICES PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "1,42,302",
+          "TradePrice/Wght.Avg.Price": "506.72",
+          "Remarks": "-"
+        },
+        {
+          "Date": "09-APR-2026",
+          "Symbol": "AWHCL",
+          "SecurityName": "Antony Waste Hdg Cell Ltd",
+          "ClientName": "SILVERLEAF CAPITAL SERVICES PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "1,42,302",
+          "TradePrice/Wght.Avg.Price": "506.47",
+          "Remarks": "-"
+        },
+        {
+          "Date": "09-APR-2026",
+          "Symbol": "GAUDIUMIVF",
+          "SecurityName": "Gaudium IVF N Women H L",
+          "ClientName": "GDN VENTURES LLP",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "10,00,000",
+          "TradePrice/Wght.Avg.Price": "85.84",
+          "Remarks": "-"
+        },
+        {
+          "Date": "09-APR-2026",
+          "Symbol": "ITDC",
+          "SecurityName": "India Tour. Dev. Co. Ltd.",
+          "ClientName": "NK SECURITIES RESEARCH PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "5,71,235",
+          "TradePrice/Wght.Avg.Price": "508.02",
+          "Remarks": "-"
+        },
+        {
+          "Date": "09-APR-2026",
+          "Symbol": "ITDC",
+          "SecurityName": "India Tour. Dev. Co. Ltd.",
+          "ClientName": "NK SECURITIES RESEARCH PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "5,73,389",
+          "TradePrice/Wght.Avg.Price": "508.45",
+          "Remarks": "-"
+        },
+        {
+          "Date": "09-APR-2026",
+          "Symbol": "JTLIND",
+          "SecurityName": "JTL INDUSTRIES LIMITED",
+          "ClientName": "JUNOMONETA FINSOL PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "20,56,910",
+          "TradePrice/Wght.Avg.Price": "64.94",
+          "Remarks": "-"
+        },
+        {
+          "Date": "09-APR-2026",
+          "Symbol": "JTLIND",
+          "SecurityName": "JTL INDUSTRIES LIMITED",
+          "ClientName": "JUNOMONETA FINSOL PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "20,59,421",
+          "TradePrice/Wght.Avg.Price": "64.99",
+          "Remarks": "-"
+        },
+        {
+          "Date": "09-APR-2026",
+          "Symbol": "JTLIND",
+          "SecurityName": "JTL INDUSTRIES LIMITED",
+          "ClientName": "NK SECURITIES RESEARCH PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "20,44,999",
+          "TradePrice/Wght.Avg.Price": "65.04",
+          "Remarks": "-"
+        },
+        {
+          "Date": "09-APR-2026",
+          "Symbol": "JTLIND",
+          "SecurityName": "JTL INDUSTRIES LIMITED",
+          "ClientName": "NK SECURITIES RESEARCH PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "20,44,999",
+          "TradePrice/Wght.Avg.Price": "65.00",
+          "Remarks": "-"
+        },
+        {
+          "Date": "09-APR-2026",
+          "Symbol": "MARUSHIKA",
+          "SecurityName": "Marushika Technology Ltd",
+          "ClientName": "LONGTHRIVE CAPITAL VCC - TRENDVIEW CAPITAL FUND",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "43,200",
+          "TradePrice/Wght.Avg.Price": "97.90",
+          "Remarks": "-"
+        },
+        {
+          "Date": "09-APR-2026",
+          "Symbol": "MEDIORG",
+          "SecurityName": "Medicamen Organics Ltd",
+          "ClientName": "SB OPPORTUNITIES FUND I",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "60,000",
+          "TradePrice/Wght.Avg.Price": "29.23",
+          "Remarks": "-"
+        },
+        {
+          "Date": "09-APR-2026",
+          "Symbol": "OLAELEC",
+          "SecurityName": "Ola Electric Mobility Ltd",
+          "ClientName": "HRTI PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "1,83,35,814",
+          "TradePrice/Wght.Avg.Price": "34.17",
+          "Remarks": "-"
+        },
+        {
+          "Date": "09-APR-2026",
+          "Symbol": "OLAELEC",
+          "SecurityName": "Ola Electric Mobility Ltd",
+          "ClientName": "HRTI PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "3,10,51,306",
+          "TradePrice/Wght.Avg.Price": "34.22",
+          "Remarks": "-"
+        },
+        {
+          "Date": "09-APR-2026",
+          "Symbol": "OLAELEC",
+          "SecurityName": "Ola Electric Mobility Ltd",
+          "ClientName": "JUMP TRADING FINANCIAL INDIA PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "4,94,96,537",
+          "TradePrice/Wght.Avg.Price": "34.22",
+          "Remarks": "-"
+        },
+        {
+          "Date": "09-APR-2026",
+          "Symbol": "OLAELEC",
+          "SecurityName": "Ola Electric Mobility Ltd",
+          "ClientName": "JUMP TRADING FINANCIAL INDIA PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "4,95,62,960",
+          "TradePrice/Wght.Avg.Price": "34.14",
+          "Remarks": "-"
+        },
+        {
+          "Date": "09-APR-2026",
+          "Symbol": "OLAELEC",
+          "SecurityName": "Ola Electric Mobility Ltd",
+          "ClientName": "JUNOMONETA FINSOL PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "2,38,75,886",
+          "TradePrice/Wght.Avg.Price": "34.09",
+          "Remarks": "-"
+        },
+        {
+          "Date": "09-APR-2026",
+          "Symbol": "OLAELEC",
+          "SecurityName": "Ola Electric Mobility Ltd",
+          "ClientName": "JUNOMONETA FINSOL PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "2,40,20,265",
+          "TradePrice/Wght.Avg.Price": "34.11",
+          "Remarks": "-"
+        },
+        {
+          "Date": "09-APR-2026",
+          "Symbol": "ONDOOR",
+          "SecurityName": "On Door Concepts Limited",
+          "ClientName": "SAUMYA KETAN KAKRECHA",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "30,900",
+          "TradePrice/Wght.Avg.Price": "171.36",
+          "Remarks": "-"
+        },
+        {
+          "Date": "09-APR-2026",
+          "Symbol": "PVP",
+          "SecurityName": "PVP Ventures Limited",
+          "ClientName": "CRONY VYAPAR PVT LTD",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "22,65,843",
+          "TradePrice/Wght.Avg.Price": "31.49",
+          "Remarks": "-"
+        },
+        {
+          "Date": "09-APR-2026",
+          "Symbol": "PVP",
+          "SecurityName": "PVP Ventures Limited",
+          "ClientName": "CRONY VYAPAR PVT LTD",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "31,77,344",
+          "TradePrice/Wght.Avg.Price": "31.72",
+          "Remarks": "-"
+        },
+        {
+          "Date": "09-APR-2026",
+          "Symbol": "RADIOWALLA",
+          "SecurityName": "Radiowalla Network Ltd",
+          "ClientName": "TARUN DUA",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "40,000",
+          "TradePrice/Wght.Avg.Price": "27.79",
+          "Remarks": "-"
+        },
+        {
+          "Date": "09-APR-2026",
+          "Symbol": "RNPL",
+          "SecurityName": "Renol Polychem Limited",
+          "ClientName": "SHAH RAJESH KANJI",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "64,800",
+          "TradePrice/Wght.Avg.Price": "135.78",
+          "Remarks": "-"
+        },
+        {
+          "Date": "09-APR-2026",
+          "Symbol": "SAIFL",
+          "SecurityName": "Sameera Agro And Infra L",
+          "ClientName": "SATYA MURTHY SIVALENKA",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "3,08,000",
+          "TradePrice/Wght.Avg.Price": "13.55",
+          "Remarks": "-"
+        },
+        {
+          "Date": "09-APR-2026",
+          "Symbol": "SAIFL",
+          "SecurityName": "Sameera Agro And Infra L",
+          "ClientName": "SHRENI SHARES PVT",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "2,40,000",
+          "TradePrice/Wght.Avg.Price": "13.40",
+          "Remarks": "-"
+        },
+        {
+          "Date": "09-APR-2026",
+          "Symbol": "SAIPARENT",
+          "SecurityName": "Sai Parenterals Limited",
+          "ClientName": "ARIHANT CAPITAL MARKETS LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "3,98,007",
+          "TradePrice/Wght.Avg.Price": "423.13",
+          "Remarks": "-"
+        },
+        {
+          "Date": "09-APR-2026",
+          "Symbol": "SHIVASHRIT",
+          "SecurityName": "Shivashrit Foods Limited",
+          "ClientName": "NEXNOS PHARMA PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "1,000",
+          "TradePrice/Wght.Avg.Price": "119.10",
+          "Remarks": "-"
+        },
+        {
+          "Date": "09-APR-2026",
+          "Symbol": "SHIVASHRIT",
+          "SecurityName": "Shivashrit Foods Limited",
+          "ClientName": "NEXNOS PHARMA PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "1,00,000",
+          "TradePrice/Wght.Avg.Price": "125.00",
+          "Remarks": "-"
+        },
+        {
+          "Date": "09-APR-2026",
+          "Symbol": "SILGO",
+          "SecurityName": "Silgo Retail Limited",
+          "ClientName": "GOLDENDUNES BUILDERS AND DEVELOPERS PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "2,40,321",
+          "TradePrice/Wght.Avg.Price": "77.39",
+          "Remarks": "-"
+        },
+        {
+          "Date": "09-APR-2026",
+          "Symbol": "STRIDERS",
+          "SecurityName": "Striders Impex Limited",
+          "ClientName": "LONGTHRIVE CAPITAL VCC - TRENDVIEW CAPITAL FUND",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "1,37,600",
+          "TradePrice/Wght.Avg.Price": "67.00",
+          "Remarks": "-"
+        },
+        {
+          "Date": "09-APR-2026",
+          "Symbol": "TGL",
+          "SecurityName": "Teerth Gopicon Limited",
+          "ClientName": "EPITOME TRADING AND INVESTMENTS",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "62,200",
+          "TradePrice/Wght.Avg.Price": "28.00",
+          "Remarks": "-"
+        },
+        {
+          "Date": "09-APR-2026",
+          "Symbol": "TGL",
+          "SecurityName": "Teerth Gopicon Limited",
+          "ClientName": "KUMBHANI GHANSHYAMBHAI MAGANBHAI",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "97,000",
+          "TradePrice/Wght.Avg.Price": "28.06",
+          "Remarks": "-"
+        },
+        {
+          "Date": "09-APR-2026",
+          "Symbol": "TGL",
+          "SecurityName": "Teerth Gopicon Limited",
+          "ClientName": "SANJAY MAGANBHAI KUMBHANI",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "65,000",
+          "TradePrice/Wght.Avg.Price": "27.92",
+          "Remarks": "-"
+        },
+        {
+          "Date": "09-APR-2026",
+          "Symbol": "TICL",
+          "SecurityName": "Twamev Cons and Infra Ltd",
+          "ClientName": "MOHIT SHARMA",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "8,71,208",
+          "TradePrice/Wght.Avg.Price": "24.96",
+          "Remarks": "-"
+        },
+        {
+          "Date": "09-APR-2026",
+          "Symbol": "WEWIN",
+          "SecurityName": "WE WIN LIMITED",
+          "ClientName": "AMIT KUMAR JAIN",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "41,167",
+          "TradePrice/Wght.Avg.Price": "63.18",
+          "Remarks": "-"
+        },
+        {
+          "Date": "09-APR-2026",
+          "Symbol": "WEWIN",
+          "SecurityName": "WE WIN LIMITED",
+          "ClientName": "AMIT KUMAR JAIN",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "67,548",
+          "TradePrice/Wght.Avg.Price": "60.76",
+          "Remarks": "-"
+        },
+        {
+          "Date": "09-APR-2026",
+          "Symbol": "WOL3D",
+          "SecurityName": "Wol 3D India Limited",
+          "ClientName": "BILKIS ZUBAIR HAWA",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "44,000",
+          "TradePrice/Wght.Avg.Price": "148.62",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "AARTECH",
+          "SecurityName": "Aartech Solonics Limited",
+          "ClientName": "FORTUNE MONEY CONTROL PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "2,00,000",
+          "TradePrice/Wght.Avg.Price": "37.41",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "AGIIL",
+          "SecurityName": "Agi Infra Limited",
+          "ClientName": "ARIHANT CAPITAL MARKETS LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "13,53,834",
+          "TradePrice/Wght.Avg.Price": "368.24",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "AGIIL",
+          "SecurityName": "Agi Infra Limited",
+          "ClientName": "ARIHANT CAPITAL MARKETS LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "15,19,050",
+          "TradePrice/Wght.Avg.Price": "368.88",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "AMIRCHAND",
+          "SecurityName": "Amir Chand Jag Kum (E) L",
+          "ClientName": "IRAGE BROKING SERVICES LLP",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "3,58,507",
+          "TradePrice/Wght.Avg.Price": "125.29",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "AMIRCHAND",
+          "SecurityName": "Amir Chand Jag Kum (E) L",
+          "ClientName": "IRAGE BROKING SERVICES LLP",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "5,62,650",
+          "TradePrice/Wght.Avg.Price": "125.43",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "AMIRCHAND",
+          "SecurityName": "Amir Chand Jag Kum (E) L",
+          "ClientName": "KAVYA INVESTMENTS",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "4,68,983",
+          "TradePrice/Wght.Avg.Price": "128.07",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "AMIRCHAND",
+          "SecurityName": "Amir Chand Jag Kum (E) L",
+          "ClientName": "KAVYA INVESTMENTS",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "5,25,160",
+          "TradePrice/Wght.Avg.Price": "127.78",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "AMIRCHAND",
+          "SecurityName": "Amir Chand Jag Kum (E) L",
+          "ClientName": "MANSI SHARE AND STOCK BROKING PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "1,65,595",
+          "TradePrice/Wght.Avg.Price": "124.99",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "AMIRCHAND",
+          "SecurityName": "Amir Chand Jag Kum (E) L",
+          "ClientName": "MANSI SHARE AND STOCK BROKING PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "8,76,356",
+          "TradePrice/Wght.Avg.Price": "125.47",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "APEX",
+          "SecurityName": "Apex Frozen Foods Limited",
+          "ClientName": "HRTI PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "2,17,517",
+          "TradePrice/Wght.Avg.Price": "438.71",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "APEX",
+          "SecurityName": "Apex Frozen Foods Limited",
+          "ClientName": "HRTI PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "2,34,578",
+          "TradePrice/Wght.Avg.Price": "438.49",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "APEX",
+          "SecurityName": "Apex Frozen Foods Limited",
+          "ClientName": "NK SECURITIES RESEARCH PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "1,65,867",
+          "TradePrice/Wght.Avg.Price": "441.61",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "APEX",
+          "SecurityName": "Apex Frozen Foods Limited",
+          "ClientName": "NK SECURITIES RESEARCH PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "1,65,867",
+          "TradePrice/Wght.Avg.Price": "441.44",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "ASHWINI",
+          "SecurityName": "Ashwini Container Mover L",
+          "ClientName": "AZURA PROJECTS PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "2,50,000",
+          "TradePrice/Wght.Avg.Price": "142.40",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "ASHWINI",
+          "SecurityName": "Ashwini Container Mover L",
+          "ClientName": "GYAANA RETREAT & SERVICES PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "2,50,000",
+          "TradePrice/Wght.Avg.Price": "142.40",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "ASTEC",
+          "SecurityName": "Astec LifeSciences Ltd",
+          "ClientName": "MANSI SHARE AND STOCK BROKING PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "1,05,543",
+          "TradePrice/Wght.Avg.Price": "671.99",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "ASTEC",
+          "SecurityName": "Astec LifeSciences Ltd",
+          "ClientName": "MANSI SHARE AND STOCK BROKING PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "1,30,532",
+          "TradePrice/Wght.Avg.Price": "661.59",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "ASTEC",
+          "SecurityName": "Astec LifeSciences Ltd",
+          "ClientName": "NK SECURITIES RESEARCH PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "1,84,770",
+          "TradePrice/Wght.Avg.Price": "644.12",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "ASTEC",
+          "SecurityName": "Astec LifeSciences Ltd",
+          "ClientName": "NK SECURITIES RESEARCH PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "1,84,770",
+          "TradePrice/Wght.Avg.Price": "644.47",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "AURIGROW",
+          "SecurityName": "Auri Grow India Limited",
+          "ClientName": "ACHINTYA SECURITIES LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "72,99,207",
+          "TradePrice/Wght.Avg.Price": "0.32",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "AURIGROW",
+          "SecurityName": "Auri Grow India Limited",
+          "ClientName": "ACHINTYA SECURITIES LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "84,76,610",
+          "TradePrice/Wght.Avg.Price": "0.32",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "AURIGROW",
+          "SecurityName": "Auri Grow India Limited",
+          "ClientName": "NEO APEX SHARE BROKING SERVICES LLP",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "1,11,90,585",
+          "TradePrice/Wght.Avg.Price": "0.32",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "AURIGROW",
+          "SecurityName": "Auri Grow India Limited",
+          "ClientName": "NEO APEX SHARE BROKING SERVICES LLP",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "1,11,91,085",
+          "TradePrice/Wght.Avg.Price": "0.30",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "AURIGROW",
+          "SecurityName": "Auri Grow India Limited",
+          "ClientName": "SHARE INDIA SECURITIES LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "78,04,271",
+          "TradePrice/Wght.Avg.Price": "0.32",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "AURIGROW",
+          "SecurityName": "Auri Grow India Limited",
+          "ClientName": "SHARE INDIA SECURITIES LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "1,12,00,017",
+          "TradePrice/Wght.Avg.Price": "0.31",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "CREST",
+          "SecurityName": "Crest Ventures Limited",
+          "ClientName": "CAPRI GLOBAL HOLDINGS PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "1,50,000",
+          "TradePrice/Wght.Avg.Price": "345.00",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "CREST",
+          "SecurityName": "Crest Ventures Limited",
+          "ClientName": "SIDDHISURI FINVEST PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "1,50,000",
+          "TradePrice/Wght.Avg.Price": "345.00",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "DIVYADHAN",
+          "SecurityName": "Divyadhan Recycling Ind L",
+          "ClientName": "BONANZA PORTFOLIO LTD",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "3,00,000",
+          "TradePrice/Wght.Avg.Price": "26.85",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "DIVYADHAN",
+          "SecurityName": "Divyadhan Recycling Ind L",
+          "ClientName": "SHREE HANUMAN TUBES PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "1,20,000",
+          "TradePrice/Wght.Avg.Price": "26.85",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "FILATFASH",
+          "SecurityName": "Filatex Fashions Limited",
+          "ClientName": "ACHINTYA SECURITIES LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "4,96,36,239",
+          "TradePrice/Wght.Avg.Price": "0.20",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "FILATFASH",
+          "SecurityName": "Filatex Fashions Limited",
+          "ClientName": "ACHINTYA SECURITIES LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "5,10,13,115",
+          "TradePrice/Wght.Avg.Price": "0.21",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "HMAAGRO",
+          "SecurityName": "HMA Agro Industries Ltd",
+          "ClientName": "MONEYPLANT GOLD & JEWELLERY TRADING L.L.C",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "25,05,562",
+          "TradePrice/Wght.Avg.Price": "23.48",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "INFOBEAN",
+          "SecurityName": "InfoBeans Techno. Ltd.",
+          "ClientName": "NK SECURITIES RESEARCH PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "5,31,705",
+          "TradePrice/Wght.Avg.Price": "181.15",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "INFOBEAN",
+          "SecurityName": "InfoBeans Techno. Ltd.",
+          "ClientName": "NK SECURITIES RESEARCH PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "5,33,303",
+          "TradePrice/Wght.Avg.Price": "181.25",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "INVENTURE",
+          "SecurityName": "Inventure Gro & Sec Ltd",
+          "ClientName": "MOHTA SARITA",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "1,31,00,000",
+          "TradePrice/Wght.Avg.Price": "0.91",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "INVENTURE",
+          "SecurityName": "Inventure Gro & Sec Ltd",
+          "ClientName": "RAHUL RAMAN MOHTA",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "55,00,000",
+          "TradePrice/Wght.Avg.Price": "0.94",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "ITDC",
+          "SecurityName": "India Tour. Dev. Co. Ltd.",
+          "ClientName": "CLT RESEARCH TECH PRIVATE LTD",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "5,68,885",
+          "TradePrice/Wght.Avg.Price": "602.64",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "ITDC",
+          "SecurityName": "India Tour. Dev. Co. Ltd.",
+          "ClientName": "CLT RESEARCH TECH PRIVATE LTD",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "5,68,885",
+          "TradePrice/Wght.Avg.Price": "602.18",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "ITDC",
+          "SecurityName": "India Tour. Dev. Co. Ltd.",
+          "ClientName": "ELIXIR WEALTH MANAGEMENT PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "6,72,882",
+          "TradePrice/Wght.Avg.Price": "598.45",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "ITDC",
+          "SecurityName": "India Tour. Dev. Co. Ltd.",
+          "ClientName": "ELIXIR WEALTH MANAGEMENT PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "6,73,882",
+          "TradePrice/Wght.Avg.Price": "597.84",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "ITDC",
+          "SecurityName": "India Tour. Dev. Co. Ltd.",
+          "ClientName": "GRT STRATEGIC VENTURES LLP",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "8,43,650",
+          "TradePrice/Wght.Avg.Price": "602.15",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "ITDC",
+          "SecurityName": "India Tour. Dev. Co. Ltd.",
+          "ClientName": "GRT STRATEGIC VENTURES LLP",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "8,43,650",
+          "TradePrice/Wght.Avg.Price": "602.42",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "ITDC",
+          "SecurityName": "India Tour. Dev. Co. Ltd.",
+          "ClientName": "IRAGE BROKING SERVICES LLP",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "8,91,172",
+          "TradePrice/Wght.Avg.Price": "595.42",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "ITDC",
+          "SecurityName": "India Tour. Dev. Co. Ltd.",
+          "ClientName": "IRAGE BROKING SERVICES LLP",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "9,15,247",
+          "TradePrice/Wght.Avg.Price": "596.00",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "ITDC",
+          "SecurityName": "India Tour. Dev. Co. Ltd.",
+          "ClientName": "JUMP TRADING FINANCIAL INDIA PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "8,51,424",
+          "TradePrice/Wght.Avg.Price": "598.83",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "ITDC",
+          "SecurityName": "India Tour. Dev. Co. Ltd.",
+          "ClientName": "JUMP TRADING FINANCIAL INDIA PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "8,51,424",
+          "TradePrice/Wght.Avg.Price": "599.13",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "ITDC",
+          "SecurityName": "India Tour. Dev. Co. Ltd.",
+          "ClientName": "JUNOMONETA FINSOL PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "7,23,933",
+          "TradePrice/Wght.Avg.Price": "596.81",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "ITDC",
+          "SecurityName": "India Tour. Dev. Co. Ltd.",
+          "ClientName": "JUNOMONETA FINSOL PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "7,30,880",
+          "TradePrice/Wght.Avg.Price": "597.01",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "ITDC",
+          "SecurityName": "India Tour. Dev. Co. Ltd.",
+          "ClientName": "MICROCURVES TRADING PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "13,24,906",
+          "TradePrice/Wght.Avg.Price": "596.84",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "ITDC",
+          "SecurityName": "India Tour. Dev. Co. Ltd.",
+          "ClientName": "MICROCURVES TRADING PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "13,24,906",
+          "TradePrice/Wght.Avg.Price": "596.41",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "ITDC",
+          "SecurityName": "India Tour. Dev. Co. Ltd.",
+          "ClientName": "NK SECURITIES RESEARCH PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "9,82,431",
+          "TradePrice/Wght.Avg.Price": "591.12",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "ITDC",
+          "SecurityName": "India Tour. Dev. Co. Ltd.",
+          "ClientName": "NK SECURITIES RESEARCH PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "9,82,431",
+          "TradePrice/Wght.Avg.Price": "590.77",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "ITDC",
+          "SecurityName": "India Tour. Dev. Co. Ltd.",
+          "ClientName": "PATRONUS TRADETECH LLP",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "4,07,242",
+          "TradePrice/Wght.Avg.Price": "596.96",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "ITDC",
+          "SecurityName": "India Tour. Dev. Co. Ltd.",
+          "ClientName": "PATRONUS TRADETECH LLP",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "4,33,907",
+          "TradePrice/Wght.Avg.Price": "596.30",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "KCK",
+          "SecurityName": "Kck Industries Limited",
+          "ClientName": "PROFIN CAPITAL SERVICES LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "3,50,000",
+          "TradePrice/Wght.Avg.Price": "14.64",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "MEDIORG",
+          "SecurityName": "Medicamen Organics Ltd",
+          "ClientName": "SB OPPORTUNITIES FUND I",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "78,000",
+          "TradePrice/Wght.Avg.Price": "28.27",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "MEGASTAR",
+          "SecurityName": "Megastar Foods Limited",
+          "ClientName": "AKE SECURITIES PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "57,053",
+          "TradePrice/Wght.Avg.Price": "282.28",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "MEGASTAR",
+          "SecurityName": "Megastar Foods Limited",
+          "ClientName": "AKE SECURITIES PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "57,053",
+          "TradePrice/Wght.Avg.Price": "276.80",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "MEGASTAR",
+          "SecurityName": "Megastar Foods Limited",
+          "ClientName": "VISTA AXIS VCC-QUANT FUND",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "60,000",
+          "TradePrice/Wght.Avg.Price": "282.58",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "OLAELEC",
+          "SecurityName": "Ola Electric Mobility Ltd",
+          "ClientName": "HRTI PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "3,35,93,594",
+          "TradePrice/Wght.Avg.Price": "39.18",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "OLAELEC",
+          "SecurityName": "Ola Electric Mobility Ltd",
+          "ClientName": "HRTI PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "3,46,46,650",
+          "TradePrice/Wght.Avg.Price": "39.20",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "OLAELEC",
+          "SecurityName": "Ola Electric Mobility Ltd",
+          "ClientName": "JUMP TRADING FINANCIAL INDIA PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "6,91,50,489",
+          "TradePrice/Wght.Avg.Price": "39.05",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "OLAELEC",
+          "SecurityName": "Ola Electric Mobility Ltd",
+          "ClientName": "JUMP TRADING FINANCIAL INDIA PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "6,92,16,912",
+          "TradePrice/Wght.Avg.Price": "39.06",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "OLAELEC",
+          "SecurityName": "Ola Electric Mobility Ltd",
+          "ClientName": "JUNOMONETA FINSOL PRIVATE LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "3,83,61,649",
+          "TradePrice/Wght.Avg.Price": "39.41",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "OLAELEC",
+          "SecurityName": "Ola Electric Mobility Ltd",
+          "ClientName": "JUNOMONETA FINSOL PRIVATE LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "3,85,75,185",
+          "TradePrice/Wght.Avg.Price": "39.38",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "OLAELEC",
+          "SecurityName": "Ola Electric Mobility Ltd",
+          "ClientName": "QE SECURITIES LLP",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "2,37,94,207",
+          "TradePrice/Wght.Avg.Price": "39.06",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "OLAELEC",
+          "SecurityName": "Ola Electric Mobility Ltd",
+          "ClientName": "QE SECURITIES LLP",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "2,40,31,846",
+          "TradePrice/Wght.Avg.Price": "38.93",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "ONELIFECAP",
+          "SecurityName": "Onelife Cap Advisors Ltd",
+          "ClientName": "SAHAJ TRADING AGENCY",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "2,80,000",
+          "TradePrice/Wght.Avg.Price": "15.00",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "PVP",
+          "SecurityName": "PVP Ventures Limited",
+          "ClientName": "CRONY VYAPAR PVT LTD",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "36,15,015",
+          "TradePrice/Wght.Avg.Price": "33.08",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "PVP",
+          "SecurityName": "PVP Ventures Limited",
+          "ClientName": "CRONY VYAPAR PVT LTD",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "37,82,921",
+          "TradePrice/Wght.Avg.Price": "33.46",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "RATNAVEER",
+          "SecurityName": "Ratnaveer Precision Eng L",
+          "ClientName": "ANANT JAIN",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "10,00,000",
+          "TradePrice/Wght.Avg.Price": "148.80",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "RATNAVEER",
+          "SecurityName": "Ratnaveer Precision Eng L",
+          "ClientName": "ARIHANT CAPITAL MARKETS LIMITED",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "10,77,146",
+          "TradePrice/Wght.Avg.Price": "145.00",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "RATNAVEER",
+          "SecurityName": "Ratnaveer Precision Eng L",
+          "ClientName": "ARIHANT CAPITAL MARKETS LIMITED",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "13,37,146",
+          "TradePrice/Wght.Avg.Price": "146.99",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "RATNAVEER",
+          "SecurityName": "Ratnaveer Precision Eng L",
+          "ClientName": "NEOMILE GROWTH FUND-SERIES I",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "7,24,384",
+          "TradePrice/Wght.Avg.Price": "145.01",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "RELIABLE",
+          "SecurityName": "Reliable Data Service Ltd",
+          "ClientName": "ALTIZEN VENTURES LLP",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "70,151",
+          "TradePrice/Wght.Avg.Price": "118.06",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "VIPULLTD",
+          "SecurityName": "Vipul Limited",
+          "ClientName": "BAL KRISHAN CHHABRA",
+          "Buy/Sell": "BUY",
+          "QuantityTraded": "14,66,229",
+          "TradePrice/Wght.Avg.Price": "10.06",
+          "Remarks": "-"
+        },
+        {
+          "Date": "10-APR-2026",
+          "Symbol": "VIPULLTD",
+          "SecurityName": "Vipul Limited",
+          "ClientName": "MONEYPLANT GOLD & JEWELLERY TRADING L.L.C",
+          "Buy/Sell": "SELL",
+          "QuantityTraded": "24,00,000",
+          "TradePrice/Wght.Avg.Price": "10.06",
+          "Remarks": "-"
+        }
+      ]
+    }
+  }
+}

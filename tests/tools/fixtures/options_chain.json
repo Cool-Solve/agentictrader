@@ -1,0 +1,17 @@
+{
+  "underlyingValue": 2498.25,
+  "filtered": {
+    "data": [
+      {
+        "strikePrice": 2450,
+        "CE": {"openInterest": 100},
+        "PE": {"openInterest": 140}
+      },
+      {
+        "strikePrice": 2500,
+        "CE": {"openInterest": 180},
+        "PE": {"openInterest": 120}
+      }
+    ]
+  }
+}

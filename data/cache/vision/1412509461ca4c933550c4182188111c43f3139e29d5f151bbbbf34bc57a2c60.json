@@ -1,0 +1,31 @@
+{
+  "cached_at": "2026-04-13T12:37:31.424745+00:00",
+  "value": {
+    "name": "chart_vision",
+    "value": {
+      "patterns": [
+        "Double Bottom",
+        "Bullish Engulfing"
+      ],
+      "support": [
+        1300.0,
+        1350.0
+      ],
+      "resistance": [
+        1450.0,
+        1500.0,
+        1600.0
+      ],
+      "recent_character_change": "Bullish",
+      "bias": "Bullish"
+    },
+    "evidence": [
+      "Rendered 133 candles for HCLTECH 1d via gemini"
+    ],
+    "timestamp": "2026-04-13T12:37:31.424267Z",
+    "cost_units": 1,
+    "fresh_for_seconds": 90,
+    "cache_hit": false,
+    "provider": "gemini"
+  }
+}

@@ -1,0 +1,32 @@
+[
+  {
+    "title": "RELIANCE surges after strong Q4 earnings beat",
+    "tickers": ["RELIANCE"],
+    "event_type": "earnings",
+    "direction": "bullish",
+    "magnitude": 4,
+    "time_sensitivity": "intraday",
+    "rationale": "The earnings beat can lift sentiment and near-term price momentum for Reliance.",
+    "counter_considerations": "Follow-through can fade if broader energy or index sentiment weakens."
+  },
+  {
+    "title": "HDFCBANK shares fall after RBI compliance probe",
+    "tickers": ["HDFCBANK"],
+    "event_type": "regulatory",
+    "direction": "bearish",
+    "magnitude": 4,
+    "time_sensitivity": "immediate",
+    "rationale": "A regulatory probe can pressure valuation multiples and drive risk-off positioning.",
+    "counter_considerations": "The market reaction may reverse quickly if the issue proves operationally minor."
+  },
+  {
+    "title": "INFY wins multi-year AI transformation deal",
+    "tickers": ["INFY"],
+    "event_type": "product",
+    "direction": "bullish",
+    "magnitude": 3,
+    "time_sensitivity": "multi_day",
+    "rationale": "A large client win supports revenue visibility and reinforces the AI services narrative.",
+    "counter_considerations": "Deal size and margin impact are still unclear from the headline alone."
+  }
+]

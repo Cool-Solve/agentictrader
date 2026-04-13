@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Livemint Markets</title>
+    <item>
+      <title>SBIN profit jumps on lower slippages</title>
+      <link>https://www.livemint.com/market/stock-market-news/sbin-profit-jumps-11.html</link>
+      <description>State Bank of India reported improved profitability after a decline in fresh slippages.</description>
+    </item>
+    <item>
+      <title>Gold prices rise as traders await US inflation data</title>
+      <link>https://www.livemint.com/market/commodities/gold-prices-rise-12.html</link>
+      <description>Precious metals held firm as global investors waited for US macro data.</description>
+    </item>
+    <item>
+      <title>ICICIBANK misses street estimates despite loan growth</title>
+      <link>https://www.livemint.com/market/stock-market-news/icicibank-misses-estimates-13.html</link>
+      <description>ICICI Bank reported higher loan growth but missed analyst profit estimates for the quarter.</description>
+    </item>
+    <item>
+      <title>TCS launches new enterprise cloud product</title>
+      <link>https://www.livemint.com/market/stock-market-news/tcs-enterprise-cloud-14.html</link>
+      <description>TCS introduced a new cloud-focused product suite for large enterprise clients.</description>
+    </item>
+    <item>
+      <title>Rupee opens flat against dollar</title>
+      <link>https://www.livemint.com/market/forex/rupee-flat-dollar-15.html</link>
+      <description>The rupee traded flat in early dealings amid mixed Asian currency cues.</description>
+    </item>
+  </channel>
+</rss>

@@ -1,0 +1,7 @@
+{
+  "cached_at": "2026-04-13T09:35:23.355108+00:00",
+  "value": {
+    "provider": "nselib",
+    "value": "     TIMESTAMP INDEX_NAME  ...  VIX_PTS_CHG  VIX_PERC_CHG\n0  06-APR-2026  INDIA VIX  ...        -0.05         -0.20\n1  07-APR-2026  INDIA VIX  ...        -0.77         -3.01\n2  08-APR-2026  INDIA VIX  ...        -5.00        -20.23\n3  09-APR-2026  INDIA VIX  ...         0.73          3.72\n4  10-APR-2026  INDIA VIX  ...        -1.58         -7.72\n\n[5 rows x 9 columns]"
+  }
+}

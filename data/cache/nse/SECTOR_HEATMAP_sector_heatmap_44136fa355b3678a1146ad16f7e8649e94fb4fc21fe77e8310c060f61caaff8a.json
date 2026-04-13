@@ -1,0 +1,7 @@
+{
+  "cached_at": "2026-04-13T08:40:16.926659+00:00",
+  "value": {
+    "provider": "nselib",
+    "value": "                                 key  ... oneYearAgoVal\n0    INDICES ELIGIBLE IN DERIVATIVES  ...      23486.85\n1    INDICES ELIGIBLE IN DERIVATIVES  ...      62460.80\n2    INDICES ELIGIBLE IN DERIVATIVES  ...      51209.00\n3    INDICES ELIGIBLE IN DERIVATIVES  ...      24829.60\n4    INDICES ELIGIBLE IN DERIVATIVES  ...      11502.15\n..                               ...  ...           ...\n130             FIXED INCOME INDICES  ...       2938.57\n131             FIXED INCOME INDICES  ...       1478.32\n132             FIXED INCOME INDICES  ...       1348.98\n133             FIXED INCOME INDICES  ...       1231.35\n134             FIXED INCOME INDICES  ...       1199.02\n\n[135 rows x 24 columns]"
+  }
+}

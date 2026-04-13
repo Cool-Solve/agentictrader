@@ -1,0 +1,46 @@
+[
+  {
+    "headline_id": "brief-1",
+    "tickers": ["HDFCBANK"],
+    "event_type": "earnings",
+    "direction": "bullish",
+    "magnitude": 4,
+    "time_sensitivity": "intraday",
+    "rationale": "Results support near-term upside.",
+    "counter_considerations": "Broader bank sentiment can still dominate.",
+    "generated_at": "2026-01-09T09:50:00+00:00"
+  },
+  {
+    "headline_id": "brief-2",
+    "tickers": ["HDFCBANK"],
+    "event_type": "earnings",
+    "direction": "bullish",
+    "magnitude": 3,
+    "time_sensitivity": "intraday",
+    "rationale": "Deposit momentum remains strong.",
+    "counter_considerations": "Follow-through may fade after the open.",
+    "generated_at": "2026-01-09T09:40:00+00:00"
+  },
+  {
+    "headline_id": "brief-3",
+    "tickers": ["HDFCBANK"],
+    "event_type": "regulatory",
+    "direction": "bearish",
+    "magnitude": 2,
+    "time_sensitivity": "immediate",
+    "rationale": "A small compliance issue adds caution.",
+    "counter_considerations": "Impact may prove immaterial by the close.",
+    "generated_at": "2026-01-09T09:55:00+00:00"
+  },
+  {
+    "headline_id": "brief-4",
+    "tickers": ["HDFCBANK"],
+    "event_type": "product",
+    "direction": "bullish",
+    "magnitude": 1,
+    "time_sensitivity": "multi_day",
+    "rationale": "The product launch is modestly supportive.",
+    "counter_considerations": "Revenue impact is still small.",
+    "generated_at": "2026-01-09T09:20:00+00:00"
+  }
+]

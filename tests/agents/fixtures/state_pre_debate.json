@@ -1,0 +1,63 @@
+{
+  "symbol": "RELIANCE",
+  "technical": {
+    "symbol": "RELIANCE",
+    "generated_at": "2026-04-13T09:20:00Z",
+    "rsi_14": 61.2,
+    "macd_state": "bull_cross",
+    "macd_cross_age_min": 25,
+    "vwap_status": "above",
+    "ema_stack": "bullish",
+    "atr_14": 24.5,
+    "support": 2830.0,
+    "resistance": 2890.0,
+    "score": 0.62
+  },
+  "sentiment": {
+    "symbol": "RELIANCE",
+    "generated_at": "2026-04-13T09:20:00Z",
+    "window_minutes": 240,
+    "n_briefs": 3,
+    "weighted_direction": 0.41,
+    "dominant_event_type": "earnings_preview",
+    "max_magnitude": 4,
+    "most_recent_brief_id": "brief-1",
+    "score": 0.41
+  },
+  "fundamentals": {
+    "symbol": "RELIANCE",
+    "generated_at": "2026-04-13T09:20:00Z",
+    "market_cap": 19000000000000.0,
+    "sector": "Energy",
+    "day_high": 2866.0,
+    "day_low": 2836.0,
+    "day_change_pct": 1.2
+  },
+  "positions": [],
+  "cash": 100000.0,
+  "vix": 14.8,
+  "fii_dii_today": {
+    "trade_date": "13-Apr-2026",
+    "records": [
+      {
+        "category": "FII",
+        "net_cash_cr": 1250.0
+      }
+    ]
+  },
+  "global_cues": {
+    "cues": {
+      "^NSEI": {
+        "last": 24500.0,
+        "previous_close": 24360.0,
+        "change_pct": 0.574713
+      },
+      "CL=F": {
+        "last": 78.2,
+        "previous_close": 77.6,
+        "change_pct": 0.773196
+      }
+    }
+  },
+  "triggered_by": "manual"
+}

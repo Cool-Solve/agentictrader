@@ -1,0 +1,12 @@
+{
+  "action": "BUY",
+  "symbol": "RELIANCE",
+  "quantity": 10,
+  "entry_price": 2847.5,
+  "stop_loss": 2830.0,
+  "target": 2890.0,
+  "confidence": 0.72,
+  "reasoning": "Bullish continuation after the debate stack aligned.",
+  "dissenting_view": "Bear case warns about a failed breakout.",
+  "debate_id": "debate-buy-1"
+}

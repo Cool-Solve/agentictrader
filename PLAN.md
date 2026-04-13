@@ -9,7 +9,7 @@ Bala (Bangalore) wants a personal day-trading agent for Indian equities (NSE/BSE
 - **Gemini 3.1 Pro via Google AI Studio / Vertex** powers *news processing* — deep sentiment, entity extraction, event classification, and summarization of headlines → structured briefs the Sonnet agents consume. Gemini 3.1 Pro's free tier is tight (~50 RPD), so we use it as the **second pass** after a cheap FinBERT filter (Tier A) trims the firehose to the ~30–60 headlines/day that actually matter.
 - **Groq Llama 3.3** remains for ultra-cheap deterministic parsing and the risk-manager's rule checks (free, 14.4k RPD).
 
-**Key constraint — SEBI April 2026 rules:** Retail API trading now requires a static IP whitelisted in the Upstox Developer Console. Good news: **cloud VPS static IPs count** (confirmed via Upstox community + SEBI circular). We will host on **Oracle Cloud Free Tier (ARM VM with a Reserved Public IP)** from day 1 — zero cost, permanent static IP, no ISP upgrade needed. Under 10 orders/sec keeps us in the "Regular API User" bucket, so we don't need exchange-approved strategy IDs. The only recurring manual step is completing Upstox's daily 2FA once every 24h to mint a fresh access token.
+**Key constraint — SEBI April 2026 rules:** Retail API trading now requires a static IP whitelisted in the Upstox Developer Console. The static-IP issue is now solved locally, so we do **not** need a cloud VPS just for compliance. We will run the system on a **local always-on machine** (desktop / mini PC / home server) and whitelist that public static IP in Upstox. Under 10 orders/sec keeps us in the "Regular API User" bucket, so we don't need exchange-approved strategy IDs. The only recurring manual step is completing Upstox's daily 2FA once every 24h to mint a fresh access token.
 
 ---
 
@@ -52,7 +52,7 @@ Bala (Bangalore) wants a personal day-trading agent for Indian equities (NSE/BSE
    │                ▼                      │
    │  ┌──────────────────────────┐         │
    │  │     Risk Manager         │         │
-   │  │  (+ Groq pre-flight)     │         │
+   │  │  (+ Gemini/Sonnet repair)│         │
    │  └─────────────┬────────────┘         │
    │                ▼                      │
    │  ┌──────────────────────────┐         │
@@ -100,7 +100,7 @@ Everything is free except the two LLM layers, which are intentionally chosen for
 | Backtesting      | **VectorBT** for strategy search; **NautilusTrader** for live-parity pre-live backtests | ₹0, OSS |
 | Journaling / UI  | **SQLite + Streamlit** dashboard | ₹0 |
 | Notifications    | **Telegram bot** | ₹0 |
-| Host             | **Oracle Cloud Free Tier ARM VM + Reserved Public IP** from day 1 | ₹0 (static IP satisfies SEBI) |
+| Host             | **Local always-on machine** (desktop / mini PC / home server) with the already-solved static public IP | ₹0 incremental if existing hardware is used |
 
 ### Cost Model
 
@@ -255,7 +255,7 @@ Two guardrails worth building:
 - `src/signals/sentiment.py`: aggregates the Gemini 3.1 Pro deep-pass results from Phase 1 into a per-ticker time-weighted score over the last N minutes. Exposes `score(symbol) -> SentimentView`.
 - `src/signals/fundamentals.py` (lightweight stub): read basic metrics from Upstox instrument endpoint. Placeholder for later expansion.
 
-### Phase 2.5 — Advanced Tools (2–3 days, runs parallel to Phase 3)
+### Phase 3 — Advanced Tools (2–3 days)
 Every tool from the "Advanced Tools" section is built as a typed function under `src/tools/` with a single uniform interface:
 ```python
 class ToolResult(BaseModel):
@@ -275,7 +275,7 @@ class ToolResult(BaseModel):
 - `src/tools/social.py` (Tier D, optional): `reddit_sentiment`, `google_trends`.
 - Each tool has fixture-based unit tests so CI runs offline.
 
-### Phase 3 — Multi-Agent Debate (2–3 days)
+### Phase 4 — Multi-Agent Debate (2–3 days)
 - `src/agents/graph.py`: LangGraph state machine. **Every reasoning node is Claude Sonnet 4.6.** Each node is a typed `ChatAnthropic` invocation with its own system prompt, its own tool subset, and `cache_control` on the system prompt for prompt caching.
   1. `analyst_bull` — long case. Tools: technical, sentiment, options_chain, chart_vision, pcr, delivery%, quick_backtest.
   2. `analyst_bear` — short/avoid case. Same tool set.
@@ -285,34 +285,51 @@ class ToolResult(BaseModel):
 - **Model routing (final):**
   - **Claude Sonnet 4.6** — all 5 agentic nodes above. Heavy tool-calling, structured JSON outputs.
   - **Gemini 3.1 Pro** — news deep-pass (Phase 1) AND `chart_vision` tool (multimodal candlestick reading). Sonnet agents call chart_vision as a tool; internally it dispatches to Gemini 3.1 Pro.
-  - **Groq Llama 3.3** — risk-manager pre-flight deterministic checks (before it hands off to Sonnet), web_search result summarization, and JSON repair on any Sonnet output that fails schema validation.
+  - **Gemini or Sonnet repair path** — Phase 04 uses Gemini when available, with Sonnet fallback, to repair malformed structured outputs and to keep the risk-manager preflight cheap.
   - **Gemini `text-embedding-004`** — all vector embeddings for Qdrant memory.
 - Prompt templates ported from TradingAgents repo, Indian-market-tuned. Each system prompt is stored as a static file under `src/agents/prompts/` and versioned so prompt-cache hits are deterministic.
 - **Tool budget:** hard cap of 8 tool calls per debate cycle; the 4 cheap deterministic tools (technical, sentiment, india_vix, sector_heatmap) are pre-computed and injected into state, not counted against the budget.
 - **Debate budget:** hard cap of 30 debate cycles per trading day (see cost-model kill-switch).
 - Debate transcript **and every tool call** persisted to SQLite for later review.
 
-### Phase 4 — Execution + Paper Mode (1–2 days)
-- `src/execution/paper.py`: in-memory broker that simulates fills at last-trade price with slippage and ₹20/order brokerage. All trades logged.
-- `src/execution/upstox_live.py`: real order-placement path — **disabled behind a `LIVE=false` env flag** until Bala explicitly flips it.
-- `src/execution/risk.py`: kill-switch (max daily loss, max positions, per-trade stop-loss mandatory).
+### Phase 5 — Execution + Paper Mode (1–2 days)
+- Implemented on April 13, 2026.
+- `src/execution/paper.py`: in-memory broker that simulates fills with slippage, brokerage, and approximated charges, persists trades/positions to SQLite, and supports deterministic exits plus mark-to-market updates.
+- `src/execution/upstox_live.py`: sandbox + live order adapter. Safe sandbox order-placement tests use `UPSTOX_SANDBOX_ACCESS_TOKEN`; real live order placement remains gated behind both `LIVE=true` and `CANARY=true`.
+- `src/execution/risk.py`: kill-switches for max daily loss, max positions, mandatory stop losses, correlation caps, event windows, India VIX mean-reversion vetoes, and monthly Anthropic budget exhaustion. Budget exhaustion now halts new entries while deterministic exits and alerts stay active.
+- `src/execution/orchestrator.py`: news, indicator, and risk triggers; debate-input assembly from live signals plus current portfolio state; 30 debates/day cap; deterministic stop/target exits; and Telegram notifications.
+- `src/execution/drill.py`: drawdown drill CLI that confirms the drawdown kill-switch halts new entry attempts and emits an alert.
+- Verified on April 13, 2026 with `uv run pytest`, `uv run pytest tests/execution`, and `RUN_LIVE_API_TESTS=1 uv run pytest tests/execution/test_live_execution.py -m network`.
 
-### Phase 5 — Backtest & Tune (ongoing)
-- `notebooks/vectorbt_research.ipynb`: scan parameter space on 6 months of Upstox historical data to find technical-signal configs that *don't* lose money alone.
-- `src/backtest/nautilus_harness.py`: port the live LangGraph pipeline to NautilusTrader for event-driven, execution-realistic backtest. Ensures live-code == backtest-code.
+### Phase 6 — Backtest & Tune (ongoing)
+- Implemented on April 13, 2026.
+- `src/backtest/data_loader.py`: real Upstox historical loader with local caching plus `force_refresh` support for live-network verification.
+- `src/backtest/vectorbt_harness.py`: bounded live historical parameter sweep for RSI / MACD / ATR configurations with ranked metrics output.
+- `src/backtest/nautilus_harness.py`: bounded replay harness that reuses the live graph and paper broker with optional real-LangGraph execution via `--live-llm`.
+- `tests/backtest/test_vectorbt_harness.py` and `tests/backtest/test_nautilus_harness.py`: opt-in `@pytest.mark.network` coverage for the live sweep and bounded replay paths.
 
-### Phase 6 — Observability (1 day)
-- `src/dashboard/app.py`: Streamlit dashboard — open positions, P&L, last N debate transcripts, signal heatmap.
-- Telegram bot: post every trade proposal, final decision, and fill.
-- SQLite as the single source of truth; dashboard reads it.
+### Phase 7 — Observability (1 day)
+- Implemented on April 13, 2026.
+- The original Streamlit operator cockpit shipped in this phase and was removed on April 13, 2026 after Dashboard v2 became the only supported UI.
+- `src/dashboard/queries.py`, `src/dashboard/state.py`, `src/dashboard/snapshot_refresh.py`, and `src/dashboard/seed.py`: shared SQLite read models, fixtures, and snapshot refresh helpers that still back Dashboard v2 and Telegram command handlers.
+- `src/notifications/telegram_commands.py`: `/status`, `/positions`, `/health`, `/last_debate`, `/pause`, `/resume`, and `/kill` handlers that reuse the same query layer as the dashboard.
+- `src/journal/sqlite_store.py`: `system_events`, `service_heartbeats`, `portfolio_snapshots`, `signal_snapshots`, and `news_analysis_runs` extend SQLite into the single source of truth for observability.
+- Verified on April 13, 2026 with `uv run pytest`, `RUN_LIVE_API_TESTS=1 uv run pytest tests/dashboard/test_live_observability.py -q`, and a `cd dashboard_v2/frontend && npm run build && uv run python -m dashboard_v2` launch.
 
-### Phase 7 — Live Readiness Checklist (before ever flipping `LIVE=true`)
-- [ ] Oracle Cloud Free Tier ARM VM provisioned with **Reserved Public IP**; bot running as a systemd service.
-- [ ] That reserved IP whitelisted in Upstox Developer Console → My Apps → Static IP.
+### Phase 8 — Live Readiness Checklist (before ever flipping `LIVE=true`)
+- [ ] Local always-on machine prepared for trading hours uptime; bot running as a systemd or launchd-managed service.
+- [ ] The local public static IP whitelisted in Upstox Developer Console → My Apps → Static IP.
 - [ ] Daily 2FA token-refresh script scheduled (cron + Telegram nudge when it's time to approve on mobile).
 - [ ] 30 consecutive sessions of paper-mode profit (or at least break-even after costs).
-- [ ] Kill-switch drill: inject a synthetic 2% drawdown and confirm the agent halts new trades and Telegram fires.
+- [x] Kill-switch drill: inject a synthetic 2% drawdown and confirm the agent halts new trades and Telegram fires.
 - [ ] `LIVE=true` flipped for one tiny symbol with ₹500 max exposure as a canary before unleashing full watchlist.
+- Repo-confirmed on April 13, 2026: token-file auth reload, budget and network-partition drills, canary launch script, paper-readiness report, and the macOS launchd go-live runbook under `deploy/`.
+
+### Phase 9 — Sector Impact Propagation (future extension)
+- Add a post-brief propagation layer so macro and sector news can trigger debates for affected watchlist symbols even when the original headline names no stock explicitly.
+- Start from the existing `NewsBrief` output and derive `PropagatedImpact` rows using a curated theme map: crude, USD/INR, yields, RBI policy, sector regulation, and broad risk-on / risk-off.
+- Fan out only to active watchlist symbols, cap each source brief to the top 3 propagated names, and add cooldown / dedupe so the orchestrator does not create debate storms.
+- This is intentionally a later extension rather than part of the current Phase 05 path: the current execution/orchestrator work should keep shipping on direct symbol triggers first.
 
 ---
 
@@ -401,7 +418,7 @@ class ToolResult(BaseModel):
 
 1. **Unit layer:** `pytest tests/` — deterministic tests on fixture candles and news snippets (no network).
 2. **Integration layer:** `python -m src.main --paper --symbols RELIANCE,HDFCBANK --duration 1h` — runs the full loop against live Upstox data but paper executor. Confirm trades appear in SQLite and Telegram.
-3. **Dashboard:** `streamlit run src/dashboard/app.py` — visually confirm positions, P&L, debate transcripts render.
+3. **Dashboard:** `cd dashboard_v2/frontend && npm run build && uv run python -m dashboard_v2` — visually confirm positions, P&L, and debate transcripts render.
 4. **Backtest parity:** Run the same strategy through `vectorbt_harness.py` and `nautilus_harness.py` on the same 3-month window; equity curves should match within slippage tolerance (~1%). Divergence means the live loop has logic the backtest doesn't.
 5. **Kill-switch drill:** Force-feed a synthetic 2% drawdown into paper mode; verify the agent halts new trades and Telegram fires an alert.
 6. **Tool-use smoke test:** `python -m src.tools.smoke` — calls every registered tool once against live data and prints the `ToolResult` payload. Any tool returning `None` or raising gets flagged before it ever hits a debate cycle.

@@ -1,0 +1,92 @@
+{
+  "cached_at": "2026-04-13T06:54:25.087749+00:00",
+  "value": {
+    "provider": "jugaad-data",
+    "value": {
+      "noBlockDeals": true,
+      "bulkBlockDeals": [
+        {
+          "name": "Session I"
+        },
+        {
+          "name": "Session II"
+        }
+      ],
+      "marketDeptOrderBook": {
+        "totalBuyQuantity": 973660,
+        "totalSellQuantity": 859992,
+        "open": 1321.2,
+        "bid": [
+          {
+            "price": 1313.8,
+            "quantity": 8190
+          },
+          {
+            "price": 1313.7,
+            "quantity": 2864
+          },
+          {
+            "price": 1313.6,
+            "quantity": 3254
+          },
+          {
+            "price": 1313.5,
+            "quantity": 6687
+          },
+          {
+            "price": 1313.4,
+            "quantity": 1641
+          }
+        ],
+        "ask": [
+          {
+            "price": 1313.9,
+            "quantity": 1391
+          },
+          {
+            "price": 1314,
+            "quantity": 2298
+          },
+          {
+            "price": 1314.1,
+            "quantity": 2766
+          },
+          {
+            "price": 1314.2,
+            "quantity": 2485
+          },
+          {
+            "price": 1314.3,
+            "quantity": 2859
+          }
+        ],
+        "tradeInfo": {
+          "totalTradedVolume": 154.48,
+          "totalTradedValue": 2036.12,
+          "totalMarketCap": 1778031.58,
+          "ffmc": 886718.42173235,
+          "impactCost": 0.01,
+          "cmDailyVolatility": "1.37",
+          "cmAnnualVolatility": "26.17",
+          "marketLot": "",
+          "activeSeries": "EQ"
+        },
+        "valueAtRisk": {
+          "securityVar": 8.61,
+          "indexVar": 0,
+          "varMargin": 9,
+          "extremeLossMargin": 3.5,
+          "adhocMargin": 0,
+          "applicableMargin": 12.5
+        }
+      },
+      "securityWiseDP": {
+        "quantityTraded": 13282313,
+        "deliveryQuantity": 7948551,
+        "deliveryToTradedQuantity": 59.84,
+        "seriesRemarks": null,
+        "secWiseDelPosDate": "13-APR-2026 12:00:00"
+      }
+    }
+  }
+}

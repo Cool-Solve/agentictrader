@@ -1,0 +1,7 @@
+{
+  "cached_at": "2026-04-13T06:55:23.249118+00:00",
+  "value": {
+    "provider": "nselib",
+    "value": "     Symbol Series         Date    TradedQty DeliverableQty  %DlyQttoTradedQty\n0  RELIANCE     EQ  13-Apr-2026  1,32,82,313      79,48,551              59.84\n1  RELIANCE     EQ  10-Apr-2026  1,93,64,461    1,12,81,336              58.26\n2  RELIANCE     EQ  09-Apr-2026  2,07,25,390      75,04,004              36.21\n3  RELIANCE     EQ  08-Apr-2026  2,18,17,543    1,04,68,433              47.98\n4  RELIANCE     EQ  07-Apr-2026  2,83,88,922    1,30,97,750              46.14\n5  RELIANCE     EQ  06-Apr-2026  2,92,74,881    1,45,16,258              49.59"
+  }
+}

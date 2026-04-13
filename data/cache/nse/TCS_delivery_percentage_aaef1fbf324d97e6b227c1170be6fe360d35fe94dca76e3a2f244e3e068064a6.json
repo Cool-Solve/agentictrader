@@ -1,0 +1,7 @@
+{
+  "cached_at": "2026-04-13T11:25:27.914974+00:00",
+  "value": {
+    "provider": "nselib",
+    "value": "  Symbol Series         Date    TradedQty DeliverableQty  %DlyQttoTradedQty\n0    TCS     EQ  13-Apr-2026    37,39,587      14,63,604              39.14\n1    TCS     EQ  10-Apr-2026  1,04,80,239      43,80,270              41.80\n2    TCS     EQ  09-Apr-2026    56,28,261      20,13,800              35.78\n3    TCS     EQ  08-Apr-2026    47,69,337      21,66,392              45.42\n4    TCS     EQ  07-Apr-2026    45,16,550      23,00,163              50.93\n5    TCS     EQ  06-Apr-2026    25,72,417      11,58,875              45.05"
+  }
+}

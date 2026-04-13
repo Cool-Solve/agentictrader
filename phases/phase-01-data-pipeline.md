@@ -79,12 +79,19 @@ class NewsBrief(BaseModel):
 
 ## Acceptance criteria
 
-- [ ] `pytest tests/test_upstox_client.py` passes. Uses a recorded fixture (via `vcr.py` or hand-crafted JSON) for `get_candles`; no live network in CI.
-- [ ] `pytest tests/test_rss_poller.py` passes parsing both fixture RSS files and asserts deduplication (feeding the same XML twice produces zero new rows the second time).
-- [ ] `pytest tests/test_news_pipeline.py` passes end-to-end on fixtures:
+- [x] `pytest tests/test_upstox_client.py` passes. Uses a recorded fixture (via `vcr.py` or hand-crafted JSON) for `get_candles`; no live network in CI.
+- [x] `pytest tests/test_rss_poller.py` passes parsing both fixture RSS files and asserts deduplication (feeding the same XML twice produces zero new rows the second time).
+- [x] `pytest tests/test_news_pipeline.py` passes end-to-end on fixtures:
   - 10 headlines in, FinBERT keeps ~3, Gemini returns 3 canned `NewsBrief`s, 3 rows appear in `news_briefs`, 3 vectors appear in Qdrant (use an in-memory Qdrant for tests).
   - Parse-failure path tested: malformed Gemini response → Groq fallback is invoked.
-- [ ] `python -m src.news.pipeline --once --symbol RELIANCE` runs against live Moneycontrol RSS and prints at least one parsed brief to stdout.
+- [x] `python -m src.news.pipeline --once --symbol RELIANCE` runs against live public feeds and prints at least one parsed brief to stdout.
+- [x] `RUN_LIVE_API_TESTS=1 uv run pytest -m network` passes for the configured live services: Upstox public/authenticated endpoints, Livemint RSS, Moneycontrol graceful handling, Marketaux, Finnhub, and Qdrant. Gemini/Groq live smokes skip until those keys are configured.
+
+## Verification notes
+
+- Verified on 2026-04-11 with fixture tests plus live smoke tests.
+- Moneycontrol currently redirects public RSS requests to a consent page, so the poller is required to degrade gracefully instead of failing the pipeline.
+- The live CLI path remains functional through Livemint and Marketaux when Moneycontrol is unavailable.
 
 ## Reference
 - [`PLAN.md`](../PLAN.md) § "Phase 1 — Data + News Pipeline"

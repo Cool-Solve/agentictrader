@@ -1,0 +1,58 @@
+[build-system]
+requires = ["hatchling>=1.28.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "agentic-trader"
+version = "0.1.0"
+description = "Agentic day-trading research stack for Indian equities."
+readme = "README.md"
+requires-python = ">=3.12,<3.15"
+dependencies = [
+  "anthropic>=0.58.0",
+  "beautifulsoup4>=4.13.0",
+  "feedparser>=6.0.11",
+  "finnhub-python>=2.4.24",
+  "google-genai>=1.31.0",
+  "groq>=0.31.0",
+  "httpx>=0.28.1",
+  "jugaad-data>=0.27",
+  "langchain-anthropic>=0.3.21",
+  "langgraph>=0.6.7",
+  "matplotlib>=3.10.0",
+  "mplfinance>=0.12.10b0",
+  "nautilus_trader>=1.209.0",
+  "nselib>=1.8",
+  "numpy>=2.2.0",
+  "pandas>=2.3.0",
+  "pandas-ta>=0.3.14b0",
+  "praw>=7.8.1",
+  "pydantic>=2.11.0",
+  "pydantic-settings>=2.10.0",
+  "python-telegram-bot>=21.10",
+  "pytrends>=4.9.2",
+  "python-dotenv>=1.1.0",
+  "pytest>=8.4.0",
+  "pytest-asyncio>=1.1.0",
+  "qdrant-client>=1.15.0",
+  "RestrictedPython>=8.0",
+  "sqlite-utils>=3.38.0",
+  "transformers>=4.56.0",
+  "torch>=2.8.0; python_version < '3.14'",
+  "upstox-python-sdk>=2.18.0",
+  "vectorbt>=0.26.2",
+  "yfinance>=0.2.65",
+  "fastapi>=0.115.0",
+  "uvicorn[standard]>=0.34.0",
+  "sse-starlette>=2.3.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+  "network: tests that reach external APIs",
+]
+asyncio_mode = "auto"

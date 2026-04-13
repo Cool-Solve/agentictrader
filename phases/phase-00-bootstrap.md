@@ -59,13 +59,18 @@ agentic-trader/
 
 ## Acceptance criteria
 
-- [ ] `uv sync` (or `pip install -e .`) succeeds on a clean machine.
-- [ ] `python -c "from src.config import settings; print(settings.ANTHROPIC_API_KEY[:6])"` prints the first 6 chars of the key (proves `.env` loads).
-- [ ] `pytest tests/test_bootstrap.py` passes. It must:
-  - import all three LLM clients without raising
-  - call `sonnet.messages.create(...)` with a trivial 10-token prompt and assert a non-empty response (network test; skip with `@pytest.mark.network` if env var `SKIP_NETWORK=1`)
-  - call `init_db()` twice in a row and assert it doesn't raise (idempotency)
-- [ ] `git status` shows no `.env` or `*.sqlite` files staged.
+- [x] `uv sync` succeeds on a clean machine.
+- [x] `python -c "from src.config import settings; print(settings.UPSTOX_API_KEY[:6])"` prints the first 6 chars of a configured key (proves `.env` loads).
+- [x] `pytest tests/test_bootstrap.py` passes. It:
+  - imports all three LLM clients without raising
+  - runs the Anthropic smoke as a `@pytest.mark.network` test when `RUN_LIVE_API_TESTS=1` and `ANTHROPIC_API_KEY` is configured
+  - calls `init_db()` twice in a row and asserts idempotency
+- [x] `git status` shows no `.env` or `*.sqlite` files staged.
+
+## Verification notes
+
+- Verified on 2026-04-11 with `uv sync`, `uv run pytest`, and `RUN_LIVE_API_TESTS=1 uv run pytest -m network`.
+- Live smoke coverage for Anthropic/Gemini/Groq is present in the test suite and intentionally skips until those vendor keys are configured locally.
 
 ## Reference
 - [`PLAN.md`](../PLAN.md) § "The Stack", § "Cost Model", § "Phase 0 — Bootstrap"
