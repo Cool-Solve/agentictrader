@@ -1,0 +1,21 @@
+{
+  "cached_at": "2026-04-16T05:47:25.228015+00:00",
+  "value": {
+    "name": "chart_vision",
+    "value": {
+      "patterns": "Downtrend, Lower Highs and Lower Lows",
+      "support": "5000",
+      "resistance": "5500, 5900",
+      "recent_character_change": "None. The market structure remains bearish as it continues to form lower highs and lower lows. A break above 5500 is needed for initial signs of a reversal.",
+      "bias": "Bearish"
+    },
+    "evidence": [
+      "Rendered 133 candles for HEROMOTOCO 1d via gemini"
+    ],
+    "timestamp": "2026-04-16T05:47:25.227516Z",
+    "cost_units": 1,
+    "fresh_for_seconds": 90,
+    "cache_hit": false,
+    "provider": "gemini"
+  }
+}

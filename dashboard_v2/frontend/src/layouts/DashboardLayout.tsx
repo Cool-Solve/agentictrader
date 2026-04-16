@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
+import { useControlSettings } from '../api/hooks';
 import { useRealtimeStore } from '../stores/realtimeStore';
-import { usePause, useResume, useKill } from '../api/mutations';
+import { usePause, useResume, useKill, useUpdateControlSettings } from '../api/mutations';
 import LiveIndicator from '../components/LiveIndicator';
 import ConfirmDialog from '../components/ConfirmDialog';
 
@@ -14,6 +15,7 @@ const navItems = [
   { to: '/news', label: 'News', icon: '>' },
   { to: '/debates', label: 'Debates', icon: '*' },
   { to: '/lineage', label: 'Lineage', icon: '/' },
+  { to: '/queue', label: 'Queue', icon: '?' },
   { to: '/timeline', label: 'Timeline', icon: '|' },
   { to: '/health', label: 'Health', icon: '+' },
   { to: '/tools', label: 'Tools', icon: '&' },
@@ -23,15 +25,29 @@ export default function DashboardLayout() {
   const queryClient = useQueryClient();
   const init = useRealtimeStore((s) => s.init);
   const destroy = useRealtimeStore((s) => s.destroy);
+  const { data: controlSettings, error: controlSettingsError } = useControlSettings();
   const pause = usePause();
   const resume = useResume();
   const kill = useKill();
+  const updateControlSettings = useUpdateControlSettings();
   const [showKillDialog, setShowKillDialog] = useState(false);
+  const [debateLimitInput, setDebateLimitInput] = useState('');
+  const [debateLimitDirty, setDebateLimitDirty] = useState(false);
 
   useEffect(() => {
     init(queryClient);
     return () => destroy();
   }, [init, destroy, queryClient]);
+
+  useEffect(() => {
+    if (controlSettings && !debateLimitDirty) {
+      setDebateLimitInput(String(controlSettings.debate_daily_limit));
+    }
+  }, [controlSettings, debateLimitDirty]);
+
+  const parsedDebateLimit = Number.parseInt(debateLimitInput, 10);
+  const debateLimitValid = Number.isInteger(parsedDebateLimit) && parsedDebateLimit >= 1 && parsedDebateLimit <= 1000;
+  const debateLimitChanged = controlSettings ? parsedDebateLimit !== controlSettings.debate_daily_limit : false;
 
   return (
     <div className="flex h-screen overflow-hidden">
@@ -88,6 +104,55 @@ export default function DashboardLayout() {
           >
             Kill Switch
           </button>
+          <form
+            className="space-y-1.5 pt-2"
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (!debateLimitValid || !debateLimitChanged) {
+                return;
+              }
+              updateControlSettings.mutate(
+                { debate_daily_limit: parsedDebateLimit },
+                {
+                  onSuccess: (next) => {
+                    setDebateLimitDirty(false);
+                    setDebateLimitInput(String(next.debate_daily_limit));
+                  },
+                },
+              );
+            }}
+          >
+            <div className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted">Debates / Day</div>
+            <div className="flex gap-1.5">
+              <input
+                type="number"
+                min={1}
+                max={1000}
+                inputMode="numeric"
+                value={debateLimitInput}
+                onChange={(event) => {
+                  setDebateLimitInput(event.target.value);
+                  setDebateLimitDirty(true);
+                }}
+                className="w-full rounded border border-border bg-surface px-2 py-1 text-xs text-white"
+              />
+              <button
+                type="submit"
+                disabled={!debateLimitValid || !debateLimitChanged || updateControlSettings.isPending}
+                className="rounded bg-accent/15 px-2 py-1 text-xs font-medium text-accent-light hover:bg-accent/25 disabled:opacity-40"
+              >
+                Save
+              </button>
+            </div>
+            <p className="text-[11px] text-muted">
+              {controlSettings
+                ? `${controlSettings.source === 'override' ? 'Custom' : 'Default'} cap applies to new debates immediately.`
+                : 'Loading debate cap...'}
+            </p>
+            {controlSettingsError ? (
+              <p className="text-[11px] text-danger">Debate cap unavailable: {controlSettingsError.message}</p>
+            ) : null}
+          </form>
           <p className="text-xs text-muted text-center pt-1">localhost only</p>
         </div>
         <ConfirmDialog

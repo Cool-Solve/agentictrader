@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
 
 from dashboard_v2.server.deps import get_db
-from src.dashboard.queries import load_debate, load_debate_summaries
+from src.dashboard.queries import load_debate, load_debate_page, load_manual_debate_runs
 
 router = APIRouter()
 
@@ -22,10 +22,19 @@ class TriggerRequest(BaseModel):
 def get_debates(
     symbol: str | None = Query(None),
     trade_day: date | None = Query(None, description="Filter to a specific day (IST)"),
-    limit: int = Query(50, ge=1, le=500),
+    page: int = Query(1, ge=1),
+    page_size: int = Query(50, ge=1, le=500),
+    conn: sqlite3.Connection = Depends(get_db),
+) -> dict[str, Any]:
+    return load_debate_page(conn, symbol=symbol, trade_day=trade_day, page=page, page_size=page_size)
+
+
+@router.get("/debates/manual-runs")
+def get_manual_debate_runs(
+    limit: int = Query(20, ge=1, le=100),
     conn: sqlite3.Connection = Depends(get_db),
 ) -> list[dict[str, Any]]:
-    return load_debate_summaries(conn, symbol=symbol, trade_day=trade_day, limit=limit)
+    return load_manual_debate_runs(conn, limit=limit)
 
 
 @router.get("/debates/{debate_id}")
@@ -38,7 +47,7 @@ def get_debate_detail(debate_id: str, conn: sqlite3.Connection = Depends(get_db)
 
 @router.post("/debates/trigger")
 def trigger_debate(body: TriggerRequest, conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
-    """Record a manual debate trigger event. The orchestrator picks this up on its next poll."""
+    """Record a manual debate request. The orchestrator picks this up on its next poll."""
     symbol = body.symbol.strip().upper()
     if not symbol:
         raise HTTPException(status_code=400, detail="Symbol is required")
@@ -50,7 +59,7 @@ def trigger_debate(body: TriggerRequest, conn: sqlite3.Connection = Depends(get_
         """INSERT INTO system_events (id, source, event_type, level, symbol, debate_id, trade_id, created_at, payload)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
         (event_id, "dashboard", "trigger", "info", symbol, None, None, now,
-         json.dumps({"kind": "manual", "source": "dashboard_v2", "symbol": symbol})),
+         json.dumps({"kind": "manual", "request_id": event_id, "source": "dashboard_v2", "symbol": symbol, "status": "requested"})),
     )
     conn.commit()
-    return {"ok": True, "symbol": symbol, "event_id": event_id, "message": f"Manual debate triggered for {symbol}"}
+    return {"ok": True, "symbol": symbol, "event_id": event_id, "request_id": event_id, "message": f"Manual debate requested for {symbol}"}

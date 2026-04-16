@@ -1,0 +1,21 @@
+{
+  "cached_at": "2026-04-14T08:19:27.656664+00:00",
+  "value": {
+    "name": "chart_vision",
+    "value": {
+      "patterns": "Potential Double Bottom near 1300",
+      "support": "1300 - 1320",
+      "resistance": "1500 - 1520",
+      "recent_character_change": "Price broke the sequence of lower highs from the recent downtrend, establishing a short-term uptrend after finding strong support at 1300.",
+      "bias": "Bullish"
+    },
+    "evidence": [
+      "Rendered 133 candles for HCLTECH 1d via gemini"
+    ],
+    "timestamp": "2026-04-14T08:19:27.655369Z",
+    "cost_units": 1,
+    "fresh_for_seconds": 90,
+    "cache_hit": false,
+    "provider": "gemini"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "cached_at": "2026-04-15T10:03:11.463607+00:00",
+  "value": {
+    "provider": "nselib",
+    "value": "     Symbol Series         Date  TradedQty DeliverableQty  %DlyQttoTradedQty\n0  HINDZINC     EQ  15-Apr-2026  70,67,572      28,44,317              40.24\n1  HINDZINC     EQ  13-Apr-2026  27,66,771      11,78,308              42.59\n2  HINDZINC     EQ  10-Apr-2026  39,22,334      16,83,821              42.93\n3  HINDZINC     EQ  09-Apr-2026  30,21,130      11,56,308              38.27\n4  HINDZINC     EQ  08-Apr-2026  69,04,276      33,37,308              48.34"
+  }
+}

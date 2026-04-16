@@ -1,0 +1,7 @@
+{
+  "cached_at": "2026-04-16T05:31:04.489533+00:00",
+  "value": {
+    "provider": "nselib",
+    "value": "   Symbol Series         Date  TradedQty DeliverableQty  %DlyQttoTradedQty\n0  GRASIM     EQ  16-Apr-2026     80,459         48,669              60.49\n1  GRASIM     EQ  15-Apr-2026   6,65,607       4,17,964              62.79\n2  GRASIM     EQ  13-Apr-2026  12,59,991       7,27,041              57.70\n3  GRASIM     EQ  10-Apr-2026   6,11,392       3,53,864              57.88\n4  GRASIM     EQ  09-Apr-2026   7,88,928       4,60,055              58.31"
+  }
+}

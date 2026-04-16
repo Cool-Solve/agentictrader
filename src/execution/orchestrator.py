@@ -6,15 +6,17 @@ import contextlib
 import hashlib
 import inspect
 import json
+import logging
 from datetime import UTC, datetime, timedelta
 from typing import Any, Literal
 from uuid import uuid4
 from zoneinfo import ZoneInfo
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationError
 
 from src.agents import run_debate
 from src.agents.graph import DebateBudgetExceeded
+from src.llm.clients import LLMParseError
 from src.agents.state import (
     DebateInput,
     DebateState,
@@ -30,6 +32,7 @@ from src.agents.state import (
     TradeDecision,
 )
 from src.config import settings
+from src.data.upstox_auth import resolve_live_access_token_source
 from src.data.upstox_client import Position, UpstoxAuthError, UpstoxClient, UpstoxError
 from src.journal.sqlite_store import (
     MONITOR_PLAN_TERMINAL_STATUSES,
@@ -42,6 +45,7 @@ from src.journal.sqlite_store import (
     ServiceHeartbeatRow,
     SystemEventRow,
     count_debates_for_day,
+    list_debates,
     fetch_active_monitor_plan,
     fetch_news_brief,
     fetch_news_briefs,
@@ -49,27 +53,40 @@ from src.journal.sqlite_store import (
     insert_portfolio_snapshot,
     insert_system_event,
     insert_monitor_sample,
+    fetch_debate,
+    list_system_events,
     list_monitor_plans,
     list_monitor_samples,
     list_pending_actions,
+    upsert_debate,
     upsert_monitor_plan,
     upsert_pending_action,
     upsert_service_heartbeat,
 )
 from src.notifications.telegram import TelegramNotifier
+from src.runtime_settings import get_debate_daily_limit
 from src.signals import fetch_fundamentals, score_sentiment, score_technical
 from src.signals.technical import _load_live_candles
 from src.tools.macro import economic_calendar, global_cues
+from src.tools.memory import upsert as memory_upsert
 from src.tools.nse import corporate_actions, delivery_percentage, fii_dii_flows, india_vix, options_chain, put_call_ratio
 
-from . import Fill, PortfolioSnapshot, RiskVeto, is_exit_action
+from . import Fill, PortfolioSnapshot, RiskVeto, is_entry_action, is_exit_action
 from .live_supervisor import LiveMarketSupervisor
-from .market_session import MarketSessionClock
+from .market_session import MarketSessionClock, MarketSessionStatus
 from .paper import PaperBroker
 from .risk import RiskEngine
 from .upstox_live import UpstoxBroker
 
 IST = ZoneInfo("Asia/Kolkata")
+DETERMINISTIC_ATR_TRAIL_MULTIPLIER = 3.0
+STALE_DEBATE_AFTER = timedelta(minutes=15)
+DEBATE_RUN_TIMEOUT_SECONDS = 120.0
+MEMORY_SYNC_MAX_ATTEMPTS = 5
+LOGGER = logging.getLogger(__name__)
+UPSTOX_INCIDENT_FAILURE_KINDS = frozenset({"auth", "network_dns", "network_transport"})
+UPSTOX_INCIDENT_HALT_REASONS = frozenset({"upstox_connection_degraded", "upstox_auth_invalid"})
+MEMORY_SYNC_BASE_BACKOFF_SECONDS = 60
 
 
 class Trigger(BaseModel):
@@ -90,6 +107,41 @@ class ExecutionResult(BaseModel):
     note: str | None = None
     pending_action_id: str | None = None
     monitor_plan_id: str | None = None
+
+
+def _request_id_from_payload(payload: dict[str, Any] | None) -> str | None:
+    if not isinstance(payload, dict):
+        return None
+    direct = payload.get("request_id")
+    if direct:
+        return str(direct)
+    for key in ("details", "trigger_details"):
+        nested = payload.get(key)
+        if isinstance(nested, dict) and nested.get("request_id"):
+            return str(nested["request_id"])
+    debate_input = payload.get("debate_input")
+    if isinstance(debate_input, dict):
+        trigger_context = debate_input.get("trigger_context")
+        if isinstance(trigger_context, dict):
+            direct = trigger_context.get("request_id")
+            if direct:
+                return str(direct)
+            nested = trigger_context.get("details")
+            if isinstance(nested, dict) and nested.get("request_id"):
+                return str(nested["request_id"])
+    trigger_payload = payload.get("trigger")
+    if isinstance(trigger_payload, dict):
+        nested = trigger_payload.get("details")
+        if isinstance(nested, dict) and nested.get("request_id"):
+            return str(nested["request_id"])
+    return None
+
+
+def _trigger_request_id(trigger: Trigger | None) -> str | None:
+    if trigger is None:
+        return None
+    request_id = trigger.details.get("request_id")
+    return str(request_id) if request_id else None
 
 
 def _trade_day(now: datetime) -> datetime.date:
@@ -136,6 +188,61 @@ def _parse_iso_datetime(value: Any) -> datetime | None:
     if isinstance(value, datetime):
         return value
     return datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+
+
+def _normalized_brief_symbols(brief: dict[str, Any]) -> list[str]:
+    symbol_mappings = brief.get("symbol_mappings")
+    symbols: list[str] = []
+    seen: set[str] = set()
+    if isinstance(symbol_mappings, list):
+        for mapping in symbol_mappings:
+            if isinstance(mapping, dict):
+                candidate = mapping.get("symbol")
+            else:
+                candidate = getattr(mapping, "symbol", None)
+            normalized = str(candidate or "").strip().upper()
+            if not normalized or normalized in seen:
+                continue
+            symbols.append(normalized)
+            seen.add(normalized)
+        if symbols:
+            return symbols
+    for ticker in brief.get("tickers", []):
+        normalized = str(ticker or "").strip().upper()
+        if not normalized or normalized in seen:
+            continue
+        symbols.append(normalized)
+        seen.add(normalized)
+    return symbols
+
+
+def _upstox_error_kind(error: Exception) -> str:
+    if isinstance(error, UpstoxAuthError):
+        return "auth"
+    kind = getattr(error, "upstox_error_kind", None)
+    return str(kind) if kind else "other"
+
+
+def _upstox_auth_source(error: Exception) -> str:
+    source = getattr(error, "upstox_auth_source", None)
+    return str(source) if source else resolve_live_access_token_source()
+
+
+def _upstox_endpoint(error: Exception, fallback: str) -> str:
+    endpoint = getattr(error, "upstox_endpoint", None)
+    return str(endpoint) if endpoint else fallback
+
+
+def _upstox_retryable(error: Exception) -> bool:
+    return bool(getattr(error, "upstox_retryable", False))
+
+
+def _is_upstox_related_error(error: Exception) -> bool:
+    return isinstance(error, (UpstoxError, UpstoxAuthError)) or bool(getattr(error, "upstox_error_kind", None))
+
+
+def _upstox_incident_halt_reason(kind: str) -> str:
+    return "upstox_auth_invalid" if kind == "auth" else "upstox_connection_degraded"
 
 
 def _coerce_global_cues(raw: dict[str, Any]) -> GlobalCues:
@@ -223,7 +330,7 @@ def build_debate_input(
 
 
 def _default_last_price(symbol: str) -> float:
-    client = UpstoxClient(access_token=settings.UPSTOX_ACCESS_TOKEN)
+    client = UpstoxClient()
     try:
         row = client.get_full_market_quote(symbol)
         ltpc = row.get("ltpc", {}) if isinstance(row.get("ltpc"), dict) else {}
@@ -325,14 +432,139 @@ class ExecutionOrchestrator:
         self.session_clock = MarketSessionClock(now_provider=self._now)
         self._seen_headline_ids: set[str] = set()
         self._indicator_state: dict[str, tuple[str, str]] = {}
+        self._using_default_quote_provider = quote_provider is _default_last_price
+        self._using_default_technical_loader = technical_loader is _load_live_candles
+        self._using_default_fundamentals_fetcher = fundamentals_fetcher is fetch_fundamentals
+        self._alert_cooldowns: dict[str, datetime] = {}
+        self._upstox_degraded_mode = False
+        self._upstox_failure_streak = 0
+        self._upstox_failure_kind: str | None = None
+        self._upstox_recovery_successes = 0
+        self._upstox_suppressed_failures = 0
+        self._upstox_last_error: str | None = None
+        self._upstox_last_failure_at: datetime | None = None
+        self._upstox_last_success_at: datetime | None = None
+        self._upstox_last_endpoint: str | None = None
+        self._upstox_last_transport: str | None = None
+        self._upstox_last_heartbeat_update: datetime | None = None
+        self._recent_error_keys: dict[tuple[str | None, str], datetime] = {}
 
     def _now(self) -> datetime:
         return self.now_provider()
+
+    def _market_session_status(self, when: datetime | None = None) -> MarketSessionStatus:
+        return self.session_clock.session_status(when or self._now())
+
+    def _market_session_queue_reason(self, session_status: MarketSessionStatus) -> str:
+        return "unknown_market_status" if session_status.status == "unknown" else "market_closed"
+
+    def _market_session_payload(self, session_status: MarketSessionStatus) -> dict[str, Any]:
+        return {
+            "market_session_status": session_status.status,
+            "market_session_reason": session_status.reason,
+            "market_session_holiday": session_status.holiday_name,
+            "market_session_provider": session_status.provider,
+            "market_session_next_regular_open": session_status.next_regular_open.isoformat(),
+        }
+
+    def _market_session_next_check_at(
+        self,
+        session_status: MarketSessionStatus,
+        *,
+        current_time: datetime,
+        attempt_count: int,
+    ) -> datetime:
+        if session_status.status == "unknown":
+            return current_time + timedelta(seconds=self._pending_backoff_seconds(max(1, attempt_count)))
+        return session_status.next_regular_open
+
+    def _market_session_note(self, session_status: MarketSessionStatus) -> str:
+        if session_status.status == "unknown":
+            return "Queued because NSE cash market status could not be confirmed."
+        return f"Queued until the next market open. {session_status.reason}"
 
     def _pending_backoff_seconds(self, attempt_count: int) -> int:
         base = max(5, int(settings.PENDING_ACTION_POLL_INTERVAL_SECONDS))
         exponent = max(0, attempt_count - 1)
         return min(base * (2**exponent), 300)
+
+    def _recent_news_trigger_claims(self, *, limit: int = 1000) -> dict[str, set[str]]:
+        claims: dict[str, set[str]] = {}
+
+        def remember(headline_id: str | None, symbol: str | None) -> None:
+            normalized_headline_id = str(headline_id or "").strip()
+            normalized_symbol = str(symbol or "").strip().upper()
+            if not normalized_headline_id or not normalized_symbol:
+                return
+            claims.setdefault(normalized_headline_id, set()).add(normalized_symbol)
+
+        for event in list_system_events(source="orchestrator", event_type="trigger", limit=limit):
+            payload = event.get("payload") or {}
+            if str(payload.get("kind") or "").lower() != "news":
+                continue
+            remember(payload.get("headline_id"), event.get("symbol"))
+
+        for row in list_pending_actions(limit=limit):
+            if str(row.get("trigger_kind") or "").lower() != "news":
+                continue
+            remember(row.get("headline_id"), row.get("symbol"))
+
+        recent_window_start = self._now() - timedelta(days=7)
+        for payload in list_debates(created_after=recent_window_start, limit=limit):
+            trigger_context = payload.get("trigger_context") if isinstance(payload, dict) else None
+            if not isinstance(trigger_context, dict):
+                continue
+            trigger_kind = str(trigger_context.get("trigger_kind") or payload.get("triggered_by") or "").lower()
+            if trigger_kind != "news":
+                continue
+            remember(trigger_context.get("headline_id"), payload.get("symbol"))
+
+        return claims
+
+    async def _process_trigger_batch(
+        self,
+        triggers: list[Trigger],
+        *,
+        batch_name: str,
+    ) -> list[ExecutionResult]:
+        results: list[ExecutionResult] = []
+        for trigger in triggers:
+            try:
+                results.append(await self.process_trigger(trigger))
+            except Exception as error:
+                current_time = self._now()
+                self._record_event(
+                    "error",
+                    level="error",
+                    symbol=trigger.symbol,
+                    payload={
+                        "reason": "trigger_processing_failed",
+                        "batch": batch_name,
+                        "kind": trigger.kind,
+                        "headline_id": trigger.headline_id,
+                        "message": str(error),
+                        "details": trigger.details,
+                    },
+                    now=current_time,
+                )
+                self._record_heartbeat(
+                    status="degraded",
+                    snapshot=self.broker.snapshot(),
+                    now=current_time,
+                    payload={
+                        "last_decision_status": "error",
+                        "last_error": str(error),
+                        "last_trigger_symbol": trigger.symbol,
+                    },
+                )
+                self._refresh_snapshots(
+                    trigger.symbol,
+                    event_type=trigger.kind,
+                    last_brief_id=trigger.headline_id,
+                    trigger_state="error",
+                    reason="trigger_processing_failed",
+                )
+        return results
 
     def _build_debate_input_for_trigger(
         self,
@@ -414,6 +646,18 @@ class ExecutionOrchestrator:
             "attempt_count": row.attempt_count,
             "last_error": row.last_error,
         }
+        for key in (
+            "market_session_status",
+            "market_session_reason",
+            "market_session_holiday",
+            "market_session_provider",
+            "market_session_next_regular_open",
+        ):
+            if row.payload.get(key) is not None:
+                payload[key] = row.payload[key]
+        request_id = _request_id_from_payload(row.payload)
+        if request_id:
+            payload["request_id"] = request_id
         if extra_payload:
             payload.update(extra_payload)
         self._record_event(
@@ -436,8 +680,10 @@ class ExecutionOrchestrator:
         *,
         reason: str,
         snapshot: PortfolioSnapshot,
+        session_status: MarketSessionStatus | None = None,
     ) -> PendingActionRow:
         current_time = self._now()
+        session_status = session_status or self._market_session_status(current_time)
         origin_key = self._pending_origin_key(action_mode="recheck_trigger", trigger=trigger)
         existing_payload = fetch_pending_action_by_origin(origin_key)
         if existing_payload is not None:
@@ -451,7 +697,11 @@ class ExecutionOrchestrator:
             status="queued",
             trigger_kind=trigger.kind,
             headline_id=trigger.headline_id,
-            next_check_at=self.session_clock.next_regular_open(current_time),
+            next_check_at=self._market_session_next_check_at(
+                session_status,
+                current_time=current_time,
+                attempt_count=1,
+            ),
             attempt_count=0,
             created_at=current_time,
             updated_at=current_time,
@@ -459,6 +709,62 @@ class ExecutionOrchestrator:
                 "trigger": trigger.model_dump(mode="json"),
                 "queue_reason": reason,
                 "snapshot": snapshot.model_dump(mode="json"),
+                **self._market_session_payload(session_status),
+            },
+        )
+        return self._upsert_pending_action(row, reason=reason)
+
+    def _queue_retry_trigger(
+        self,
+        trigger: Trigger,
+        *,
+        reason: str,
+        snapshot: PortfolioSnapshot,
+        error: str | None = None,
+        pending_action: PendingActionRow | None = None,
+    ) -> PendingActionRow:
+        current_time = self._now()
+        session_status = self._market_session_status(current_time)
+        existing = pending_action
+        if existing is None:
+            existing_payload = fetch_pending_action_by_origin(
+                self._pending_origin_key(action_mode="recheck_trigger", trigger=trigger)
+            )
+            if existing_payload is not None:
+                existing = PendingActionRow.model_validate(existing_payload)
+        next_attempt = (existing.attempt_count if existing else 0) + 1
+        next_check_at = (
+            self._market_session_next_check_at(
+                session_status,
+                current_time=current_time,
+                attempt_count=next_attempt,
+            )
+            if not session_status.is_open
+            else current_time + timedelta(seconds=self._pending_backoff_seconds(next_attempt))
+        )
+        row = PendingActionRow(
+            id=existing.id if existing is not None else str(uuid4()),
+            origin_key=self._pending_origin_key(action_mode="recheck_trigger", trigger=trigger),
+            symbol=trigger.symbol.upper(),
+            action_mode="recheck_trigger",
+            status="queued",
+            trigger_kind=trigger.kind,
+            headline_id=trigger.headline_id,
+            debate_id=existing.debate_id if existing is not None else None,
+            trade_id=existing.trade_id if existing is not None else None,
+            next_check_at=next_check_at,
+            attempt_count=next_attempt,
+            last_error=error,
+            created_at=existing.created_at if existing is not None else current_time,
+            updated_at=current_time,
+            resolved_at=None,
+            payload={
+                **(existing.payload if existing is not None else {}),
+                "trigger": trigger.model_dump(mode="json"),
+                "queue_reason": reason,
+                "snapshot": snapshot.model_dump(mode="json"),
+                "last_error": error,
+                **(self._market_session_payload(session_status) if not session_status.is_open else {}),
             },
         )
         return self._upsert_pending_action(row, reason=reason)
@@ -473,6 +779,7 @@ class ExecutionOrchestrator:
         pending_action: PendingActionRow | None = None,
     ) -> PendingActionRow:
         current_time = self._now()
+        session_status = self._market_session_status(current_time)
         existing = pending_action
         if existing is None:
             existing_payload = fetch_pending_action_by_origin(
@@ -480,18 +787,19 @@ class ExecutionOrchestrator:
             )
             if existing_payload is not None:
                 existing = PendingActionRow.model_validate(existing_payload)
-        if (
-            existing is not None
-            and existing.status not in PENDING_ACTION_TERMINAL_STATUSES
-            and not self.session_clock.is_regular_session_open(current_time)
-        ):
+        if existing is not None and existing.status not in PENDING_ACTION_TERMINAL_STATUSES and not session_status.is_open:
             return existing
+        next_attempt = (existing.attempt_count if existing else 0) + 1
         next_check_at = (
-            self.session_clock.next_regular_open(current_time)
-            if not self.session_clock.is_regular_session_open(current_time)
-            else current_time + timedelta(seconds=self._pending_backoff_seconds((existing.attempt_count if existing else 0) + 1))
+            self._market_session_next_check_at(
+                session_status,
+                current_time=current_time,
+                attempt_count=next_attempt,
+            )
+            if not session_status.is_open
+            else current_time + timedelta(seconds=self._pending_backoff_seconds(next_attempt))
         )
-        status = "queued" if not self.session_clock.is_regular_session_open(current_time) else "retrying"
+        status = "queued" if not session_status.is_open else "retrying"
         row = PendingActionRow(
             id=existing.id if existing is not None else str(uuid4()),
             origin_key=self._pending_origin_key(action_mode="retry_decision", trigger=trigger, decision=decision),
@@ -503,7 +811,7 @@ class ExecutionOrchestrator:
             debate_id=decision.debate_id,
             trade_id=existing.trade_id if existing is not None else None,
             next_check_at=next_check_at,
-            attempt_count=(existing.attempt_count if existing is not None else 0) + 1,
+            attempt_count=next_attempt,
             last_error=error,
             created_at=existing.created_at if existing is not None else current_time,
             updated_at=current_time,
@@ -514,6 +822,7 @@ class ExecutionOrchestrator:
                 "decision": decision.model_dump(mode="json"),
                 "queue_reason": reason,
                 "last_error": error,
+                **(self._market_session_payload(session_status) if not session_status.is_open else {}),
             },
         )
         return self._upsert_pending_action(row, reason=reason)
@@ -526,24 +835,93 @@ class ExecutionOrchestrator:
         error: str | None = None,
         next_check_at: datetime | None = None,
         status: str = "queued",
+        extra_payload: dict[str, Any] | None = None,
     ) -> PendingActionRow:
         current_time = self._now()
+        session_status = self._market_session_status(current_time)
+        updated_attempt_count = row.attempt_count + 1
         updated = row.model_copy(
             update={
                 "status": status,
                 "next_check_at": next_check_at
                 or (
-                    self.session_clock.next_regular_open(current_time)
-                    if not self.session_clock.is_regular_session_open(current_time)
-                    else current_time + timedelta(seconds=self._pending_backoff_seconds(row.attempt_count + 1))
+                    self._market_session_next_check_at(
+                        session_status,
+                        current_time=current_time,
+                        attempt_count=updated_attempt_count,
+                    )
+                    if not session_status.is_open
+                    else current_time + timedelta(seconds=self._pending_backoff_seconds(updated_attempt_count))
                 ),
-                "attempt_count": row.attempt_count + 1,
+                "attempt_count": updated_attempt_count,
                 "last_error": error,
                 "updated_at": current_time,
                 "payload": {
                     **row.payload,
                     "queue_reason": reason,
                     "last_error": error,
+                    **(self._market_session_payload(session_status) if not session_status.is_open else {}),
+                    **(extra_payload or {}),
+                },
+            }
+        )
+        return self._upsert_pending_action(updated, reason=reason)
+
+    def _requeue_entry_decision_for_market_session(
+        self,
+        *,
+        trigger: Trigger,
+        decision: TradeDecision,
+        snapshot: PortfolioSnapshot,
+        session_status: MarketSessionStatus,
+        pending_action: PendingActionRow | None = None,
+    ) -> PendingActionRow:
+        reason = self._market_session_queue_reason(session_status)
+        if pending_action is None or pending_action.action_mode == "recheck_trigger":
+            return self._queue_trigger_for_open(
+                trigger,
+                reason=reason,
+                snapshot=snapshot,
+                session_status=session_status,
+            )
+
+        current_time = self._now()
+        origin_key = self._pending_origin_key(action_mode="recheck_trigger", trigger=trigger)
+        existing_payload = fetch_pending_action_by_origin(origin_key)
+        if existing_payload is not None:
+            existing = PendingActionRow.model_validate(existing_payload)
+            if existing.id != pending_action.id and existing.status not in PENDING_ACTION_TERMINAL_STATUSES:
+                self._resolve_pending_action(
+                    pending_action,
+                    status="cancelled",
+                    reason="superseded_by_trigger_recheck",
+                    extra_payload={"replacement_pending_action_id": existing.id},
+                )
+                return existing
+
+        updated_attempt_count = pending_action.attempt_count + 1
+        updated = pending_action.model_copy(
+            update={
+                "origin_key": origin_key,
+                "action_mode": "recheck_trigger",
+                "status": "queued",
+                "trigger_kind": trigger.kind,
+                "headline_id": trigger.headline_id,
+                "next_check_at": self._market_session_next_check_at(
+                    session_status,
+                    current_time=current_time,
+                    attempt_count=updated_attempt_count,
+                ),
+                "attempt_count": updated_attempt_count,
+                "last_error": pending_action.last_error,
+                "updated_at": current_time,
+                "payload": {
+                    **pending_action.payload,
+                    "trigger": trigger.model_dump(mode="json"),
+                    "stale_decision": decision.model_dump(mode="json"),
+                    "snapshot": snapshot.model_dump(mode="json"),
+                    "queue_reason": reason,
+                    **self._market_session_payload(session_status),
                 },
             }
         )
@@ -595,6 +973,32 @@ class ExecutionOrchestrator:
         }
         return any(keyword in message for keyword in recoverable_keywords)
 
+    def _is_recoverable_debate_error(self, error: Exception) -> bool:
+        if isinstance(error, (asyncio.TimeoutError, TimeoutError)):
+            return True
+        if isinstance(error, (LLMParseError, ValidationError)):
+            return True
+        message = str(error).lower()
+        recoverable_keywords = {
+            "temporarily",
+            "timeout",
+            "timed out",
+            "connection",
+            "network",
+            "retry",
+            "unavailable",
+            "overloaded",
+            "server disconnected",
+            "without sending a response",
+            "rate limit",
+            "could not be parsed",
+            "unable to locate a valid json",
+            "invalid json",
+            "json decode",
+            "validation error",
+        }
+        return any(keyword in message for keyword in recoverable_keywords)
+
     def _default_monitor_plan(self, symbol: str) -> MonitorPlan:
         return MonitorPlan(
             objective=f"Monitor {symbol.upper()} for follow-through before reopening the debate.",
@@ -643,10 +1047,20 @@ class ExecutionOrchestrator:
         return None
 
     def _active_pending_action_for_symbol(self, symbol: str) -> PendingActionRow | None:
-        rows = list_pending_actions(symbol=symbol, unresolved_only=True, limit=1)
-        if not rows:
-            return None
-        return PendingActionRow.model_validate(rows[0])
+        return self._other_active_pending_action_for_symbol(symbol)
+
+    def _other_active_pending_action_for_symbol(
+        self,
+        symbol: str,
+        *,
+        exclude_pending_action_id: str | None = None,
+    ) -> PendingActionRow | None:
+        rows = list_pending_actions(symbol=symbol, unresolved_only=True, limit=10)
+        for row in rows:
+            if exclude_pending_action_id is not None and row.get("id") == exclude_pending_action_id:
+                continue
+            return PendingActionRow.model_validate(row)
+        return None
 
     def _record_monitor_plan_event(
         self,
@@ -725,8 +1139,12 @@ class ExecutionOrchestrator:
         trigger: Trigger,
         debate_state: DebateState,
         decision: TradeDecision,
+        pending_action: PendingActionRow | None = None,
     ) -> tuple[MonitorPlanRow | None, PendingActionRow | None]:
-        active_pending = self._active_pending_action_for_symbol(decision.symbol)
+        active_pending = self._other_active_pending_action_for_symbol(
+            decision.symbol,
+            exclude_pending_action_id=pending_action.id if pending_action is not None else None,
+        )
         if active_pending is not None:
             return None, active_pending
         plan = self._normalize_monitor_plan(decision.symbol, decision.monitor_plan)
@@ -796,12 +1214,19 @@ class ExecutionOrchestrator:
         now: datetime,
     ) -> Any:
         if request.name == "quote":
-            return {"price": float(self.quote_provider(symbol))}
+            value = {"price": float(self.quote_provider(symbol))}
+            if self._using_default_quote_provider:
+                self._record_upstox_success(endpoint="/v2/market-quote/quotes", transport="rest", now=now)
+            return value
         if request.name == "technical_1m":
             candles = self.technical_loader(symbol, "1m", 5)
+            if self._using_default_technical_loader:
+                self._record_upstox_success(endpoint="historical_candle", transport="rest", now=now)
             return self.technical_scorer(symbol, candles).model_dump(mode="json")
         if request.name == "technical_5m":
             candles = self.technical_loader(symbol, "5m", 10)
+            if self._using_default_technical_loader:
+                self._record_upstox_success(endpoint="historical_candle", transport="rest", now=now)
             return self.technical_scorer(symbol, candles).model_dump(mode="json")
         if request.name == "sentiment":
             return self.sentiment_scorer(symbol, now=now, window_minutes=240).model_dump(mode="json")
@@ -904,6 +1329,8 @@ class ExecutionOrchestrator:
         return None
 
     async def process_monitor_plans_once(self, *, limit: int = 50) -> list[ExecutionResult]:
+        if self._upstox_degraded_mode:
+            return []
         current_time = self._now()
         rows = [
             MonitorPlanRow.model_validate(item)
@@ -940,6 +1367,15 @@ class ExecutionOrchestrator:
                         now=current_time,
                     )
                 except Exception as error:
+                    suppress_error = False
+                    if self._using_default_quote_provider or self._using_default_technical_loader or _is_upstox_related_error(error):
+                        suppress_error = self._handle_upstox_failure(
+                            error,
+                            context=f"monitor:{request.name}",
+                            symbol=row.symbol,
+                            snapshot=self.broker.snapshot(),
+                            now=current_time,
+                        )
                     payload["datapoint_state"] = datapoint_state
                     updated = row.model_copy(
                         update={
@@ -950,13 +1386,20 @@ class ExecutionOrchestrator:
                         }
                     )
                     self._save_monitor_plan(updated, reason="sample_error")
-                    self._record_event(
-                        "error",
-                        level="error",
-                        symbol=row.symbol,
-                        debate_id=row.source_debate_id,
-                        payload={"reason": "monitor_sample_failed", "datapoint": request.name, "message": str(error)},
-                    )
+                    if not suppress_error:
+                        self._record_event(
+                            "error",
+                            level="error",
+                            symbol=row.symbol,
+                            debate_id=row.source_debate_id,
+                            payload={
+                                "reason": "monitor_sample_failed",
+                                "datapoint": request.name,
+                                "message": str(error),
+                                "error_kind": _upstox_error_kind(error),
+                                "endpoint": _upstox_endpoint(error, f"monitor:{request.name}"),
+                            },
+                        )
                     collection_failed = True
                     break
                 sample_row = insert_monitor_sample(
@@ -971,6 +1414,8 @@ class ExecutionOrchestrator:
                 self._record_monitor_sample_event(sample_row)
                 datapoint_state[request.name] = {"last_sampled_at": current_time.isoformat(), "last_value": value}
             if collection_failed:
+                if self._upstox_degraded_mode:
+                    break
                 continue
             payload["datapoint_state"] = datapoint_state
             updated_row = row.model_copy(update={"last_polled_at": current_time, "payload": payload})
@@ -1126,6 +1571,396 @@ class ExecutionOrchestrator:
         if hasattr(self.notifier, "post_alert"):
             await _maybe_await(self.notifier.post_alert(text))
 
+    def _schedule_alert_deduped(self, key: str, text: str, *, now: datetime | None = None) -> None:
+        current_time = now or self._now()
+        cooldown_until = self._alert_cooldowns.get(key)
+        if cooldown_until is not None and current_time < cooldown_until:
+            return
+        self._alert_cooldowns[key] = current_time + timedelta(seconds=max(60, settings.ERROR_ALERT_COOLDOWN_SECONDS))
+        try:
+            loop = asyncio.get_running_loop()
+        except RuntimeError:
+            LOGGER.warning("Skipped alert outside a running event loop: %s", text)
+            return
+        loop.create_task(self._notify_alert(text))
+
+    def _upsert_upstox_connection_heartbeat(
+        self,
+        *,
+        status: str,
+        connected: bool,
+        now: datetime | None = None,
+        transport: str | None = None,
+        endpoint: str | None = None,
+        failure_kind: str | None = None,
+        message: str | None = None,
+        retryable: bool | None = None,
+        auth_source: str | None = None,
+        payload: dict[str, Any] | None = None,
+    ) -> None:
+        current_time = now or self._now()
+        heartbeat_payload = {
+            "fresh_for_seconds": max(120, settings.PENDING_ACTION_POLL_INTERVAL_SECONDS * 2),
+            "connected": connected,
+            "transport": transport,
+            "endpoint": endpoint,
+            "failure_kind": failure_kind,
+            "message": message,
+            "retryable": retryable,
+            "auth_source": auth_source or resolve_live_access_token_source(),
+            "degraded_mode": self._upstox_degraded_mode,
+            "suppressed_failures": self._upstox_suppressed_failures,
+            "last_checked_at": current_time.isoformat(),
+            "last_success_at": self._upstox_last_success_at.isoformat() if self._upstox_last_success_at else None,
+            "last_failure_at": self._upstox_last_failure_at.isoformat() if self._upstox_last_failure_at else None,
+            "last_endpoint": self._upstox_last_endpoint,
+            "last_transport": self._upstox_last_transport,
+        }
+        if payload:
+            heartbeat_payload.update(payload)
+        upsert_service_heartbeat(
+            {
+                "service": "upstox_connection",
+                "status": status,
+                "last_seen_at": current_time,
+                "payload": heartbeat_payload,
+            }
+        )
+        self._upstox_last_heartbeat_update = current_time
+
+    def _should_probe_upstox_connection_on_startup(self) -> bool:
+        return (
+            getattr(self.broker, "mode", None) == "live"
+            or self._using_default_quote_provider
+            or self._using_default_technical_loader
+            or self._using_default_fundamentals_fetcher
+        )
+
+    def _upstox_connection_probe_due(self, *, now: datetime | None = None) -> bool:
+        if not self._should_probe_upstox_connection_on_startup():
+            return False
+        current_time = now or self._now()
+        if self._upstox_last_heartbeat_update is None:
+            return True
+        freshness_window = max(120, settings.PENDING_ACTION_POLL_INTERVAL_SECONDS * 2)
+        probe_after_seconds = max(30, freshness_window // 2)
+        return (current_time - self._upstox_last_heartbeat_update).total_seconds() >= probe_after_seconds
+
+    def _record_upstox_success(
+        self,
+        *,
+        endpoint: str,
+        transport: str,
+        now: datetime | None = None,
+        payload: dict[str, Any] | None = None,
+    ) -> None:
+        current_time = now or self._now()
+        if self._upstox_degraded_mode:
+            return
+        if (
+            self._upstox_last_heartbeat_update is not None
+            and (current_time - self._upstox_last_heartbeat_update).total_seconds() < 15
+            and self._upstox_last_endpoint == endpoint
+            and self._upstox_last_transport == transport
+        ):
+            return
+        self._upstox_failure_streak = 0
+        self._upstox_failure_kind = None
+        self._upstox_recovery_successes = 0
+        self._upstox_suppressed_failures = 0
+        self._upstox_last_error = None
+        self._upstox_last_success_at = current_time
+        self._upstox_last_endpoint = endpoint
+        self._upstox_last_transport = transport
+        self._upsert_upstox_connection_heartbeat(
+            status="ok",
+            connected=True,
+            now=current_time,
+            transport=transport,
+            endpoint=endpoint,
+            auth_source=resolve_live_access_token_source(),
+            payload=payload,
+        )
+
+    def _handle_upstox_failure(
+        self,
+        error: Exception,
+        *,
+        context: str,
+        snapshot: PortfolioSnapshot | None = None,
+        symbol: str | None = None,
+        now: datetime | None = None,
+        transport: str = "rest",
+        degrade_immediately: bool = False,
+    ) -> bool:
+        current_time = now or self._now()
+        current_snapshot = snapshot or self.broker.snapshot()
+        failure_kind = _upstox_error_kind(error)
+        endpoint = _upstox_endpoint(error, context)
+        auth_source = _upstox_auth_source(error)
+        retryable = _upstox_retryable(error)
+        message = str(error)
+        self._upstox_last_error = message
+        self._upstox_last_failure_at = current_time
+        self._upstox_last_endpoint = endpoint
+        self._upstox_last_transport = transport
+        if failure_kind in UPSTOX_INCIDENT_FAILURE_KINDS:
+            if self._upstox_failure_kind == failure_kind:
+                self._upstox_failure_streak += 1
+            else:
+                self._upstox_failure_kind = failure_kind
+                self._upstox_failure_streak = 1
+                self._upstox_suppressed_failures = 0
+                self._upstox_recovery_successes = 0
+            threshold = (
+                1
+                if degrade_immediately and failure_kind == "auth"
+                else max(1, settings.UPSTOX_NETWORK_DEGRADE_THRESHOLD)
+            )
+            self._upsert_upstox_connection_heartbeat(
+                status="degraded",
+                connected=False,
+                now=current_time,
+                transport=transport,
+                endpoint=endpoint,
+                failure_kind=failure_kind,
+                message=message,
+                retryable=retryable,
+                auth_source=auth_source,
+                payload={"context": context, "failure_streak": self._upstox_failure_streak},
+            )
+            if self._upstox_degraded_mode and self._upstox_failure_streak < threshold:
+                self._upstox_suppressed_failures += 1
+                self._upsert_upstox_connection_heartbeat(
+                    status="degraded",
+                    connected=False,
+                    now=current_time,
+                    transport=transport,
+                    endpoint=endpoint,
+                    failure_kind=failure_kind,
+                    message=message,
+                    retryable=retryable,
+                    auth_source=auth_source,
+                    payload={
+                        "context": context,
+                        "failure_streak": self._upstox_failure_streak,
+                        "suppressed_failures": self._upstox_suppressed_failures,
+                    },
+                )
+                return True
+            if self._upstox_failure_streak >= threshold:
+                if not self._upstox_degraded_mode:
+                    self._upstox_degraded_mode = True
+                    self._upstox_recovery_successes = 0
+                    halt_reason = _upstox_incident_halt_reason(failure_kind)
+                    if (not current_snapshot.halt_new_entries) or current_snapshot.halted_reason in UPSTOX_INCIDENT_HALT_REASONS:
+                        self.broker.set_halt_new_entries(True, halt_reason)
+                    degraded_snapshot = self.broker.snapshot()
+                    self._record_event(
+                        "fallback",
+                        level="warning",
+                        symbol=symbol,
+                        payload={
+                            "kind": "upstox_connection_degraded",
+                            "failure_kind": failure_kind,
+                            "message": message,
+                            "endpoint": endpoint,
+                            "transport": transport,
+                            "auth_source": auth_source,
+                        },
+                        now=current_time,
+                    )
+                    self._record_heartbeat(
+                        status="degraded",
+                        snapshot=degraded_snapshot,
+                        now=current_time,
+                        payload={
+                            "upstox_connection_status": "degraded",
+                            "upstox_failure_kind": failure_kind,
+                            "upstox_message": message,
+                            "upstox_endpoint": endpoint,
+                        },
+                    )
+                    alert_subject = "authentication" if failure_kind == "auth" else "network connectivity"
+                    self._schedule_alert_deduped(
+                        f"upstox-incident:{failure_kind}",
+                        (
+                            f"Upstox {alert_subject} degraded at {endpoint}. "
+                            "New debate-driven entries are paused until recovery."
+                        ),
+                        now=current_time,
+                    )
+                else:
+                    self._upstox_suppressed_failures += 1
+                self._upsert_upstox_connection_heartbeat(
+                    status="degraded",
+                    connected=False,
+                    now=current_time,
+                    transport=transport,
+                    endpoint=endpoint,
+                    failure_kind=failure_kind,
+                    message=message,
+                    retryable=retryable,
+                    auth_source=auth_source,
+                    payload={
+                        "context": context,
+                        "failure_streak": self._upstox_failure_streak,
+                        "suppressed_failures": self._upstox_suppressed_failures,
+                    },
+                )
+                return True
+            return False
+        self._upsert_upstox_connection_heartbeat(
+            status="degraded",
+            connected=False,
+            now=current_time,
+            transport=transport,
+            endpoint=endpoint,
+            failure_kind=failure_kind,
+            message=message,
+            retryable=retryable,
+            auth_source=auth_source,
+            payload={"context": context},
+        )
+        return False
+
+    def _probe_upstox_connection_on_startup(self) -> None:
+        if not self._upstox_connection_probe_due():
+            return
+        current_time = self._now()
+        client = UpstoxClient()
+        try:
+            profile = client.get_profile()
+        except Exception as error:
+            self._handle_upstox_failure(
+                error,
+                context="/v2/user/profile",
+                snapshot=self.broker.snapshot(),
+                now=current_time,
+                transport="probe",
+                degrade_immediately=True,
+            )
+            return
+        finally:
+            client.close()
+        self._record_upstox_success(
+            endpoint="/v2/user/profile",
+            transport="probe",
+            now=current_time,
+            payload={"probe": "startup", "user_id": profile.get("user_id")},
+        )
+
+    def _probe_upstox_connection_if_due(self) -> None:
+        if self._upstox_degraded_mode:
+            return
+        if not self._upstox_connection_probe_due():
+            return
+        current_time = self._now()
+        client = UpstoxClient()
+        try:
+            profile = client.get_profile()
+        except Exception as error:
+            self._handle_upstox_failure(
+                error,
+                context="/v2/user/profile",
+                snapshot=self.broker.snapshot(),
+                now=current_time,
+                transport="probe",
+                degrade_immediately=True,
+            )
+            return
+        finally:
+            client.close()
+        self._record_upstox_success(
+            endpoint="/v2/user/profile",
+            transport="probe",
+            now=current_time,
+            payload={"probe": "periodic", "user_id": profile.get("user_id")},
+        )
+
+    async def _probe_upstox_recovery_if_needed(self) -> None:
+        if not self._upstox_degraded_mode:
+            return
+        current_time = self._now()
+        client = UpstoxClient()
+        try:
+            profile = client.get_profile()
+        except Exception as error:
+            self._handle_upstox_failure(
+                error,
+                context="/v2/user/profile",
+                snapshot=self.broker.snapshot(),
+                now=current_time,
+                transport="probe",
+            )
+            return
+        finally:
+            client.close()
+
+        self._upstox_last_success_at = current_time
+        self._upstox_last_endpoint = "/v2/user/profile"
+        self._upstox_last_transport = "probe"
+        self._upstox_recovery_successes += 1
+        threshold = max(1, settings.UPSTOX_NETWORK_RECOVERY_SUCCESS_THRESHOLD)
+        if self._upstox_recovery_successes < threshold:
+            self._upsert_upstox_connection_heartbeat(
+                status="degraded",
+                connected=True,
+                now=current_time,
+                transport="probe",
+                endpoint="/v2/user/profile",
+                auth_source=resolve_live_access_token_source(),
+                message="Recovery probe succeeded; waiting for confirmation.",
+                payload={
+                    "recovery_successes": self._upstox_recovery_successes,
+                    "required_recovery_successes": threshold,
+                    "user_id": profile.get("user_id"),
+                },
+            )
+            return
+
+        self._upstox_degraded_mode = False
+        self._upstox_failure_streak = 0
+        self._upstox_failure_kind = None
+        self._upstox_recovery_successes = 0
+        self._upstox_suppressed_failures = 0
+        self._upstox_last_error = None
+        if self.broker.snapshot().halted_reason in UPSTOX_INCIDENT_HALT_REASONS:
+            self.broker.set_halt_new_entries(False, None)
+        recovered_snapshot = self.broker.snapshot()
+        self._record_event(
+            "fallback",
+            level="info",
+            payload={
+                "kind": "upstox_connection_recovered",
+                "endpoint": "/v2/user/profile",
+                "transport": "probe",
+                "auth_source": resolve_live_access_token_source(),
+            },
+            now=current_time,
+        )
+        self._record_heartbeat(
+            status="ok",
+            snapshot=recovered_snapshot,
+            now=current_time,
+            payload={"upstox_connection_status": "ok", "upstox_recovered": True},
+        )
+        self._upsert_upstox_connection_heartbeat(
+            status="ok",
+            connected=True,
+            now=current_time,
+            transport="probe",
+            endpoint="/v2/user/profile",
+            auth_source=resolve_live_access_token_source(),
+            message="Recovery probe succeeded.",
+            payload={"user_id": profile.get("user_id")},
+        )
+        self._schedule_alert_deduped(
+            "upstox-incident:recovered",
+            "Upstox connectivity recovered. Debate-driven entries can resume.",
+            now=current_time,
+        )
+
     def _portfolio_exposure(self, snapshot: PortfolioSnapshot | None = None) -> tuple[float, float]:
         current = snapshot or self.broker.snapshot()
         values = [position.market_value() for position in current.positions]
@@ -1162,6 +1997,33 @@ class ExecutionOrchestrator:
             }
         )
 
+    _ERROR_DEDUPE_TTL = timedelta(minutes=5)
+
+    def _apply_error_dedupe(
+        self,
+        *,
+        event_type: Any,
+        level: Any,
+        symbol: str | None,
+        payload: dict[str, Any] | None,
+        now: datetime,
+    ) -> Any:
+        if event_type != "error" or level != "error":
+            return level
+        reason = (payload or {}).get("reason")
+        if not isinstance(reason, str) or not reason:
+            return level
+        key = (symbol, reason)
+        cutoff = now - self._ERROR_DEDUPE_TTL
+        stale = [k for k, v in self._recent_error_keys.items() if v < cutoff]
+        for k in stale:
+            self._recent_error_keys.pop(k, None)
+        last_seen = self._recent_error_keys.get(key)
+        self._recent_error_keys[key] = now
+        if last_seen is not None and last_seen >= cutoff:
+            return "warning"
+        return level
+
     def _record_event(
         self,
         event_type: SystemEventRow.model_fields["event_type"].annotation,
@@ -1173,15 +2035,23 @@ class ExecutionOrchestrator:
         payload: dict[str, Any] | None = None,
         now: datetime | None = None,
     ) -> None:
+        current_time = now or self._now()
+        effective_level = self._apply_error_dedupe(
+            event_type=event_type,
+            level=level,
+            symbol=symbol,
+            payload=payload,
+            now=current_time,
+        )
         insert_system_event(
             {
                 "source": "orchestrator",
                 "event_type": event_type,
-                "level": level,
+                "level": effective_level,
                 "symbol": symbol,
                 "debate_id": debate_id,
                 "trade_id": trade_id,
-                "created_at": now or self._now(),
+                "created_at": current_time,
                 "payload": payload or {},
             }
         )
@@ -1233,6 +2103,14 @@ class ExecutionOrchestrator:
             "max_daily_loss": ("Daily drawdown kill-switch is active.", "max_daily_loss"),
             "paused_by_operator": ("Operator pause is active. Resume before starting new debates.", "paused_by_operator"),
             "manual_kill": ("Manual kill-switch is active. Resume before starting new debates.", "manual_kill"),
+            "upstox_connection_degraded": (
+                "Upstox connectivity is degraded. New debate-driven entries remain paused until recovery.",
+                "upstox_connection_degraded",
+            ),
+            "upstox_auth_invalid": (
+                "Upstox authentication is invalid. Refresh the token before starting new debate-driven entries.",
+                "upstox_auth_invalid",
+            ),
         }
         reason, rule = reason_map.get(
             snapshot.halted_reason or "",
@@ -1243,8 +2121,127 @@ class ExecutionOrchestrator:
     async def _run_debate(self, debate_input: DebateInput) -> DebateState:
         result = self.debate_runner(debate_input)
         if inspect.isawaitable(result):
-            return await result
+            try:
+                return await asyncio.wait_for(result, timeout=DEBATE_RUN_TIMEOUT_SECONDS)
+            except asyncio.TimeoutError as error:
+                raise RuntimeError(f"Debate timed out after {DEBATE_RUN_TIMEOUT_SECONDS:.1f}s.") from error
         return result
+
+    def _debate_has_terminal_event(self, debate_id: str) -> bool:
+        events = list_system_events(debate_id=debate_id, limit=20)
+        return any(event["event_type"] in {"debate_completed", "error"} for event in events)
+
+    def _persist_debate_state(self, state: DebateState) -> None:
+        upsert_debate(
+            debate_id=state.debate_id,
+            symbol=state.symbol,
+            created_at=state.created_at,
+            payload=state.model_dump(mode="json"),
+        )
+
+    def _sync_debate_memory(self, state: DebateState) -> DebateState:
+        sync_started_at = self._now()
+        updated = state.model_copy(
+            update={
+                "memory_sync_last_attempt_at": sync_started_at,
+                "memory_sync_attempts": state.memory_sync_attempts + 1,
+            }
+        )
+        try:
+            result = memory_upsert(
+                "debate",
+                updated.transcript_summary(),
+                {
+                    "debate_id": updated.debate_id,
+                    "symbol": updated.symbol,
+                    "decision": updated.decision.model_dump(mode="json") if updated.decision else None,
+                },
+            )
+        except Exception as error:
+            return updated.model_copy(update={"memory_sync_last_error": str(error)})
+        synced_at = getattr(result, "timestamp", sync_started_at)
+        return updated.model_copy(update={"memory_synced_at": synced_at, "memory_sync_last_error": None})
+
+    def _memory_sync_retry_due(self, state: DebateState, *, now: datetime) -> bool:
+        if state.status != "completed" or state.memory_synced_at is not None:
+            return False
+        if state.memory_sync_attempts >= MEMORY_SYNC_MAX_ATTEMPTS:
+            return False
+        if state.memory_sync_last_attempt_at is None:
+            return True
+        backoff_seconds = min(
+            3600,
+            MEMORY_SYNC_BASE_BACKOFF_SECONDS * (2 ** max(state.memory_sync_attempts - 1, 0)),
+        )
+        return now >= state.memory_sync_last_attempt_at + timedelta(seconds=backoff_seconds)
+
+    def _retry_unsynced_completed_debates(self, *, limit: int = 20) -> int:
+        retried = 0
+        current_time = self._now()
+        for payload in list_debates(status="completed", limit=200):
+            state = DebateState.model_validate(payload)
+            if not self._memory_sync_retry_due(state, now=current_time):
+                continue
+            updated = self._sync_debate_memory(state)
+            self._persist_debate_state(updated)
+            if updated.memory_synced_at is None and updated.memory_sync_last_error:
+                insert_system_event(
+                    {
+                        "source": "debate_graph",
+                        "event_type": "error",
+                        "level": "warning",
+                        "symbol": updated.symbol,
+                        "debate_id": updated.debate_id,
+                        "payload": {
+                            "reason": "memory_sync_failed",
+                            "message": updated.memory_sync_last_error,
+                            "attempt": updated.memory_sync_attempts,
+                        },
+                    }
+                )
+            retried += 1
+            if retried >= limit:
+                break
+        return retried
+
+    def _reconcile_stale_running_debates(self, *, limit: int = 100) -> int:
+        reconciled = 0
+        stale_before = self._now() - STALE_DEBATE_AFTER
+        for payload in list_debates(status="running", created_before=stale_before, limit=limit):
+            state = DebateState.model_validate(payload)
+            if self._debate_has_terminal_event(state.debate_id):
+                continue
+            reason = (
+                f"stale_running_reconciled: no terminal debate event was recorded within "
+                f"{int(STALE_DEBATE_AFTER.total_seconds() // 60)} minutes."
+            )
+            failed_state = state.model_copy(update={"status": "failed", "failure_reason": reason})
+            self._persist_debate_state(failed_state)
+            insert_system_event(
+                {
+                    "source": "debate_graph",
+                    "event_type": "error",
+                    "level": "warning",
+                    "symbol": failed_state.symbol,
+                    "debate_id": failed_state.debate_id,
+                    "payload": {"reason": "stale_running_reconciled", "message": reason},
+                }
+            )
+            reconciled += 1
+        if reconciled >= 5:
+            insert_system_event(
+                {
+                    "source": "orchestrator",
+                    "event_type": "error",
+                    "level": "error",
+                    "payload": {
+                        "reason": "stale_debate_burst",
+                        "message": f"Reconciled {reconciled} stale running debates in a single cycle.",
+                        "count": reconciled,
+                    },
+                }
+            )
+        return reconciled
 
     def _touch_dashboard_refresh(
         self,
@@ -1331,7 +2328,7 @@ class ExecutionOrchestrator:
             )
 
     def _debate_limit_reached(self, now: datetime) -> bool:
-        return self.count_debates_fn(_trade_day(now)) >= settings.DEBATE_DAILY_LIMIT
+        return self.count_debates_fn(_trade_day(now)) >= get_debate_daily_limit()
 
     def _distance_to_stop_ratio(self, position, last_price: float) -> float | None:
         if position.stop_loss is None or position.stop_loss <= 0:
@@ -1346,17 +2343,89 @@ class ExecutionOrchestrator:
             return None
         return consumed / total
 
-    def _stop_or_target_hit(self, position, last_price: float) -> str | None:
+    def _save_position_state(self, position) -> None:
+        saver = getattr(self.broker, "save_position", None)
+        if callable(saver):
+            saver(position)
+
+    def _target_crossed(self, position, last_price: float) -> bool:
+        if position.target is None or position.target <= 0:
+            return False
+        if position.side == "LONG":
+            return last_price >= position.target
+        return last_price <= position.target
+
+    def _active_trailing_stop_hit(self, position, last_price: float) -> bool:
+        if position.active_trailing_stop is None or position.active_trailing_stop <= 0:
+            return False
+        if position.side == "LONG":
+            return last_price <= position.active_trailing_stop
+        return last_price >= position.active_trailing_stop
+
+    def _position_age_minutes(self, position, *, now: datetime) -> float | None:
+        opened_at = getattr(position, "opened_at", None)
+        if opened_at is None:
+            return None
+        return max(0.0, round((now - opened_at).total_seconds() / 60, 2))
+
+    def _refresh_active_trailing_stop(self, position) -> None:
+        if position.trail_armed_at is None:
+            return
+        try:
+            candles = self.technical_loader(position.symbol, "5m", 10)
+            technical = self.technical_scorer(position.symbol, candles)
+        except Exception:
+            return
+        generated_at = technical.generated_at.astimezone(UTC)
+        if position.trailing_reference_at is not None and generated_at <= position.trailing_reference_at:
+            return
+        atr_14 = float(getattr(technical, "atr_14", 0.0) or 0.0)
+        if atr_14 <= 0:
+            position.trailing_reference_at = generated_at
+            position.updated_at = self._now()
+            self._save_position_state(position)
+            return
+        if position.side == "LONG":
+            anchor = float(position.highest_price_since_entry or position.last_price or position.average_price)
+            candidate = round(max(0.0, anchor - (DETERMINISTIC_ATR_TRAIL_MULTIPLIER * atr_14)), 6)
+            if position.stop_loss is not None and position.stop_loss > 0:
+                candidate = max(candidate, float(position.stop_loss))
+            position.active_trailing_stop = (
+                candidate if position.active_trailing_stop is None else max(float(position.active_trailing_stop), candidate)
+            )
+        else:
+            anchor = float(position.lowest_price_since_entry or position.last_price or position.average_price)
+            candidate = round(max(0.0, anchor + (DETERMINISTIC_ATR_TRAIL_MULTIPLIER * atr_14)), 6)
+            if position.stop_loss is not None and position.stop_loss > 0:
+                candidate = min(candidate, float(position.stop_loss))
+            position.active_trailing_stop = (
+                candidate if position.active_trailing_stop is None else min(float(position.active_trailing_stop), candidate)
+            )
+        position.trailing_reference_at = generated_at
+        position.updated_at = self._now()
+        self._save_position_state(position)
+
+    def _deterministic_exit_hit(self, position, last_price: float, *, now: datetime) -> str | None:
         if position.side == "LONG":
             if position.stop_loss is not None and last_price <= position.stop_loss:
                 return "stop_loss"
-            if position.target is not None and last_price >= position.target:
-                return "target"
         else:
             if position.stop_loss is not None and last_price >= position.stop_loss:
                 return "stop_loss"
-            if position.target is not None and last_price <= position.target:
-                return "target"
+        if position.exit_policy == "target_then_atr_trail":
+            if position.trail_armed_at is None and self._target_crossed(position, last_price):
+                position.trail_armed_at = now
+                position.updated_at = now
+                self._save_position_state(position)
+            if position.trail_armed_at is not None:
+                self._refresh_active_trailing_stop(position)
+                if self._active_trailing_stop_hit(position, last_price):
+                    return "atr_trailing_stop"
+        elif self._target_crossed(position, last_price):
+            return "target"
+        age_minutes = self._position_age_minutes(position, now=now)
+        if position.time_exit_minutes is not None and age_minutes is not None and age_minutes >= float(position.time_exit_minutes):
+            return "time_exit"
         return None
 
     def _exit_decision(self, position, price: float, *, reason: str) -> TradeDecision:
@@ -1367,6 +2436,8 @@ class ExecutionOrchestrator:
             entry_price=price,
             stop_loss=position.stop_loss or 0.0,
             target=position.target or 0.0,
+            exit_policy=position.exit_policy,
+            time_exit_minutes=position.time_exit_minutes,
             confidence=1.0,
             reasoning=reason,
             dissenting_view="deterministic exit",
@@ -1414,25 +2485,28 @@ class ExecutionOrchestrator:
     def poll_news_triggers(self) -> list[Trigger]:
         briefs = list(self.news_fetcher(limit=50))
         triggers: list[Trigger] = []
-        watchlist = {symbol.upper() for symbol in self.watchlist}
+        claims = self._recent_news_trigger_claims(limit=max(len(briefs) * 20, 500))
         for brief in sorted(
             briefs,
             key=lambda row: str(row.get("generated_at", "")),
         ):
             headline_id = str(brief.get("headline_id") or "")
-            if not headline_id or headline_id in self._seen_headline_ids:
+            if not headline_id:
                 continue
             if str(brief.get("time_sensitivity") or "").lower() not in {"immediate", "intraday"}:
                 continue
-            tickers = {str(ticker).upper() for ticker in brief.get("tickers", [])}
-            eligible = sorted(tickers & watchlist)
-            if not eligible:
+            eligible_symbols = _normalized_brief_symbols(brief)
+            if not eligible_symbols:
+                continue
+            claimed_symbols = claims.setdefault(headline_id, set())
+            unclaimed_symbols = [symbol for symbol in eligible_symbols if symbol not in claimed_symbols]
+            if not unclaimed_symbols:
                 continue
             try:
                 triggered_at = datetime.fromisoformat(str(brief["generated_at"]).replace("Z", "+00:00"))
             except (KeyError, ValueError):
                 triggered_at = self._now()
-            for symbol in eligible:
+            for symbol in unclaimed_symbols:
                 triggers.append(
                     Trigger(
                         kind="news",
@@ -1442,10 +2516,53 @@ class ExecutionOrchestrator:
                         triggered_at=triggered_at,
                     )
                 )
-            self._seen_headline_ids.add(headline_id)
+                claimed_symbols.add(symbol)
+        return triggers
+
+    def poll_manual_triggers(self, *, limit: int = 50) -> list[Trigger]:
+        dashboard_events = list_system_events(source="dashboard", event_type="trigger", limit=max(limit * 10, 100))
+        claimed_request_ids = {
+            request_id
+            for event in list_system_events(source="orchestrator", event_type="trigger", limit=max(limit * 20, 200))
+            if str((event.get("payload") or {}).get("kind") or "").lower() == "manual"
+            for request_id in [_request_id_from_payload(event.get("payload"))]
+            if request_id is not None
+        }
+
+        current_trade_day = _trade_day(self._now())
+        triggers: list[Trigger] = []
+        for event in reversed(dashboard_events):
+            payload = event.get("payload") or {}
+            if str(payload.get("kind") or "").lower() != "manual":
+                continue
+            request_id = str(payload.get("request_id") or event["id"])
+            if request_id in claimed_request_ids:
+                continue
+            triggered_at = datetime.fromisoformat(str(event["created_at"]).replace("Z", "+00:00"))
+            if _trade_day(triggered_at) != current_trade_day:
+                continue
+            symbol = str(event.get("symbol") or payload.get("symbol") or "").strip().upper()
+            if not symbol:
+                continue
+            triggers.append(
+                Trigger(
+                    kind="manual",
+                    symbol=symbol,
+                    triggered_at=triggered_at,
+                    details={
+                        "request_id": request_id,
+                        "requested_at": event["created_at"],
+                        "requested_by": event.get("source"),
+                    },
+                )
+            )
+            if len(triggers) >= limit:
+                break
         return triggers
 
     def poll_indicator_triggers(self, symbols: list[str] | None = None) -> list[Trigger]:
+        if self._upstox_degraded_mode:
+            return []
         symbols = symbols or self.watchlist
         triggers: list[Trigger] = []
         for symbol in symbols:
@@ -1453,27 +2570,50 @@ class ExecutionOrchestrator:
             try:
                 candles = self.technical_loader(normalized, "1d", 120)
                 technical = self.technical_scorer(normalized, candles)
+                if self._using_default_technical_loader:
+                    self._record_upstox_success(endpoint="historical_candle", transport="rest")
             except Exception as error:
                 current_time = self._now()
                 current_snapshot = self.broker.snapshot()
-                self._record_event(
-                    "error",
-                    level="error",
-                    symbol=normalized,
-                    payload={"reason": "indicator_refresh_failed", "message": str(error)},
-                    now=current_time,
-                )
+                suppress_error = False
+                if self._using_default_technical_loader or _is_upstox_related_error(error):
+                    suppress_error = self._handle_upstox_failure(
+                        error,
+                        context="historical_candle",
+                        symbol=normalized,
+                        snapshot=current_snapshot,
+                        now=current_time,
+                    )
+                if not suppress_error:
+                    self._record_event(
+                        "error",
+                        level="error",
+                        symbol=normalized,
+                        payload={
+                            "reason": "indicator_refresh_failed",
+                            "message": str(error),
+                            "error_kind": _upstox_error_kind(error),
+                            "endpoint": _upstox_endpoint(error, "historical_candle"),
+                        },
+                        now=current_time,
+                    )
                 self._record_heartbeat(
                     status="degraded",
                     snapshot=current_snapshot,
                     now=current_time,
-                    payload={"indicator_symbol": normalized, "indicator_error": str(error)},
+                    payload={
+                        "indicator_symbol": normalized,
+                        "indicator_error": str(error),
+                        "upstox_failure_kind": _upstox_error_kind(error),
+                    },
                 )
                 self._touch_dashboard_refresh(
                     reason="indicator_refresh_failed",
                     snapshot=current_snapshot,
                     payload={"symbol": normalized},
                 )
+                if self._upstox_degraded_mode:
+                    break
                 continue
 
             signature = (technical.macd_state, technical.vwap_status)
@@ -1506,6 +2646,31 @@ class ExecutionOrchestrator:
         *,
         pending_action: PendingActionRow | None = None,
     ) -> ExecutionResult:
+        session_status = self._market_session_status()
+        if is_entry_action(decision.action) and not session_status.is_open:
+            queued = self._requeue_entry_decision_for_market_session(
+                trigger=trigger,
+                decision=decision,
+                snapshot=self.broker.snapshot(),
+                session_status=session_status,
+                pending_action=pending_action,
+            )
+            self._record_heartbeat(
+                snapshot=self.broker.snapshot(),
+                payload={
+                    "last_decision_status": "queued",
+                    "pending_action_id": queued.id,
+                    "last_trigger_symbol": trigger.symbol,
+                },
+            )
+            await self._notify_alert(f"{trigger.symbol} execution was queued. {session_status.reason}")
+            return ExecutionResult(
+                status="queued",
+                trigger=trigger,
+                decision=decision,
+                note=self._market_session_note(session_status),
+                pending_action_id=queued.id,
+            )
         try:
             fill = self.broker.place(decision)
         except Exception as error:
@@ -1600,12 +2765,14 @@ class ExecutionOrchestrator:
         pending_action: PendingActionRow | None = None,
         emit_trigger_event: bool = True,
     ) -> ExecutionResult:
+        request_id = _trigger_request_id(trigger)
         if emit_trigger_event:
             self._record_event(
                 "trigger",
                 symbol=trigger.symbol,
                 payload={
                     "kind": trigger.kind,
+                    "request_id": request_id,
                     "headline_id": trigger.headline_id,
                     "details": trigger.details,
                     "triggered_at": trigger.triggered_at.isoformat(),
@@ -1623,20 +2790,39 @@ class ExecutionOrchestrator:
                 symbol=trigger.symbol,
                 payload={
                     "kind": trigger.kind,
+                    "request_id": request_id,
                     "rule": veto.rule,
                     "reason": veto.reason,
                     "details": trigger.details,
                 },
                 now=trigger.triggered_at,
             )
+            # Queue retry for transient halts (Upstox connectivity/auth) so the
+            # trigger is re-processed once the incident clears, instead of being
+            # permanently lost to deduplication.
+            queued_id = pending_action.id if pending_action is not None else None
+            if snapshot.halted_reason in UPSTOX_INCIDENT_HALT_REASONS and pending_action is None:
+                queued = self._queue_retry_trigger(
+                    trigger,
+                    reason=f"Queued for retry after {snapshot.halted_reason} clears.",
+                    snapshot=snapshot,
+                )
+                queued_id = queued.id
             return ExecutionResult(
                 status="vetoed",
                 trigger=trigger,
                 risk_veto=veto,
-                pending_action_id=pending_action.id if pending_action is not None else None,
+                pending_action_id=queued_id,
             )
-        if pending_action is None and not self.session_clock.is_regular_session_open(self._now()):
-            queued = self._queue_trigger_for_open(trigger, reason="market_closed", snapshot=snapshot)
+        session_status = self._market_session_status()
+        if pending_action is None and not session_status.is_open:
+            queue_reason = self._market_session_queue_reason(session_status)
+            queued = self._queue_trigger_for_open(
+                trigger,
+                reason=queue_reason,
+                snapshot=snapshot,
+                session_status=session_status,
+            )
             self._record_heartbeat(
                 snapshot=snapshot,
                 payload={
@@ -1653,17 +2839,18 @@ class ExecutionOrchestrator:
                 reason="queued",
             )
             await self._notify_alert(
-                f"{trigger.symbol} {trigger.kind} trigger was queued until the next market open."
+                f"{trigger.symbol} {trigger.kind} trigger was queued. {session_status.reason}"
             )
             return ExecutionResult(
                 status="queued",
                 trigger=trigger,
-                note="Queued until the market reopens.",
+                note=self._market_session_note(session_status),
                 pending_action_id=queued.id,
             )
 
         decision_time = self._now()
-        limit_note = f"Daily debate limit of {settings.DEBATE_DAILY_LIMIT} is already exhausted."
+        debate_limit = get_debate_daily_limit()
+        limit_note = f"Daily debate limit of {debate_limit} is already exhausted."
         if self._debate_limit_reached(decision_time):
             self._record_event(
                 "alert",
@@ -1671,9 +2858,10 @@ class ExecutionOrchestrator:
                 symbol=trigger.symbol,
                 payload={
                     "kind": trigger.kind,
+                    "request_id": request_id,
                     "headline_id": trigger.headline_id,
                     "reason": "debate_limit",
-                    "limit": settings.DEBATE_DAILY_LIMIT,
+                    "limit": debate_limit,
                     "message": limit_note,
                 },
                 now=decision_time,
@@ -1692,12 +2880,22 @@ class ExecutionOrchestrator:
             debate_id=getattr(debate_input, "debate_id", None),
             payload={
                 "kind": trigger.kind,
+                "request_id": request_id,
                 "headline_id": trigger.headline_id,
                 "trigger_details": trigger.details,
                 "portfolio": snapshot.model_dump(mode="json"),
                 "debate_input": debate_input.model_dump(mode="json"),
             },
             now=decision_time,
+        )
+        self._record_heartbeat(
+            snapshot=snapshot,
+            now=decision_time,
+            payload={
+                "last_decision_status": "debating",
+                "last_trigger_symbol": trigger.symbol,
+                "request_id": request_id,
+            },
         )
         try:
             debate_state = await self._run_debate(debate_input)
@@ -1711,9 +2909,10 @@ class ExecutionOrchestrator:
                 debate_id=getattr(debate_input, "debate_id", None),
                 payload={
                     "kind": trigger.kind,
+                    "request_id": request_id,
                     "headline_id": trigger.headline_id,
                     "reason": "debate_limit",
-                    "limit": settings.DEBATE_DAILY_LIMIT,
+                    "limit": debate_limit,
                     "message": str(error),
                 },
                 now=current_time,
@@ -1733,6 +2932,56 @@ class ExecutionOrchestrator:
                 trigger=trigger,
                 note=str(error),
             )
+        except Exception as error:
+            current_time = self._now()
+            current_snapshot = self.broker.snapshot()
+            self._record_event(
+                "error",
+                level="error",
+                symbol=trigger.symbol,
+                payload={
+                    "reason": "debate_failed",
+                    "message": str(error),
+                    "kind": trigger.kind,
+                    "request_id": request_id,
+                    "headline_id": trigger.headline_id,
+                },
+                now=current_time,
+            )
+            if self._is_recoverable_debate_error(error):
+                queued = self._queue_retry_trigger(
+                    trigger,
+                    reason="recoverable_debate_error",
+                    snapshot=current_snapshot,
+                    error=str(error),
+                    pending_action=pending_action,
+                )
+                self._record_heartbeat(
+                    status="degraded",
+                    snapshot=current_snapshot,
+                    now=current_time,
+                    payload={
+                        "last_decision_status": "queued",
+                        "pending_action_id": queued.id,
+                        "last_error": str(error),
+                    },
+                )
+                await self._notify_alert(
+                    f"{trigger.symbol} debate was queued for retry after model error: {error}"
+                )
+                return ExecutionResult(
+                    status="queued",
+                    trigger=trigger,
+                    note=str(error),
+                    pending_action_id=queued.id,
+                )
+            self._record_heartbeat(
+                status="degraded",
+                snapshot=current_snapshot,
+                now=current_time,
+                payload={"last_decision_status": "error", "last_error": str(error)},
+            )
+            raise
         decision = debate_state.decision
         self._record_event(
             "debate_completed",
@@ -1740,6 +2989,7 @@ class ExecutionOrchestrator:
             debate_id=debate_state.debate_id,
             payload={
                 "kind": trigger.kind,
+                "request_id": request_id,
                 "decision": decision.model_dump(mode="json") if decision is not None else None,
                 "transcript_count": len(debate_state.transcript),
                 "tool_calls": [tool_call.model_dump(mode="json") for tool_call in debate_state.tool_calls],
@@ -1762,6 +3012,7 @@ class ExecutionOrchestrator:
                     trigger=trigger,
                     debate_state=debate_state,
                     decision=decision,
+                    pending_action=pending_action,
                 )
                 if blocking_pending is not None:
                     self._record_heartbeat(
@@ -1849,20 +3100,58 @@ class ExecutionOrchestrator:
         result = await self._execute_decision(decision, trigger, pending_action=pending_action)
         return result.model_copy(update={"debate_state": debate_state})
 
-    async def process_pending_actions_once(self, *, limit: int = 50) -> list[ExecutionResult]:
+    async def process_pending_actions_once(
+        self,
+        *,
+        limit: int = 50,
+        action_modes: tuple[str, ...] | None = None,
+    ) -> list[ExecutionResult]:
         current_time = self._now()
         rows = [
             PendingActionRow.model_validate(item)
-            for item in list_pending_actions(unresolved_only=True, due_before=current_time, limit=limit)
+            for item in list_pending_actions(unresolved_only=True, due_before=current_time, limit=max(limit * 4, limit))
         ]
+        if action_modes is not None:
+            allowed = {mode.lower() for mode in action_modes}
+            rows = [row for row in rows if row.action_mode.lower() in allowed]
+        rows.sort(
+            key=lambda row: (
+                0 if row.action_mode == "retry_decision" else 1 if row.action_mode == "recheck_trigger" else 2,
+                row.next_check_at or row.created_at,
+                row.updated_at,
+                row.created_at,
+            )
+        )
+        rows = rows[:limit]
         results: list[ExecutionResult] = []
         for row in rows:
             current_time = self._now()
-            if not self.session_clock.is_regular_session_open(current_time):
+            session_status = self._market_session_status(current_time)
+            if not session_status.is_open:
+                if row.action_mode == "retry_decision":
+                    decision_payload = row.payload.get("decision") if isinstance(row.payload.get("decision"), dict) else None
+                    trigger_payload = row.payload.get("trigger") if isinstance(row.payload.get("trigger"), dict) else None
+                    if decision_payload is not None and trigger_payload is not None:
+                        decision = TradeDecision.model_validate(decision_payload)
+                        if is_entry_action(decision.action):
+                            trigger = Trigger.model_validate(trigger_payload)
+                            self._requeue_entry_decision_for_market_session(
+                                trigger=trigger,
+                                decision=decision,
+                                snapshot=self.broker.snapshot(),
+                                session_status=session_status,
+                                pending_action=row,
+                            )
+                            continue
                 self._reschedule_pending_action(
                     row,
-                    reason="market_closed",
-                    next_check_at=self.session_clock.next_regular_open(current_time),
+                    reason=self._market_session_queue_reason(session_status),
+                    next_check_at=self._market_session_next_check_at(
+                        session_status,
+                        current_time=current_time,
+                        attempt_count=row.attempt_count + 1,
+                    ),
+                    extra_payload=self._market_session_payload(session_status),
                 )
                 continue
 
@@ -1873,7 +3162,16 @@ class ExecutionOrchestrator:
                     continue
                 trigger = Trigger.model_validate(trigger_payload)
                 active = self._upsert_pending_action(
-                    row.model_copy(update={"status": "rechecking", "updated_at": current_time}),
+                    row.model_copy(
+                        update={
+                            "status": "rechecking",
+                            "updated_at": current_time,
+                            "payload": {
+                                **row.payload,
+                                "queue_reason": "rechecking",
+                            },
+                        }
+                    ),
                     reason="rechecking",
                 )
                 try:
@@ -1891,6 +3189,19 @@ class ExecutionOrchestrator:
                     reason = result.note or (result.risk_veto.reason if result.risk_veto is not None else result.status)
                     self._resolve_pending_action(active, status=result.status, reason=reason)
                     await self._notify_alert(f"{trigger.symbol} pending action resolved as {result.status}: {reason}")
+                elif result.status == "monitoring":
+                    self._resolve_pending_action(
+                        active,
+                        status="hold",
+                        reason="monitoring_started",
+                        extra_payload={
+                            "monitor_plan_id": result.monitor_plan_id,
+                            "monitor_objective": result.note,
+                            "follow_up_debate_id": (
+                                result.debate_state.debate_id if result.debate_state is not None else None
+                            ),
+                        },
+                    )
                 elif result.status == "debate_limit":
                     self._reschedule_pending_action(active, reason="debate_limit", status="queued")
                 continue
@@ -1914,7 +3225,16 @@ class ExecutionOrchestrator:
             )
             decision = TradeDecision.model_validate(decision_payload)
             active = self._upsert_pending_action(
-                row.model_copy(update={"status": "retrying", "updated_at": current_time}),
+                row.model_copy(
+                    update={
+                        "status": "retrying",
+                        "updated_at": current_time,
+                        "payload": {
+                            **row.payload,
+                            "queue_reason": "retrying",
+                        },
+                    }
+                ),
                 reason="retrying",
             )
             try:
@@ -2077,15 +3397,60 @@ class ExecutionOrchestrator:
     async def monitor_positions_once(self) -> list[ExecutionResult]:
         results: list[ExecutionResult] = []
         snapshot = self.broker.snapshot()
-        session_open = self.session_clock.is_regular_session_open(self._now())
+        current_time = self._now()
+        session_open = self.session_clock.is_regular_session_open(current_time)
         for position in snapshot.positions:
-            last_price = float(self.quote_provider(position.symbol))
+            try:
+                last_price = float(self.quote_provider(position.symbol))
+                if self._using_default_quote_provider:
+                    self._record_upstox_success(
+                        endpoint="/v2/market-quote/quotes",
+                        transport="rest",
+                        now=current_time,
+                    )
+            except Exception as error:
+                fallback_price = position.last_price if position.last_price is not None else position.average_price
+                suppress_error = False
+                if self._using_default_quote_provider or _is_upstox_related_error(error):
+                    suppress_error = self._handle_upstox_failure(
+                        error,
+                        context="/v2/market-quote/quotes",
+                        symbol=position.symbol,
+                        snapshot=self.broker.snapshot(),
+                        now=current_time,
+                    )
+                if not suppress_error:
+                    self._record_event(
+                        "error",
+                        level="error",
+                        symbol=position.symbol,
+                        debate_id=position.debate_id,
+                        payload={
+                            "reason": "quote_refresh_failed",
+                            "message": str(error),
+                            "error_kind": _upstox_error_kind(error),
+                            "endpoint": _upstox_endpoint(error, "/v2/market-quote/quotes"),
+                        },
+                    )
+                self._record_heartbeat(
+                    status="degraded",
+                    snapshot=self.broker.snapshot(),
+                    payload={
+                        "last_decision_status": "quote_refresh_failed",
+                        "last_error": str(error),
+                        "upstox_failure_kind": _upstox_error_kind(error),
+                    },
+                )
+                if fallback_price is None:
+                    continue
+                last_price = float(fallback_price)
             self.broker.mark_to_market(position.symbol, last_price)
             refreshed = self.broker.snapshot().find_position(position.symbol)
             if refreshed is None:
                 continue
 
-            exit_reason = self._stop_or_target_hit(refreshed, last_price)
+            current_time = self._now()
+            exit_reason = self._deterministic_exit_hit(refreshed, last_price, now=current_time)
             if exit_reason is not None:
                 decision = self._exit_decision(refreshed, last_price, reason=f"deterministic_{exit_reason}")
                 trigger = Trigger(
@@ -2096,7 +3461,7 @@ class ExecutionOrchestrator:
                         "position_debate_id": refreshed.debate_id,
                         "origin_key": f"{refreshed.debate_id or refreshed.symbol}:exit:{exit_reason}",
                     },
-                    triggered_at=self._now(),
+                    triggered_at=current_time,
                 )
                 if not session_open:
                     queued = self._queue_retry_decision(
@@ -2162,24 +3527,40 @@ class ExecutionOrchestrator:
 
     async def run_once(self, *, symbols: list[str] | None = None) -> list[ExecutionResult]:
         results: list[ExecutionResult] = []
-        results.extend(await self.process_pending_actions_once())
+        await self._probe_upstox_recovery_if_needed()
+        self._probe_upstox_connection_if_due()
+        reconciled_stale_debates = self._reconcile_stale_running_debates()
+        retried_memory_syncs = self._retry_unsynced_completed_debates()
+        results.extend(await self._process_trigger_batch(self.poll_manual_triggers(), batch_name="manual"))
+        results.extend(await self._process_trigger_batch(self.poll_news_triggers(), batch_name="news"))
+        results.extend(await self.process_pending_actions_once(limit=25))
         results.extend(await self.process_monitor_plans_once())
-        for trigger in self.poll_news_triggers():
-            results.append(await self.process_trigger(trigger))
-        for trigger in self.poll_indicator_triggers(symbols):
-            results.append(await self.process_trigger(trigger))
+        results.extend(await self._process_trigger_batch(self.poll_indicator_triggers(symbols), batch_name="indicator"))
         results.extend(await self.monitor_positions_once())
         snapshot = self.broker.snapshot()
         self._record_portfolio_snapshot(snapshot, reason="run_once")
-        self._record_heartbeat(snapshot=snapshot, payload={"cycle": "run_once", "results": [result.status for result in results]})
+        self._record_heartbeat(
+            snapshot=snapshot,
+            payload={
+                "cycle": "run_once",
+                "results": [result.status for result in results],
+                "reconciled_stale_debates": reconciled_stale_debates,
+                "retried_memory_syncs": retried_memory_syncs,
+            },
+        )
         self._touch_dashboard_refresh(
             reason="run_once",
             snapshot=snapshot,
-            payload={"results": [result.status for result in results]},
+            payload={
+                "results": [result.status for result in results],
+                "reconciled_stale_debates": reconciled_stale_debates,
+                "retried_memory_syncs": retried_memory_syncs,
+            },
         )
         return results
 
     async def run_forever(self, *, symbols: list[str] | None = None, poll_interval_seconds: int = 60) -> None:
+        self._probe_upstox_connection_on_startup()
         market_data_task: asyncio.Task[Any] | None = None
         if getattr(self.broker, "mode", None) == "live":
             market_data_task = asyncio.create_task(self.monitor_market_data(symbols=symbols))

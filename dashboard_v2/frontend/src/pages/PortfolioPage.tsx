@@ -14,6 +14,26 @@ function formatSignedCurrency(value: number) {
   return `${sign}${formatCurrency(Math.abs(value))}`;
 }
 
+function formatMaybePrice(value: number | null | undefined) {
+  if (value === null || value === undefined) return '-';
+  return value.toFixed(2);
+}
+
+function formatExitPolicy(value: string | undefined) {
+  if (!value) return 'hard_target';
+  return value
+    .split('_')
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(' ');
+}
+
+function formatTimer(ageMinutes: number | null, timeExitMinutes: number | null | undefined, remainingMinutes: number | null | undefined) {
+  if (ageMinutes === null && !timeExitMinutes) return '-';
+  if (!timeExitMinutes) return `${Math.round(ageMinutes ?? 0)}m`;
+  return `${Math.round(ageMinutes ?? 0)}m / ${Math.round(timeExitMinutes)}m (${Math.round(remainingMinutes ?? 0)}m left)`;
+}
+
 function formatTradeTime(value: string) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
@@ -99,6 +119,11 @@ export default function PortfolioPage() {
                   <th className="px-4 py-2">Qty</th>
                   <th className="px-4 py-2">Avg Price</th>
                   <th className="px-4 py-2">Last Price</th>
+                  <th className="px-4 py-2">Stop</th>
+                  <th className="px-4 py-2">Target</th>
+                  <th className="px-4 py-2">Trail</th>
+                  <th className="px-4 py-2">Exit Policy</th>
+                  <th className="px-4 py-2">Age / Timer</th>
                   <th className="px-4 py-2">Unrealized P&L</th>
                   <th className="px-4 py-2">Exposure</th>
                 </tr>
@@ -110,7 +135,14 @@ export default function PortfolioPage() {
                     <td className="px-4 py-2">{pos.side}</td>
                     <td className="px-4 py-2 font-mono">{Math.abs(pos.quantity)}</td>
                     <td className="px-4 py-2 font-mono">{pos.average_price.toFixed(2)}</td>
-                    <td className="px-4 py-2 font-mono">{pos.last_price?.toFixed(2) ?? '-'}</td>
+                    <td className="px-4 py-2 font-mono">{formatMaybePrice(pos.last_price)}</td>
+                    <td className="px-4 py-2 font-mono">{formatMaybePrice(pos.stop_loss)}</td>
+                    <td className="px-4 py-2 font-mono">{formatMaybePrice(pos.target)}</td>
+                    <td className="px-4 py-2 font-mono">{formatMaybePrice(pos.active_trailing_stop)}</td>
+                    <td className="px-4 py-2 text-muted">{formatExitPolicy(pos.exit_policy)}</td>
+                    <td className="px-4 py-2 text-muted whitespace-nowrap">
+                      {formatTimer(pos.age_minutes, pos.time_exit_minutes, pos.time_exit_remaining_minutes)}
+                    </td>
                     <td className={`px-4 py-2 font-mono ${pos.unrealized_pnl >= 0 ? 'text-success' : 'text-danger'}`}>
                       {pos.unrealized_pnl.toFixed(2)}
                     </td>

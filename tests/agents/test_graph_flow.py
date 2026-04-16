@@ -5,14 +5,53 @@ from collections import defaultdict
 from datetime import UTC, datetime
 import json
 from pathlib import Path
+import sys
 import time
+import types
 from types import SimpleNamespace
+from unittest.mock import AsyncMock, patch
 
 import pytest
 
+# Stub out heavy/optional third-party modules so tests can run without them
+sys.modules.setdefault("finnhub", types.SimpleNamespace(Client=object))
+sys.modules.setdefault("yfinance", types.SimpleNamespace(download=lambda *_args, **_kwargs: None))
+anthropic_stub = types.ModuleType("anthropic")
+anthropic_stub.Anthropic = object  # type: ignore[attr-defined]
+sys.modules.setdefault("anthropic", anthropic_stub)
+google_stub = types.ModuleType("google")
+google_genai_stub = types.ModuleType("google.genai")
+google_genai_stub.Client = object  # type: ignore[attr-defined]
+google_genai_stub.types = types.SimpleNamespace(HttpOptions=lambda **kwargs: kwargs)
+google_stub.genai = google_genai_stub  # type: ignore[attr-defined]
+sys.modules.setdefault("google", google_stub)
+sys.modules.setdefault("google.genai", google_genai_stub)
+sys.modules.setdefault("groq", types.SimpleNamespace(Groq=object))
+qdrant_client_stub = types.ModuleType("qdrant_client")
+qdrant_client_stub.QdrantClient = object  # type: ignore[attr-defined]
+sys.modules.setdefault("qdrant_client", qdrant_client_stub)
+qdrant_http_stub = types.ModuleType("qdrant_client.http")
+qdrant_http_stub.models = types.SimpleNamespace(PointStruct=object)  # type: ignore[attr-defined]
+sys.modules.setdefault("qdrant_client.http", qdrant_http_stub)
+sys.modules.setdefault(
+    "mplfinance",
+    types.SimpleNamespace(make_mpf_style=lambda **_kwargs: None, make_addplot=lambda *_args, **_kwargs: None, plot=lambda *_args, **_kwargs: None),
+)
+praw_stub = types.ModuleType("praw")
+praw_stub.Reddit = object  # type: ignore[attr-defined]
+sys.modules.setdefault("praw", praw_stub)
+pytrends_stub = types.ModuleType("pytrends")
+pytrends_request_stub = types.ModuleType("pytrends.request")
+pytrends_request_stub.TrendReq = object  # type: ignore[attr-defined]
+sys.modules.setdefault("pytrends", pytrends_stub)
+sys.modules.setdefault("pytrends.request", pytrends_request_stub)
+
 import src.agents.graph as graph_module
+import src.agents.llm_router as llm_router_module
 from src.agents.graph import run_debate
-from src.agents.state import DebateInput
+from src.agents.llm_router import run_node, MAX_PARSE_RETRIES
+from pydantic import ValidationError
+from src.agents.state import DebateInput, DebateState, AnalystCase
 from src.config import settings
 from src.journal.sqlite_store import fetch_debate, list_tool_calls
 from src.tools.base import ToolRegistry, ToolResult
@@ -194,3 +233,109 @@ async def test_graph_flow_marks_cancelled_debates_when_cancelled_after_tool_call
     assert persisted["failure_reason"] == "Debate run was cancelled before completion."
     assert persisted["decision"] is None
     assert persisted["transcript"] == []
+
+
+def _make_debate_state() -> DebateState:
+    payload = json.loads((FIXTURES / "state_pre_debate.json").read_text())
+    return DebateState.from_input(DebateInput.model_validate(payload))
+
+
+VALID_BULL_JSON = json.dumps({
+    "thesis": "Test bullish thesis",
+    "confidence": 0.7,
+    "key_points": ["point 1"],
+})
+
+
+@pytest.mark.asyncio
+async def test_run_node_retries_on_parse_error_then_succeeds(
+    tmp_path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """When the first LLM response is unparseable and repair also fails,
+    run_node should retry with error feedback and succeed on the next attempt."""
+    monkeypatch.setattr(settings, "DATA_DIR", str(tmp_path))
+    monkeypatch.setattr(settings, "GOOGLE_API_KEY", "")
+
+    node_call_count = 0
+
+    def fake_sonnet_create(**kwargs: object) -> FakeMessage:
+        nonlocal node_call_count
+        messages = list(kwargs.get("messages", []))  # type: ignore[arg-type]
+        # Repair calls have system prompt containing "Repair invalid JSON"
+        system = kwargs.get("system", None)
+        is_repair_call = system is not None and any(
+            "Repair invalid JSON" in str(block) for block in (system if isinstance(system, list) else [system])
+        )
+        if is_repair_call:
+            # Repair also fails — returns garbage so _parse_output raises
+            return FakeMessage([FakeTextBlock("still broken json")])
+        node_call_count += 1
+        if node_call_count == 1:
+            return FakeMessage([FakeTextBlock("this is not valid json at all")])
+        return FakeMessage([FakeTextBlock(VALID_BULL_JSON)])
+
+    state = _make_debate_state()
+    registry = ToolRegistry(budget_default=8)
+
+    result = await run_node(
+        "analyst_bull",
+        state,
+        [],
+        tool_registry=registry,
+        sonnet_create=fake_sonnet_create,
+    )
+
+    assert node_call_count == 2
+    assert result.output.thesis == "Test bullish thesis"
+    assert result.turn.parse_retries == 1
+
+
+@pytest.mark.asyncio
+async def test_run_node_raises_after_max_parse_retries_exhausted(
+    tmp_path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """After MAX_PARSE_RETRIES parse failures, the error should propagate."""
+    monkeypatch.setattr(settings, "DATA_DIR", str(tmp_path))
+    monkeypatch.setattr(settings, "GOOGLE_API_KEY", "")
+
+    def fake_sonnet_create(**kwargs: object) -> FakeMessage:
+        return FakeMessage([FakeTextBlock("not json")])
+
+    state = _make_debate_state()
+    registry = ToolRegistry(budget_default=8)
+
+    with pytest.raises((json.JSONDecodeError, ValidationError)):
+        await run_node(
+            "analyst_bull",
+            state,
+            [],
+            tool_registry=registry,
+            sonnet_create=fake_sonnet_create,
+        )
+
+
+@pytest.mark.asyncio
+async def test_run_node_parse_retries_field_zero_on_clean_parse(
+    tmp_path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """When parse succeeds on first try, parse_retries should be 0."""
+    monkeypatch.setattr(settings, "DATA_DIR", str(tmp_path))
+
+    def fake_sonnet_create(**kwargs: object) -> FakeMessage:
+        return FakeMessage([FakeTextBlock(VALID_BULL_JSON)])
+
+    state = _make_debate_state()
+    registry = ToolRegistry(budget_default=8)
+
+    result = await run_node(
+        "analyst_bull",
+        state,
+        [],
+        tool_registry=registry,
+        sonnet_create=fake_sonnet_create,
+    )
+
+    assert result.turn.parse_retries == 0

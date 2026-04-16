@@ -1,0 +1,7 @@
+{
+  "cached_at": "2026-04-14T08:31:32.660962+00:00",
+  "value": {
+    "provider": "nselib",
+    "value": "      Symbol Series         Date  TradedQty DeliverableQty  %DlyQttoTradedQty\n0  EICHERMOT     EQ  13-Apr-2026  12,46,861       6,58,983              52.85\n1  EICHERMOT     EQ  10-Apr-2026   7,05,365       2,88,852              40.95\n2  EICHERMOT     EQ  09-Apr-2026   6,48,216       3,30,779              51.03\n3  EICHERMOT     EQ  08-Apr-2026   9,17,337       4,31,082              46.99\n4  EICHERMOT     EQ  07-Apr-2026  11,50,553       6,27,212              54.51"
+  }
+}

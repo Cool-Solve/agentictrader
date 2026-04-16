@@ -4,6 +4,7 @@ import asyncio
 from dataclasses import dataclass
 from datetime import UTC, datetime
 import json
+import logging
 from pathlib import Path
 from typing import Any, Callable, Sequence
 
@@ -19,6 +20,10 @@ from .state import AnalystCase, DebateState, DebateTurn, ResearchSummary, RiskVe
 
 PROMPTS_DIR = Path(__file__).with_name("prompts")
 MAX_NODE_ITERATIONS = 6
+MAX_PARSE_RETRIES = 2
+MAX_TOKENS_RETRY = 600
+
+logger = logging.getLogger(__name__)
 
 NODE_PROMPTS = {
     "analyst_bull": "bull_analyst.md",
@@ -534,11 +539,12 @@ async def run_node(
         }
     ]
     tool_calls: list[ToolResult] = []
+    parse_retry_count = 0
 
-    for _ in range(MAX_NODE_ITERATIONS):
+    for _iteration in range(MAX_NODE_ITERATIONS):
         request: dict[str, Any] = {
             "model": settings.llm_model,
-            "max_tokens": 400,
+            "max_tokens": MAX_TOKENS_RETRY if parse_retry_count > 0 else 400,
             "temperature": 0,
             "system": system_blocks,
             "messages": messages,
@@ -567,18 +573,44 @@ async def run_node(
             continue
 
         raw_text = _text_from_response(response)
-        parsed = await _parse_output(
-            node_name,
-            raw_text,
-            output_model,
-            gemini_generate=gemini_generate,
-            sonnet_create=sonnet_create,
-        )
+        try:
+            parsed = await _parse_output(
+                node_name,
+                raw_text,
+                output_model,
+                gemini_generate=gemini_generate,
+                sonnet_create=sonnet_create,
+            )
+        except (json.JSONDecodeError, ValidationError) as parse_error:
+            parse_retry_count += 1
+            logger.warning(
+                "parse_retry node=%s attempt=%d/%d error=%s raw_preview=%.200s",
+                node_name,
+                parse_retry_count,
+                MAX_PARSE_RETRIES,
+                parse_error,
+                raw_text[:200] if raw_text else "<empty>",
+            )
+            if parse_retry_count >= MAX_PARSE_RETRIES:
+                raise
+            messages.append({"role": "assistant", "content": [{"type": "text", "text": raw_text}]})
+            messages.append({
+                "role": "user",
+                "content": (
+                    f"Your previous response could not be parsed: {parse_error}\n\n"
+                    "Please return ONLY valid JSON matching the required schema. "
+                    "Do not include any text outside the JSON object."
+                ),
+            })
+            tool_payloads = []
+            continue
+
         turn = DebateTurn(
             node=node_name,
             message=raw_text or parsed.model_dump_json(),
             tool_names=[tool.name for tool in tool_calls],
             model=settings.llm_model,
+            parse_retries=parse_retry_count,
         )
         return NodeRunResult(output=parsed, raw_text=raw_text, tool_calls=tool_calls, turn=turn)
 

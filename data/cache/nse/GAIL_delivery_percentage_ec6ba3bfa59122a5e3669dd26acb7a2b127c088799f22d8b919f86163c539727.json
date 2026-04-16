@@ -1,0 +1,7 @@
+{
+  "cached_at": "2026-04-15T09:38:36.998731+00:00",
+  "value": {
+    "provider": "nselib",
+    "value": "  Symbol Series         Date    TradedQty DeliverableQty  %DlyQttoTradedQty\n0   GAIL     EQ  15-Apr-2026  1,10,18,250      71,19,242              64.61\n1   GAIL     EQ  13-Apr-2026  1,55,51,444      99,08,170              63.71\n2   GAIL     EQ  10-Apr-2026  1,40,99,404      85,58,216              60.70\n3   GAIL     EQ  09-Apr-2026  1,00,66,115      52,84,946              52.50\n4   GAIL     EQ  08-Apr-2026  2,10,95,009    1,05,10,499              49.82"
+  }
+}

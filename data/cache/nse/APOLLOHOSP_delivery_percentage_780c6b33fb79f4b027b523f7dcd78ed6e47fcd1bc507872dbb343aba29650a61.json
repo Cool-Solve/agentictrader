@@ -1,0 +1,7 @@
+{
+  "cached_at": "2026-04-16T05:56:58.855210+00:00",
+  "value": {
+    "provider": "nselib",
+    "value": "       Symbol Series         Date TradedQty DeliverableQty  %DlyQttoTradedQty\n0  APOLLOHOSP     EQ  16-Apr-2026  1,23,097         72,122              58.59\n1  APOLLOHOSP     EQ  15-Apr-2026  4,64,570       2,52,440              54.34\n2  APOLLOHOSP     EQ  13-Apr-2026  3,10,575       1,73,200              55.77\n3  APOLLOHOSP     EQ  10-Apr-2026  4,37,163       2,59,712              59.41\n4  APOLLOHOSP     EQ  09-Apr-2026  4,16,753       2,34,067              56.16"
+  }
+}

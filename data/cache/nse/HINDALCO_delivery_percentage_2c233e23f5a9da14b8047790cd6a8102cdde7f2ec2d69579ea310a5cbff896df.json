@@ -1,0 +1,7 @@
+{
+  "cached_at": "2026-04-16T05:42:12.571792+00:00",
+  "value": {
+    "provider": "nselib",
+    "value": "     Symbol Series         Date    TradedQty DeliverableQty  %DlyQttoTradedQty\n0  HINDALCO     EQ  16-Apr-2026    40,01,128      24,97,342              62.42\n1  HINDALCO     EQ  15-Apr-2026  1,10,75,349      66,42,699              59.98\n2  HINDALCO     EQ  13-Apr-2026    47,54,347      21,65,286              45.54\n3  HINDALCO     EQ  10-Apr-2026    60,13,190      31,72,275              52.76\n4  HINDALCO     EQ  09-Apr-2026    93,86,595      35,35,359              37.66"
+  }
+}

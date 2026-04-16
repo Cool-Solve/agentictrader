@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router';
-import { useWatchlist } from '../api/hooks';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useNavigate } from 'react-router';
+import { useQuotes, useWatchlist } from '../api/hooks';
 import {
   useAddSymbol,
   useRefreshSymbolSnapshot,
@@ -10,9 +10,19 @@ import {
 } from '../api/mutations';
 import StatusBadge from '../components/StatusBadge';
 import ConfirmDialog from '../components/ConfirmDialog';
+import LivePriceCell from '../components/LivePriceCell';
+import type { Quote, WatchlistRow } from '../types';
 
 export default function WatchlistPage() {
+  const navigate = useNavigate();
   const { data, isLoading, error } = useWatchlist();
+  const symbols = useMemo(() => (data ?? []).map((r) => r.symbol), [data]);
+  const { data: quotesResp } = useQuotes(symbols);
+  const quotesMap = useMemo(() => {
+    const map = new Map<string, Quote>();
+    for (const q of quotesResp?.quotes ?? []) map.set(q.symbol, q);
+    return map;
+  }, [quotesResp]);
   const addSymbol = useAddSymbol();
   const refreshSymbol = useRefreshSymbolSnapshot();
   const refreshMissing = useRefreshWatchlistScope();
@@ -154,15 +164,20 @@ export default function WatchlistPage() {
                 <th className="px-4 py-3">Sector</th>
                 <th className="px-4 py-3">Position</th>
                 <th className="px-4 py-3">Freshness</th>
+                <th className="px-4 py-3">Follow-up</th>
                 <th className="px-4 py-3">Actions</th>
               </tr>
             </thead>
             <tbody>
-              {data.map((row) => (
-                <tr key={row.symbol} className="border-b border-border/50 hover:bg-surface-lighter/30">
+              {rows.map((row) => (
+                <tr
+                  key={row.symbol}
+                  onClick={() => navigate(`/stock/${row.symbol}`)}
+                  className="border-b border-border/50 hover:bg-surface-lighter/30 cursor-pointer"
+                >
                   <td className="px-4 py-3 font-medium text-white">{row.symbol}</td>
-                  <td className="px-4 py-3 font-mono">
-                    {row.last_price != null ? `${row.last_price.toFixed(2)}` : '-'}
+                  <td className="px-4 py-3">
+                    <LivePriceCell quote={quotesMap.get(row.symbol)} fallbackPrice={row.last_price} />
                   </td>
                   <td className="px-4 py-3">
                     {row.technical_score != null ? (
@@ -185,7 +200,10 @@ export default function WatchlistPage() {
                   <td className="px-4 py-3">
                     <StatusBadge status={row.freshness_state} />
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-3 min-w-64">
+                    <FollowUpCell row={row} />
+                  </td>
+                  <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
                     <div className="flex flex-wrap gap-1.5">
                       <button
                         onClick={() => refreshSymbol.mutate(row.symbol)}
@@ -237,6 +255,132 @@ function ScoreBar({ value }: { value: number }) {
       <span className="text-xs font-mono">{value.toFixed(2)}</span>
     </div>
   );
+}
+
+function FollowUpCell({ row }: { row: WatchlistRow }) {
+  const pendingAction = getPendingAction(row);
+  const pendingReason = getPendingActionReason(row);
+  const pendingTriggerKind = getPendingActionTriggerKind(row);
+  const pendingIsActive = isPendingActionActive(row.pending_action_status);
+  const isMarketClosedRecheck = row.pending_action_mode === 'recheck_trigger' && pendingReason === 'market_closed';
+  const items: Array<{ key: string; status: string; title: string; subtitle: string; detail: string | null }> = [];
+
+  if (row.pending_action_status) {
+    items.push({
+      key: 'pending',
+      status: row.pending_action_status,
+      title: isMarketClosedRecheck ? 'Scheduled next-open check' : 'Pending follow-up',
+      subtitle: isMarketClosedRecheck
+        ? `${formatPendingTriggerLabel(pendingTriggerKind)} landed after market close.`
+        : describePendingAction(row.pending_action_mode, pendingReason, pendingAction),
+      detail: row.next_check_at && !pendingIsActive
+        ? `Next check ${formatNextCheck(row.next_check_at)} (${formatDateTime(row.next_check_at)})`
+        : null,
+    });
+  }
+
+  if (row.monitor_status) {
+    items.push({
+      key: 'monitor',
+      status: row.monitor_status,
+      title: 'Continuous monitoring',
+      subtitle: row.monitor_objective ?? 'Collecting follow-through datapoints.',
+      detail: row.monitor_next_check_at
+        ? `Next sample ${formatNextCheck(row.monitor_next_check_at)} (${formatDateTime(row.monitor_next_check_at)})`
+        : row.monitor_expires_at
+          ? `Active until ${formatDateTime(row.monitor_expires_at)}`
+          : null,
+    });
+  }
+
+  if (items.length === 0) {
+    return <span className="text-xs text-muted">-</span>;
+  }
+
+  return (
+    <div className="space-y-2">
+      {items.map((item) => (
+        <div key={item.key} className="rounded border border-border/60 bg-surface px-3 py-2">
+          <div className="flex items-center gap-2">
+            <StatusBadge status={item.status} />
+            <span className="text-xs font-medium text-white">{item.title}</span>
+          </div>
+          <p className="mt-1 text-xs text-muted">{item.subtitle}</p>
+          {item.detail ? <p className="mt-1 text-xs text-muted">{item.detail}</p> : null}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function getPendingAction(row: WatchlistRow) {
+  return getRecord(row.payload.pending_action);
+}
+
+function getPendingActionReason(row: WatchlistRow) {
+  const pendingAction = getPendingAction(row);
+  if (isPendingActionActive(row.pending_action_status)) {
+    return row.pending_action_status;
+  }
+  const payload = getRecord(pendingAction?.payload);
+  const reason = payload?.resolution_reason ?? payload?.queue_reason ?? pendingAction?.last_error;
+  return typeof reason === 'string' && reason ? reason : null;
+}
+
+function isPendingActionActive(status: string | null) {
+  return status === 'rechecking' || status === 'retrying';
+}
+
+function getPendingActionTriggerKind(row: WatchlistRow) {
+  const pendingAction = getPendingAction(row);
+  return typeof pendingAction?.trigger_kind === 'string' && pendingAction.trigger_kind
+    ? pendingAction.trigger_kind
+    : null;
+}
+
+function formatPendingTriggerLabel(kind: string | null) {
+  if (kind === 'indicator') return 'Indicator trigger';
+  if (kind === 'news') return 'News trigger';
+  if (kind === 'monitor') return 'Monitor trigger';
+  if (kind === 'risk_check') return 'Risk-check trigger';
+  if (kind === 'manual') return 'Manual trigger';
+  return 'Trigger';
+}
+
+function describePendingAction(mode: string | null, reason: string | null, pendingAction: Record<string, unknown> | null) {
+  const triggerKind = typeof pendingAction?.trigger_kind === 'string' && pendingAction.trigger_kind
+    ? pendingAction.trigger_kind
+    : null;
+  const triggerLabel = formatPendingTriggerLabel(triggerKind);
+  if (reason === 'debate_limit') return 'Waiting for debate capacity before retrying.';
+  if (reason === 'recheck_failed') return 'Retry scheduled after a follow-up failure.';
+  if (reason === 'market_closed') return `${triggerLabel} queued until the next regular session.`;
+  if (mode === 'retry_decision') return 'Retrying a decision that could not be placed cleanly.';
+  if (mode === 'recheck_trigger') return `Waiting to re-evaluate the original ${triggerLabel.toLowerCase()}.`;
+  return 'Execution follow-up is still in progress.';
+}
+
+function formatDateTime(value: string) {
+  return new Date(value).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
+}
+
+function formatNextCheck(value: string) {
+  const target = new Date(value).getTime();
+  const deltaSeconds = Math.round((target - Date.now()) / 1000);
+  if (Math.abs(deltaSeconds) <= 5) return 'due now';
+  if (Math.abs(deltaSeconds) < 60) {
+    return deltaSeconds > 0 ? `in ${deltaSeconds}s` : `${Math.abs(deltaSeconds)}s overdue`;
+  }
+  const deltaMinutes = Math.round(Math.abs(deltaSeconds) / 60);
+  if (deltaMinutes < 60) {
+    return deltaSeconds > 0 ? `in ${deltaMinutes}m` : `${deltaMinutes}m overdue`;
+  }
+  const deltaHours = Math.round(deltaMinutes / 60);
+  return deltaSeconds > 0 ? `in ${deltaHours}h` : `${deltaHours}h overdue`;
+}
+
+function getRecord(value: unknown): Record<string, unknown> | null {
+  return value !== null && typeof value === 'object' ? (value as Record<string, unknown>) : null;
 }
 
 function Skeleton() {

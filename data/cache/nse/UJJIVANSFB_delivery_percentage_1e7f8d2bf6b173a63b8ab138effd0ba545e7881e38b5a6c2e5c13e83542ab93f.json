@@ -1,0 +1,7 @@
+{
+  "cached_at": "2026-04-15T09:25:56.495181+00:00",
+  "value": {
+    "provider": "nselib",
+    "value": "       Symbol Series  ... DeliverableQty %DlyQttoTradedQty\n0  UJJIVANSFB     EQ  ...    2,69,62,845             45.72\n1  UJJIVANSFB     EQ  ...      45,64,747             44.22\n2  UJJIVANSFB     EQ  ...      50,98,085             49.07\n3  UJJIVANSFB     EQ  ...      26,03,612             38.44\n4  UJJIVANSFB     EQ  ...      69,24,195             49.11\n\n[5 rows x 6 columns]"
+  }
+}

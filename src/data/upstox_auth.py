@@ -73,6 +73,29 @@ def build_authorize_url(*, state: str | None = None) -> str:
     return f"{UPSTOX_AUTHORIZE_URL}?{urlencode(params)}"
 
 
+def verify_access_token(
+    token: str,
+    *,
+    http_client: httpx.Client | None = None,
+) -> dict[str, Any]:
+    """Verify an Upstox access token by fetching the user profile."""
+    normalized = token.strip()
+    if not normalized:
+        raise ValueError("Access token cannot be empty.")
+    owns_client = http_client is None
+    client = http_client or httpx.Client(timeout=15.0)
+    try:
+        response = client.get(
+            "https://api.upstox.com/v2/user/profile",
+            headers={"Authorization": f"Bearer {normalized}", "Accept": "application/json"},
+        )
+        response.raise_for_status()
+        return response.json()
+    finally:
+        if owns_client:
+            client.close()
+
+
 def exchange_code_for_token(
     code: str,
     *,

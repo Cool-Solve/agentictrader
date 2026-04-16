@@ -1,0 +1,21 @@
+{
+  "cached_at": "2026-04-16T05:42:33.956033+00:00",
+  "value": {
+    "name": "chart_vision",
+    "value": {
+      "patterns": "V-shaped recovery, Breakout",
+      "support": "850, 900",
+      "resistance": "1040, 1020",
+      "recent_character_change": "Strong bullish reversal from the 850 level, breaking previous market structure highs and shifting momentum from a corrective phase to an impulsive uptrend.",
+      "bias": "Bullish"
+    },
+    "evidence": [
+      "Rendered 133 candles for HINDALCO 1d via gemini"
+    ],
+    "timestamp": "2026-04-16T05:42:33.955818Z",
+    "cost_units": 1,
+    "fresh_for_seconds": 90,
+    "cache_hit": false,
+    "provider": "gemini"
+  }
+}

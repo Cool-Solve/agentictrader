@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from './client';
+import type { ControlSettings, ToolCacheEntry, UpstoxAuthorizeResponse, UpstoxTokenExchangeResponse } from '../types';
 
 type RefreshScope = 'all' | 'missing' | 'stale';
 
@@ -70,13 +71,28 @@ export function useTriggerDebate() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (symbol: string) =>
-      apiFetch<{ ok: boolean; symbol: string; message: string }>('/debates/trigger', {
+      apiFetch<{ ok: boolean; symbol: string; event_id: string; request_id: string; message: string }>('/debates/trigger', {
         method: 'POST',
         body: JSON.stringify({ symbol }),
       }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['debates'] });
       qc.invalidateQueries({ queryKey: ['timeline'] });
+      qc.invalidateQueries({ queryKey: ['manual-debate-runs'] });
+    },
+  });
+}
+
+export function useRefreshStockTool(symbol: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { tool: string; confirmed?: boolean }) =>
+      apiFetch<ToolCacheEntry>(
+        `/stock/${symbol}/tools/${input.tool}/refresh${input.confirmed ? '?confirmed=true' : ''}`,
+        { method: 'POST' },
+      ),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['stock', symbol] });
     },
   });
 }
@@ -111,6 +127,43 @@ export function useKill() {
       qc.invalidateQueries({ queryKey: ['overview'] });
       qc.invalidateQueries({ queryKey: ['portfolio'] });
       qc.invalidateQueries({ queryKey: ['health'] });
+    },
+  });
+}
+
+export function useUpdateControlSettings() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { debate_daily_limit: number }) =>
+      apiFetch<ControlSettings>('/control/settings', {
+        method: 'PUT',
+        body: JSON.stringify(input),
+      }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['control-settings'] });
+      qc.invalidateQueries({ queryKey: ['overview'] });
+    },
+  });
+}
+
+export function useCreateUpstoxAuthorizeUrl() {
+  return useMutation({
+    mutationFn: () => apiFetch<UpstoxAuthorizeResponse>('/health/upstox/authorize'),
+  });
+}
+
+export function useExchangeUpstoxToken() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { code?: string; redirect_url?: string }) =>
+      apiFetch<UpstoxTokenExchangeResponse>('/health/upstox/exchange', {
+        method: 'POST',
+        body: JSON.stringify(input),
+      }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['health'] });
+      qc.invalidateQueries({ queryKey: ['overview'] });
+      qc.invalidateQueries({ queryKey: ['timeline'] });
     },
   });
 }

@@ -15,10 +15,12 @@ from src.dashboard.queries import connect
 class EventBus:
     """Polls SQLite every `poll_seconds` and pushes new rows as SSE-ready dicts to subscriber queues."""
 
-    def __init__(self, poll_seconds: float = 2.0) -> None:
+    def __init__(self, poll_seconds: float = 2.0, quote_poll_seconds: float = 5.0) -> None:
         self._poll_seconds = poll_seconds
+        self._quote_poll_seconds = quote_poll_seconds
         self._subscribers: list[asyncio.Queue[dict[str, Any]]] = []
         self._task: asyncio.Task[None] | None = None
+        self._quote_task: asyncio.Task[None] | None = None
         # High-water marks (ISO timestamp or rowid) per table.
         self._hwm_system_events: str = ""
         self._hwm_news_raw: str = ""
@@ -28,6 +30,7 @@ class EventBus:
         self._hwm_portfolio_snapshots: str = ""
         self._hwm_signal_snapshots: dict[str, str] = {}  # symbol -> generated_at
         self._hwm_heartbeats: dict[str, str] = {}  # service -> last_seen_at
+        self._hwm_quote_prices: dict[str, float] = {}  # symbol -> last_price
 
     def subscribe(self) -> asyncio.Queue[dict[str, Any]]:
         q: asyncio.Queue[dict[str, Any]] = asyncio.Queue(maxsize=256)
@@ -47,10 +50,14 @@ class EventBus:
     def start(self) -> None:
         if self._task is None or self._task.done():
             self._task = asyncio.create_task(self._poll_loop())
+        if self._quote_task is None or self._quote_task.done():
+            self._quote_task = asyncio.create_task(self._quote_poll_loop())
 
     def stop(self) -> None:
         if self._task and not self._task.done():
             self._task.cancel()
+        if self._quote_task and not self._quote_task.done():
+            self._quote_task.cancel()
 
     async def _poll_loop(self) -> None:
         while True:
@@ -59,6 +66,56 @@ class EventBus:
             except Exception:
                 pass  # don't crash the poll loop
             await asyncio.sleep(self._poll_seconds)
+
+    async def _quote_poll_loop(self) -> None:
+        while True:
+            try:
+                await self._poll_quotes()
+            except Exception:
+                pass
+            await asyncio.sleep(self._quote_poll_seconds)
+
+    async def _poll_quotes(self) -> None:
+        from dashboard_v2.server.routers.quotes import fetch_quotes
+        from dashboard_v2.server.routers.watchlist import get_effective_watchlist
+
+        symbols = get_effective_watchlist()
+        if not symbols:
+            return
+        with closing(connect()) as conn:
+            quote_map = await fetch_quotes(symbols, conn)
+        for symbol, quote in quote_map.items():
+            last_price = quote.get("last_price")
+            if last_price is None:
+                continue
+            try:
+                last_price_f = float(last_price)
+            except (TypeError, ValueError):
+                continue
+            prev = self._hwm_quote_prices.get(symbol)
+            if prev is not None and abs(prev - last_price_f) < 1e-9:
+                continue
+            self._hwm_quote_prices[symbol] = last_price_f
+            self._broadcast({
+                "event": "quote_update",
+                "data": {
+                    "symbol": symbol,
+                    "last_price": last_price_f,
+                    "day_change_pct": quote.get("day_change_pct"),
+                    "source": quote.get("source"),
+                    "ts": quote.get("timestamp"),
+                },
+            })
+
+    def broadcast_tool_cache(self, symbol: str, tool: str) -> None:
+        self._broadcast({
+            "event": "tool_cache_update",
+            "data": {
+                "symbol": symbol.upper(),
+                "tool": tool,
+                "ts": datetime.now(UTC).isoformat(),
+            },
+        })
 
     def _poll_once(self) -> None:
         with closing(connect()) as conn:

@@ -1,0 +1,7 @@
+{
+  "cached_at": "2026-04-16T04:59:19.252469+00:00",
+  "value": {
+    "provider": "nselib",
+    "value": "    Symbol Series         Date  TradedQty DeliverableQty  %DlyQttoTradedQty\n0  SIEMENS     EQ  16-Apr-2026   2,61,702       1,17,065              44.73\n1  SIEMENS     EQ  15-Apr-2026  21,34,727       7,85,981              36.82\n2  SIEMENS     EQ  13-Apr-2026   3,29,882         97,073              29.43\n3  SIEMENS     EQ  10-Apr-2026   6,25,209       2,21,691              35.46\n4  SIEMENS     EQ  09-Apr-2026   2,79,120       1,09,816              39.34"
+  }
+}

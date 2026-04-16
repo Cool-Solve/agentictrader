@@ -1,0 +1,7 @@
+{
+  "cached_at": "2026-04-15T09:32:03.214295+00:00",
+  "value": {
+    "provider": "nselib",
+    "value": "   Symbol Series         Date  TradedQty DeliverableQty  %DlyQttoTradedQty\n0  BIOCON     EQ  15-Apr-2026  23,66,766      15,71,811              66.41\n1  BIOCON     EQ  13-Apr-2026  35,81,778      18,46,341              51.55\n2  BIOCON     EQ  10-Apr-2026  20,64,193      10,51,921              50.96\n3  BIOCON     EQ  09-Apr-2026  23,65,693       9,73,613              41.16\n4  BIOCON     EQ  08-Apr-2026  60,53,110      28,37,413              46.88"
+  }
+}

@@ -14,11 +14,75 @@ export interface HeartbeatStatus {
   payload: Record<string, unknown>;
 }
 
+export interface UpstoxConnectionStatus {
+  status: string;
+  connected: boolean;
+  stale: boolean;
+  last_checked_at: string | null;
+  fresh_for_seconds: number;
+  auth_source: string | null;
+  transport: string | null;
+  endpoint: string | null;
+  failure_kind: string | null;
+  message: string | null;
+  payload: Record<string, unknown>;
+}
+
+export interface UpstoxAuthorizeResponse {
+  authorize_url: string;
+  state: string;
+  token_file_path: string;
+}
+
+export interface UpstoxTokenExchangeResponse {
+  ok: boolean;
+  token_path: string;
+  token_verified: boolean;
+  verified_user_id: string | null;
+  auth_source: string;
+  event_id: string;
+  message: string;
+}
+
+export interface MarketSessionStatus {
+  status: 'open' | 'pre_open' | 'post_close' | 'weekend' | 'holiday' | 'unknown';
+  as_of: string;
+  is_open: boolean;
+  trading_day: boolean;
+  reason: string;
+  next_regular_open: string;
+  holiday_name: string | null;
+  provider: string | null;
+}
+
+export interface PendingAfterOpenItem {
+  id: string;
+  symbol: string;
+  trigger_kind: string | null;
+  headline_id: string | null;
+  debate_id: string | null;
+  next_check_at: string | null;
+  created_at: string;
+  attempt_count: number;
+  status: string;
+  reason: string | null;
+  note: string | null;
+  market_session_status: string | null;
+  market_session_holiday: string | null;
+}
+
 export interface OverviewData {
   portfolio: PortfolioSnapshot;
   heartbeats: HeartbeatStatus[];
   last_news_at: string | null;
   kpis: KpiCard[];
+  market_session: MarketSessionStatus;
+  pending_after_open: PendingAfterOpenItem[];
+}
+
+export interface ControlSettings {
+  debate_daily_limit: number;
+  source: 'default' | 'override';
 }
 
 export interface PortfolioSnapshot {
@@ -48,6 +112,15 @@ export interface WatchlistRow {
   freshness_state: string;
   trigger_state: string | null;
   halted_reason: string | null;
+  pending_action_id: string | null;
+  pending_action_status: string | null;
+  pending_action_mode: string | null;
+  next_check_at: string | null;
+  monitor_plan_id: string | null;
+  monitor_status: string | null;
+  monitor_objective: string | null;
+  monitor_next_check_at: string | null;
+  monitor_expires_at: string | null;
   signals_link: string | null;
   news_link: string | null;
   lineage_link: string | null;
@@ -85,6 +158,10 @@ export interface Position {
   age_minutes: number | null;
   stop_loss?: number | null;
   target?: number | null;
+  exit_policy?: string;
+  time_exit_minutes?: number | null;
+  time_exit_remaining_minutes?: number | null;
+  active_trailing_stop?: number | null;
   [key: string]: unknown;
 }
 
@@ -121,16 +198,103 @@ export interface DebateSummary {
   symbol: string;
   created_at: string;
   decision_action: string | null;
+  decision_label: string | null;
+  execution_status?: string | null;
+  execution_reason?: string | null;
   confidence: number | null;
   reasoning: string | null;
   transcript_count: number;
   payload: Record<string, unknown>;
 }
 
+export interface DebatePageData {
+  items: DebateSummary[];
+  page: number;
+  page_size: number;
+  total_count: number;
+  total_pages: number;
+  has_prev: boolean;
+  has_next: boolean;
+}
+
+export interface AnalystCaseView {
+  thesis: string;
+  confidence: number;
+  key_points: string[];
+}
+
+export interface ResearchSummaryView {
+  summary: string;
+  catalysts: string[];
+  watchouts: string[];
+}
+
+export interface RiskVerdictView {
+  allowed: boolean;
+  summary: string;
+  reasons: string[];
+  flagged_correlations: string[];
+  portfolio_risk_pct: number | null;
+  suggested_size_pct: number | null;
+}
+
+export interface TradeDecisionView {
+  action: string;
+  symbol: string;
+  quantity: number;
+  entry_price: number;
+  stop_loss: number;
+  target: number;
+  confidence: number;
+  reasoning: string;
+  dissenting_view?: string;
+  exit_policy?: string;
+  time_exit_minutes?: number | null;
+  monitor_plan?: Record<string, unknown> | null;
+}
+
+export interface DebateTurnView {
+  node: string;
+  message: string;
+  tool_names?: string[];
+  timestamp?: string;
+  model?: string;
+}
+
+export interface DebatePayloadView {
+  status?: string;
+  failure_reason?: string | null;
+  bull_case?: string | null;
+  bear_case?: string | null;
+  researcher_notes?: string | null;
+  risk_verdict?: RiskVerdictView | null;
+  decision?: TradeDecisionView | null;
+  transcript?: DebateTurnView[];
+  [key: string]: unknown;
+}
+
 export interface DebateDetail {
   summary: DebateSummary;
-  payload: Record<string, unknown>;
+  payload: DebatePayloadView;
   tool_calls: Record<string, unknown>[];
+}
+
+export interface ManualDebateRun {
+  request_id: string;
+  symbol: string;
+  requested_at: string;
+  updated_at: string;
+  status: string;
+  execution_status?: string | null;
+  execution_reason?: string | null;
+  debate_id: string | null;
+  decision_action: string | null;
+  decision_label: string | null;
+  confidence: number | null;
+  reasoning: string | null;
+  transcript_count: number;
+  note: string | null;
+  payload: Record<string, unknown>;
 }
 
 export interface SystemEvent {
@@ -189,6 +353,7 @@ export interface LineageFlowDebate {
 
 export interface LineageFlowDecision {
   action: string | null;
+  display_action: string | null;
   quantity: number | null;
   entry_price: number | null;
   stop_loss: number | null;
@@ -223,6 +388,32 @@ export interface LineageFlow {
   execution: LineageFlowExecution;
 }
 
+export interface NewsTriggerSummary {
+  id: string;
+  kind: string | null;
+  symbol: string | null;
+  created_at: string;
+}
+
+export interface NewsDebateSummary {
+  debate_id: string;
+  symbol: string | null;
+  created_at: string;
+  decision_action: string | null;
+  decision_label: string | null;
+  confidence: number | null;
+}
+
+export interface NewsExecutionSummary {
+  trade_id: string | null;
+  status: string;
+  side?: string | null;
+  quantity?: number | null;
+  price?: number | null;
+  executed_at: string | null;
+  mode?: string | null;
+}
+
 export interface NewsItem {
   headline: Record<string, unknown>;
   brief: Record<string, unknown> | null;
@@ -230,6 +421,20 @@ export interface NewsItem {
   status: string;
   status_reason: string;
   matched_symbols: string[];
+  trigger?: NewsTriggerSummary | null;
+  debate?: NewsDebateSummary | null;
+  execution?: NewsExecutionSummary | null;
+}
+
+export interface NewsPageData {
+  items: NewsItem[];
+  page: number;
+  page_size: number | null;
+  total_count: number;
+  total_pages: number;
+  has_prev: boolean;
+  has_next: boolean;
+  showing_all: boolean;
 }
 
 export interface NewsSourceStatus {
@@ -243,6 +448,8 @@ export interface NewsSourceStatus {
   next_check_at: string | null;
   last_successful_ingest_at: string | null;
   headline_count: number;
+  filtered_count: number;
+  actioned_count: number;
   message: string | null;
   payload: Record<string, unknown>;
 }
@@ -270,11 +477,103 @@ export interface ToolMetric {
 
 export interface HealthData {
   heartbeats: HeartbeatStatus[];
+  upstox_connection: UpstoxConnectionStatus;
   alerts: SystemEvent[];
   errors: SystemEvent[];
   fallbacks: SystemEvent[];
   last_successful_news_ingest: string | null;
   last_successful_debate: { debate_id: string; created_at: string } | null;
+}
+
+export interface Quote {
+  symbol: string;
+  last_price: number | null;
+  previous_close: number | null;
+  day_change: number | null;
+  day_change_pct: number | null;
+  day_high: number | null;
+  day_low: number | null;
+  volume: number | null;
+  timestamp: string;
+  source: 'upstox_live' | 'snapshot' | 'stale_cache' | 'missing';
+}
+
+export interface QuotesResponse {
+  quotes: Quote[];
+  market_open: boolean;
+  fetched_at: string;
+}
+
+export interface ToolCacheEntry {
+  tool: string;
+  payload: unknown;
+  cached_at: string | null;
+  ttl_seconds: number | null;
+  stale: boolean;
+  source: string;
+}
+
+export interface StockLatestDebate {
+  id: string;
+  symbol: string;
+  created_at: string;
+  decision: Record<string, unknown> | null;
+  reasoning: string | null;
+  tool_calls: Record<string, unknown>[];
+}
+
+export interface StockDetail {
+  symbol: string;
+  fetched_at: string;
+  quote: Quote | null;
+  signal: SignalDetails;
+  position: Position | null;
+  news: NewsItem[];
+  latest_debate: StockLatestDebate | null;
+  tools: Record<string, ToolCacheEntry>;
+  refresh_hints: Record<string, string>;
+}
+
+export interface Candle {
+  t: string;
+  o: number;
+  h: number;
+  l: number;
+  c: number;
+  v: number;
+}
+
+export interface CandlesResponse {
+  symbol: string;
+  interval: string;
+  candles: Candle[];
+}
+
+export interface PendingQueueItem {
+  id: string;
+  symbol: string;
+  action_mode: string;
+  trigger_kind: string | null;
+  headline_id: string | null;
+  debate_id: string | null;
+  trade_id: string | null;
+  next_check_at: string | null;
+  attempt_count: number;
+  status: string;
+  last_error: string | null;
+  created_at: string;
+  updated_at: string;
+  resolved_at: string | null;
+  reason: string | null;
+  note: string | null;
+  queue_reason: string | null;
+}
+
+export interface PendingQueueData {
+  unresolved: PendingQueueItem[];
+  resolved: PendingQueueItem[];
+  unresolved_count: number;
+  resolved_count: number;
 }
 
 export interface LineageData {

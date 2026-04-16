@@ -121,6 +121,36 @@ class PaperTransactionRowView(BaseModel):
     reason_source: str | None = None
 
 
+class UpstoxConnectionStatusView(BaseModel):
+    status: str
+    connected: bool
+    stale: bool
+    last_checked_at: datetime | None = None
+    fresh_for_seconds: int = 0
+    auth_source: str | None = None
+    transport: str | None = None
+    endpoint: str | None = None
+    failure_kind: str | None = None
+    message: str | None = None
+    payload: dict[str, Any] = Field(default_factory=dict)
+
+
+class ManualDebateRunView(BaseModel):
+    request_id: str
+    symbol: str
+    requested_at: datetime
+    updated_at: datetime
+    status: str
+    debate_id: str | None = None
+    decision_action: str | None = None
+    decision_label: str | None = None
+    confidence: float | None = None
+    reasoning: str | None = None
+    transcript_count: int = 0
+    note: str | None = None
+    payload: dict[str, Any] = Field(default_factory=dict)
+
+
 def parse_datetime(value: Any) -> datetime | None:
     if value in {None, ""}:
         return None

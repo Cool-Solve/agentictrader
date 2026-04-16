@@ -1,0 +1,7 @@
+{
+  "cached_at": "2026-04-16T05:01:18.409842+00:00",
+  "value": {
+    "provider": "nselib",
+    "value": "     Symbol Series         Date TradedQty DeliverableQty  %DlyQttoTradedQty\n0  FORCEMOT     EQ  16-Apr-2026    41,140         18,696              45.44\n1  FORCEMOT     EQ  15-Apr-2026  1,70,329         37,066              21.76\n2  FORCEMOT     EQ  13-Apr-2026  1,56,368         25,082              16.04\n3  FORCEMOT     EQ  10-Apr-2026  1,84,572         38,746              20.99\n4  FORCEMOT     EQ  09-Apr-2026  1,81,129         28,704              15.85"
+  }
+}

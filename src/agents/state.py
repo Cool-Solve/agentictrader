@@ -53,6 +53,7 @@ class DebateTurn(BaseModel):
     tool_names: list[str] = Field(default_factory=list)
     timestamp: datetime = Field(default_factory=lambda: datetime.now(UTC))
     model: str
+    parse_retries: int = 0
 
 
 DebateStatus = Literal["running", "completed", "failed", "cancelled"]

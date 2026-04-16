@@ -1,0 +1,7 @@
+{
+  "cached_at": "2026-04-14T08:07:13.494888+00:00",
+  "value": {
+    "provider": "nselib",
+    "value": "    Symbol Series         Date  TradedQty DeliverableQty  %DlyQttoTradedQty\n0  HCLTECH     EQ  13-Apr-2026  22,52,652      11,68,901              51.89\n1  HCLTECH     EQ  10-Apr-2026  34,50,066      19,88,724              57.64\n2  HCLTECH     EQ  09-Apr-2026  31,01,205      17,23,538              55.58\n3  HCLTECH     EQ  08-Apr-2026  42,39,052      23,07,919              54.44\n4  HCLTECH     EQ  07-Apr-2026  34,59,049      15,78,866              45.64"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "cached_at": "2026-04-16T04:55:13.356960+00:00",
+  "value": {
+    "provider": "nselib",
+    "value": "       Symbol Series         Date  TradedQty DeliverableQty  %DlyQttoTradedQty\n0  GODFRYPHLP     EQ  16-Apr-2026   2,34,949       1,39,125              59.21\n1  GODFRYPHLP     EQ  15-Apr-2026  10,95,549       2,45,704              22.43\n2  GODFRYPHLP     EQ  13-Apr-2026   5,69,053       1,77,414              31.18\n3  GODFRYPHLP     EQ  10-Apr-2026  13,32,260       2,49,751              18.75\n4  GODFRYPHLP     EQ  09-Apr-2026  11,70,556       2,06,679              17.66"
+  }
+}

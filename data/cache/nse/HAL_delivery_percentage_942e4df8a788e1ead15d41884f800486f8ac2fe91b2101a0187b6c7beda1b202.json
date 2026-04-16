@@ -1,0 +1,7 @@
+{
+  "cached_at": "2026-04-15T09:40:49.924309+00:00",
+  "value": {
+    "provider": "nselib",
+    "value": "  Symbol Series         Date  TradedQty DeliverableQty  %DlyQttoTradedQty\n0    HAL     EQ  15-Apr-2026  12,03,075       6,36,637              52.92\n1    HAL     EQ  13-Apr-2026  10,90,938       4,20,225              38.52\n2    HAL     EQ  10-Apr-2026  12,81,358       6,32,079              49.33\n3    HAL     EQ  09-Apr-2026  27,91,024       8,25,417              29.57\n4    HAL     EQ  08-Apr-2026  13,44,611       6,50,274              48.36"
+  }
+}

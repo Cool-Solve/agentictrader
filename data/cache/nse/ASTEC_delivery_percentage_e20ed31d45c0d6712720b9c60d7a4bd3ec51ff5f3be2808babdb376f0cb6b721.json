@@ -1,0 +1,7 @@
+{
+  "cached_at": "2026-04-15T09:51:47.331771+00:00",
+  "value": {
+    "provider": "nselib",
+    "value": "  Symbol Series         Date  TradedQty DeliverableQty  %DlyQttoTradedQty\n0  ASTEC     EQ  15-Apr-2026   1,65,069         52,595              31.86\n1  ASTEC     EQ  13-Apr-2026   3,73,976         66,080              17.67\n2  ASTEC     EQ  10-Apr-2026  34,51,171       1,81,346               5.25\n3  ASTEC     EQ  09-Apr-2026   1,73,928         34,221              19.68\n4  ASTEC     EQ  08-Apr-2026     96,595         59,428              61.52"
+  }
+}

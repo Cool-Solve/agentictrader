@@ -1,0 +1,7 @@
+{
+  "cached_at": "2026-04-14T08:03:04.084006+00:00",
+  "value": {
+    "provider": "nselib",
+    "value": "      Symbol Series         Date  TradedQty DeliverableQty  %DlyQttoTradedQty\n0  MAXHEALTH     EQ  13-Apr-2026  23,81,565      11,51,493              48.35\n1  MAXHEALTH     EQ  10-Apr-2026  40,11,184      23,60,033              58.84\n2  MAXHEALTH     EQ  09-Apr-2026  35,58,583      19,34,897              54.37\n3  MAXHEALTH     EQ  08-Apr-2026  33,51,069      19,83,623              59.19\n4  MAXHEALTH     EQ  07-Apr-2026  44,02,777      20,31,854              46.15"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "cached_at": "2026-04-15T08:34:49.612186+00:00",
+  "value": {
+    "provider": "nselib",
+    "value": "     Symbol Series         Date  TradedQty DeliverableQty  %DlyQttoTradedQty\n0  ADANIENT     EQ  15-Apr-2026  11,92,734       4,66,854              39.14\n1  ADANIENT     EQ  13-Apr-2026  37,29,773       7,25,851              19.46\n2  ADANIENT     EQ  10-Apr-2026  17,00,162       5,61,707              33.04\n3  ADANIENT     EQ  09-Apr-2026  24,81,188       9,93,824              40.05\n4  ADANIENT     EQ  08-Apr-2026  41,97,831       8,21,816              19.58"
+  }
+}

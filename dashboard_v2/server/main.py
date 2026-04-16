@@ -19,7 +19,10 @@ from dashboard_v2.server.routers import (
     news,
     overview,
     portfolio,
+    queue,
+    quotes,
     signals,
+    stock,
     timeline,
     tools,
     watchlist,
@@ -54,6 +57,8 @@ def create_app() -> FastAPI:
 
     app.include_router(overview.router, prefix="/api", tags=["overview"])
     app.include_router(watchlist.router, prefix="/api", tags=["watchlist"])
+    app.include_router(quotes.router, prefix="/api", tags=["quotes"])
+    app.include_router(stock.router, prefix="/api", tags=["stock"])
     app.include_router(signals.router, prefix="/api", tags=["signals"])
     app.include_router(portfolio.router, prefix="/api", tags=["portfolio"])
     app.include_router(news.router, prefix="/api", tags=["news"])
@@ -63,6 +68,7 @@ def create_app() -> FastAPI:
     app.include_router(health.router, prefix="/api", tags=["health"])
     app.include_router(tools.router, prefix="/api", tags=["tools"])
     app.include_router(control.router, prefix="/api", tags=["control"])
+    app.include_router(queue.router, prefix="/api", tags=["queue"])
     app.include_router(events.router, prefix="/api", tags=["events"])
 
     if FRONTEND_DIST.is_dir():

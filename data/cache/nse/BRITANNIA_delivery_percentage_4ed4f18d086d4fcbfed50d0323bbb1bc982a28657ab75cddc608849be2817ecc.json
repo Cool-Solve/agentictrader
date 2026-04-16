@@ -1,0 +1,7 @@
+{
+  "cached_at": "2026-04-15T04:35:09.807191+00:00",
+  "value": {
+    "provider": "nselib",
+    "value": "      Symbol Series         Date TradedQty DeliverableQty  %DlyQttoTradedQty\n0  BRITANNIA     EQ  15-Apr-2026    64,288         31,921              49.65\n1  BRITANNIA     EQ  13-Apr-2026  3,50,782       1,78,156              50.79\n2  BRITANNIA     EQ  10-Apr-2026  3,39,513       1,85,136              54.53\n3  BRITANNIA     EQ  09-Apr-2026  6,24,921       3,23,582              51.78\n4  BRITANNIA     EQ  08-Apr-2026  4,82,250       2,70,262              56.04"
+  }
+}

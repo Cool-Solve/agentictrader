@@ -1,0 +1,221 @@
+parse_retry node=risk_manager attempt=1/2 error=1 validation error for RiskVerdict
+suggested_size_pct
+  Input should be less than or equal to 1 [type=less_than_equal, input_value=10.0, input_type=float]
+    For further information visit https://errors.pydantic.dev/2.12/v/less_than_equal raw_preview=Let me analyze this as the risk manager. I need to evaluate whether HAL is safe enough to trade based on the provided market state.
+
+Key observations from the state:
+
+1. **Current Position**: ASTRAL w
+parse_retry node=risk_manager attempt=1/2 error=1 validation error for RiskVerdict
+suggested_size_pct
+  Input should be less than or equal to 1 [type=less_than_equal, input_value=20, input_type=int]
+    For further information visit https://errors.pydantic.dev/2.12/v/less_than_equal raw_preview=India VIX is at 18.67 - moderate volatility, down 8.93% from previous day. This is a reasonable volatility regime.
+
+Now let me compile my risk assessment:
+
+1. Correlation with ASTRAL: 0.52 - moderate,
+parse_retry node=analyst_bear attempt=1/2 error=1 validation error for AnalystCase
+confidence
+  Input should be less than or equal to 1 [type=less_than_equal, input_value=75, input_type=int]
+    For further information visit https://errors.pydantic.dev/2.12/v/less_than_equal raw_preview={"thesis":"HINDALCO is exhibiting classic late-stage rally exhaustion at the 1038-1043 resistance zone. The MACD bull cross is 9 days stale (12960 min), indicating momentum is waning not accelerating.
+parse_retry node=analyst_bull attempt=1/2 error=1 validation error for AnalystCase
+confidence
+  Input should be less than or equal to 1 [type=less_than_equal, input_value=7.0, input_type=float]
+    For further information visit https://errors.pydantic.dev/2.12/v/less_than_equal raw_preview=Let me analyze the market state for HEROMOTOCO to build a bull case.
+
+From the state:
+1. Technical:
+   - RSI 14: 49.26 (neutral, room to move up)
+   - MACD: bull_cross (bullish signal)
+   - MACD cross
+parse_retry node=analyst_bull attempt=1/2 error=1 validation error for AnalystCase
+confidence
+  Input should be less than or equal to 1 [type=less_than_equal, input_value=60, input_type=int]
+    For further information visit https://errors.pydantic.dev/2.12/v/less_than_equal raw_preview=Let me analyze the market state for BAJAJFINSV to build a bull case.
+
+From the state:
+1. Technical:
+   - RSI 14: 54.98 (neutral, not overbought)
+   - MACD: bull_cross (bullish signal, crossed 11520 mi
+parse_retry node=analyst_bear attempt=1/2 error=1 validation error for AnalystCase
+confidence
+  Input should be less than or equal to 1 [type=less_than_equal, input_value=75, input_type=int]
+    For further information visit https://errors.pydantic.dev/2.12/v/less_than_equal raw_preview=Let me analyze the market state for BAJAJFINSV to build a bearish case.
+
+From the technical data:
+- RSI 14: 54.98 (neutral, not overbought but not oversold)
+- MACD: bull_cross but it's 11520 minutes o
+parse_retry node=risk_manager attempt=1/2 error=1 validation error for RiskVerdict
+suggested_size_pct
+  Input should be less than or equal to 1 [type=less_than_equal, input_value=2.6, input_type=float]
+    For further information visit https://errors.pydantic.dev/2.12/v/less_than_equal raw_preview=Good, I now have the correlation data and VIX data. Let me analyze:
+
+**Correlation Check:**
+- RELIANCE vs ASTRAL: 0.078 (very low correlation - good)
+- RELIANCE vs POWERGRID: 0.178 (low correlation - 
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/bala/agentic-trader/src/execution/orchestrator.py", line 2284, in <module>
+    self._record_event(
+^^^^^^^
+  File "/Users/bala/agentic-trader/src/execution/orchestrator.py", line 2280, in _main
+    **heartbeat_payload,
+^^^^^^^^^^^^^^
+  File "/opt/anaconda3/lib/python3.12/asyncio/runners.py", line 194, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/opt/anaconda3/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/anaconda3/lib/python3.12/asyncio/base_events.py", line 687, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/Users/bala/agentic-trader/src/execution/orchestrator.py", line 2272, in _main_async
+    current_time = self._now()
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/bala/agentic-trader/src/execution/orchestrator.py", line 2225, in run_forever
+    "symbol": failed_state.symbol,
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/bala/agentic-trader/src/execution/orchestrator.py", line 2208, in run_once
+    reconciled = 0
+                   
+  File "/Users/bala/agentic-trader/src/execution/orchestrator.py", line 2119, in monitor_positions_once
+    return RiskVeto(reason=reason, rule=rule)
+                           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/bala/agentic-trader/src/execution/orchestrator.py", line 229, in _default_last_price
+    
+  File "/Users/bala/agentic-trader/src/data/upstox_client.py", line 394, in get_full_market_quote
+    payload = self._request(
+              ^^^^^^^^^^^^^^
+  File "/Users/bala/agentic-trader/src/data/upstox_client.py", line 165, in _request
+    self._raise_upstox_error(response)
+  File "/Users/bala/agentic-trader/src/data/upstox_client.py", line 135, in _raise_upstox_error
+    raise UpstoxAuthError(response.text)
+src.data.upstox_client.UpstoxAuthError: {"status":"error","errors":[{"errorCode":"UDAPI100050","message":"Invalid token used to access API","propertyPath":null,"invalidValue":null,"error_code":"UDAPI100050","property_path":null,"invalid_value":null}]}
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/bala/agentic-trader/src/execution/orchestrator.py", line 19, in <module>
+    from src.llm.clients import LLMParseError
+ImportError: cannot import name 'LLMParseError' from 'src.llm.clients' (/Users/bala/agentic-trader/src/llm/clients.py)
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/bala/agentic-trader/src/execution/orchestrator.py", line 19, in <module>
+    from src.llm.clients import LLMParseError
+ImportError: cannot import name 'LLMParseError' from 'src.llm.clients' (/Users/bala/agentic-trader/src/llm/clients.py)
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/bala/agentic-trader/src/execution/orchestrator.py", line 19, in <module>
+    from src.llm.clients import LLMParseError
+ImportError: cannot import name 'LLMParseError' from 'src.llm.clients' (/Users/bala/agentic-trader/src/llm/clients.py)
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/bala/agentic-trader/src/execution/orchestrator.py", line 19, in <module>
+    from src.llm.clients import LLMParseError
+ImportError: cannot import name 'LLMParseError' from 'src.llm.clients' (/Users/bala/agentic-trader/src/llm/clients.py)
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/bala/agentic-trader/src/execution/orchestrator.py", line 19, in <module>
+    from src.llm.clients import LLMParseError
+ImportError: cannot import name 'LLMParseError' from 'src.llm.clients' (/Users/bala/agentic-trader/src/llm/clients.py)
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/bala/agentic-trader/src/execution/orchestrator.py", line 19, in <module>
+    from src.llm.clients import LLMParseError
+ImportError: cannot import name 'LLMParseError' from 'src.llm.clients' (/Users/bala/agentic-trader/src/llm/clients.py)
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/bala/agentic-trader/src/execution/orchestrator.py", line 19, in <module>
+    from src.llm.clients import LLMParseError
+ImportError: cannot import name 'LLMParseError' from 'src.llm.clients' (/Users/bala/agentic-trader/src/llm/clients.py)
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/bala/agentic-trader/src/execution/orchestrator.py", line 19, in <module>
+    from src.llm.clients import LLMParseError
+ImportError: cannot import name 'LLMParseError' from 'src.llm.clients' (/Users/bala/agentic-trader/src/llm/clients.py)
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/bala/agentic-trader/src/execution/orchestrator.py", line 19, in <module>
+    from src.llm.clients import LLMParseError
+ImportError: cannot import name 'LLMParseError' from 'src.llm.clients' (/Users/bala/agentic-trader/src/llm/clients.py)
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/bala/agentic-trader/src/execution/orchestrator.py", line 19, in <module>
+    from src.llm.clients import LLMParseError
+ImportError: cannot import name 'LLMParseError' from 'src.llm.clients' (/Users/bala/agentic-trader/src/llm/clients.py)
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/bala/agentic-trader/src/execution/orchestrator.py", line 19, in <module>
+    from src.llm.clients import LLMParseError
+ImportError: cannot import name 'LLMParseError' from 'src.llm.clients' (/Users/bala/agentic-trader/src/llm/clients.py)
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/bala/agentic-trader/src/execution/orchestrator.py", line 19, in <module>
+    from src.llm.clients import LLMParseError
+ImportError: cannot import name 'LLMParseError' from 'src.llm.clients' (/Users/bala/agentic-trader/src/llm/clients.py)
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/bala/agentic-trader/src/execution/orchestrator.py", line 19, in <module>
+    from src.llm.clients import LLMParseError
+ImportError: cannot import name 'LLMParseError' from 'src.llm.clients' (/Users/bala/agentic-trader/src/llm/clients.py)
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/bala/agentic-trader/src/execution/orchestrator.py", line 19, in <module>
+    from src.llm.clients import LLMParseError
+ImportError: cannot import name 'LLMParseError' from 'src.llm.clients' (/Users/bala/agentic-trader/src/llm/clients.py)
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/bala/agentic-trader/src/execution/orchestrator.py", line 19, in <module>
+    from src.llm.clients import LLMParseError
+ImportError: cannot import name 'LLMParseError' from 'src.llm.clients' (/Users/bala/agentic-trader/src/llm/clients.py)
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/bala/agentic-trader/src/execution/orchestrator.py", line 19, in <module>
+    from src.llm.clients import LLMParseError
+ImportError: cannot import name 'LLMParseError' from 'src.llm.clients' (/Users/bala/agentic-trader/src/llm/clients.py)
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/bala/agentic-trader/src/execution/orchestrator.py", line 19, in <module>
+    from src.llm.clients import LLMParseError
+ImportError: cannot import name 'LLMParseError' from 'src.llm.clients' (/Users/bala/agentic-trader/src/llm/clients.py)
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/bala/agentic-trader/src/execution/orchestrator.py", line 19, in <module>
+    from src.llm.clients import LLMParseError
+ImportError: cannot import name 'LLMParseError' from 'src.llm.clients' (/Users/bala/agentic-trader/src/llm/clients.py)
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/bala/agentic-trader/src/execution/orchestrator.py", line 19, in <module>
+    from src.llm.clients import LLMParseError
+ImportError: cannot import name 'LLMParseError' from 'src.llm.clients' (/Users/bala/agentic-trader/src/llm/clients.py)
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/bala/agentic-trader/src/execution/orchestrator.py", line 19, in <module>
+    from src.llm.clients import LLMParseError
+ImportError: cannot import name 'LLMParseError' from 'src.llm.clients' (/Users/bala/agentic-trader/src/llm/clients.py)
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/bala/agentic-trader/src/execution/orchestrator.py", line 19, in <module>
+    from src.llm.clients import LLMParseError
+ImportError: cannot import name 'LLMParseError' from 'src.llm.clients' (/Users/bala/agentic-trader/src/llm/clients.py)

@@ -1,0 +1,7 @@
+{
+  "cached_at": "2026-04-16T04:57:29.403389+00:00",
+  "value": {
+    "provider": "nselib",
+    "value": "       Symbol Series         Date  TradedQty DeliverableQty  %DlyQttoTradedQty\n0  MOTILALOFS     EQ  16-Apr-2026   2,77,701       1,58,533              57.09\n1  MOTILALOFS     EQ  15-Apr-2026  15,35,996       6,52,236              42.46\n2  MOTILALOFS     EQ  13-Apr-2026   7,81,011       3,24,634              41.57\n3  MOTILALOFS     EQ  10-Apr-2026  10,68,086       4,99,995              46.81\n4  MOTILALOFS     EQ  09-Apr-2026  14,10,308       4,94,735              35.08"
+  }
+}

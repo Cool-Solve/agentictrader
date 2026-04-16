@@ -158,9 +158,18 @@ export default function LineageFlow({ data }: { data: LineageData }) {
       ? `Details: ${shorten(JSON.stringify(trigger.details), 88)}`
       : 'No extra trigger details recorded.';
   const debateTitle =
-    debate?.debate_id ?? (execution.status === 'debate_limit' ? 'Skipped before debate start' : 'No debate linked yet');
+    debate?.debate_id
+      ?? (execution.status === 'debate_limit'
+        ? 'Skipped before debate start'
+        : trigger?.status === 'pending'
+          ? 'Debate pending'
+          : 'No debate linked yet');
   const debatePendingLine =
-    execution.status === 'debate_limit' ? execution.reason : 'No debate has started for this chain.';
+    execution.status === 'debate_limit'
+      ? execution.reason
+      : trigger?.status === 'pending'
+        ? (trigger.reason ?? 'Brief is eligible — waiting for orchestrator to create trigger.')
+        : 'No debate has started for this chain.';
   const debateTranscriptLine =
     execution.status === 'debate_limit'
       ? 'No debate transcript is available because the daily debate limit blocked this run.'

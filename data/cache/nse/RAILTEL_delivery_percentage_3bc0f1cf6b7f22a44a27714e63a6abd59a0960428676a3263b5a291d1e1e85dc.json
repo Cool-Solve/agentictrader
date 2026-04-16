@@ -1,0 +1,7 @@
+{
+  "cached_at": "2026-04-16T04:53:11.935876+00:00",
+  "value": {
+    "provider": "nselib",
+    "value": "    Symbol Series         Date    TradedQty DeliverableQty  %DlyQttoTradedQty\n0  RAILTEL     EQ  16-Apr-2026  1,40,02,068      39,00,213              27.85\n1  RAILTEL     EQ  15-Apr-2026  6,95,37,346      30,87,519               4.44\n2  RAILTEL     EQ  13-Apr-2026    11,32,254       3,52,797              31.16\n3  RAILTEL     EQ  10-Apr-2026    20,54,688       5,43,081              26.43\n4  RAILTEL     EQ  09-Apr-2026    13,17,672       4,26,823              32.39"
+  }
+}

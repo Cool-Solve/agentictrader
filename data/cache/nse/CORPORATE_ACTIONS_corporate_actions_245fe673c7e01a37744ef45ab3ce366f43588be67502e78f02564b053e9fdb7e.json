@@ -1,0 +1,7 @@
+{
+  "cached_at": "2026-04-15T08:41:12.805389+00:00",
+  "value": {
+    "provider": "nselib",
+    "value": "       symbol series ind  ...          isin ndEndDate caBroadcastDate\n0  AUROPHARMA     EQ   -  ...  INE406A01029         -            None\n1   PASHUPATI     EQ   -  ...  INE124Y01010         -            None\n2  MUTHOOTFIN     EQ   -  ...  INE414G01012         -            None\n3      SANOFI     EQ   -  ...  INE058A01010         -            None\n4    CIEINDIA     EQ   -  ...  INE536H01010         -            None\n5  SCHAEFFLER     EQ   -  ...  INE513A01014         -            None\n6    VESUVIUS     EQ   -  ...  INE386A01015         -            None\n\n[7 rows x 14 columns]"
+  }
+}

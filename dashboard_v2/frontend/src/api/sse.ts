@@ -29,6 +29,8 @@ export class SSEClient {
       'portfolio_snapshot',
       'signal_update',
       'heartbeat',
+      'quote_update',
+      'tool_cache_update',
     ];
 
     for (const type of eventTypes) {

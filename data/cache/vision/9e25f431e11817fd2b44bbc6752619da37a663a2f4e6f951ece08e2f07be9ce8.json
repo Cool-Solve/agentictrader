@@ -1,0 +1,32 @@
+{
+  "cached_at": "2026-04-16T05:45:22.180514+00:00",
+  "value": {
+    "name": "chart_vision",
+    "value": {
+      "patterns": [
+        "Head and Shoulders",
+        "Double Bottom"
+      ],
+      "support": [
+        1200.0,
+        1300.0
+      ],
+      "resistance": [
+        1400.0,
+        1500.0,
+        1600.0,
+        1700.0
+      ],
+      "recent_character_change": "Bullish",
+      "bias": "Bullish"
+    },
+    "evidence": [
+      "Rendered 133 candles for INFY 1d via gemini"
+    ],
+    "timestamp": "2026-04-16T05:45:22.180215Z",
+    "cost_units": 1,
+    "fresh_for_seconds": 90,
+    "cache_hit": false,
+    "provider": "gemini"
+  }
+}

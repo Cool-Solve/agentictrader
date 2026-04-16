@@ -13,7 +13,7 @@ export default function DebatesPage() {
     <div>
       <h2 className="text-lg font-semibold text-white mb-4">Debates</h2>
 
-      {data.length === 0 ? (
+      {data.items.length === 0 ? (
         <p className="text-muted text-sm">No debates found.</p>
       ) : (
         <div className="bg-surface-light rounded-lg border border-border overflow-hidden">
@@ -30,7 +30,7 @@ export default function DebatesPage() {
                 </tr>
               </thead>
               <tbody>
-                {data.map((d) => (
+                {data.items.map((d) => (
                   <tr key={d.debate_id} className="border-b border-border/50 hover:bg-surface-lighter/30">
                     <td className="px-4 py-3 text-xs text-muted whitespace-nowrap">
                       {new Date(d.created_at).toLocaleString('en-IN', {

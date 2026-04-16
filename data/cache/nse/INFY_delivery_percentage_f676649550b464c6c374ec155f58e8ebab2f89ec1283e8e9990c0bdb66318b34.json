@@ -1,0 +1,7 @@
+{
+  "cached_at": "2026-04-16T05:45:26.693227+00:00",
+  "value": {
+    "provider": "nselib",
+    "value": "  Symbol Series         Date    TradedQty DeliverableQty  %DlyQttoTradedQty\n0   INFY     EQ  16-Apr-2026    61,47,381      34,79,117              56.60\n1   INFY     EQ  15-Apr-2026  1,20,98,912      63,97,523              52.88\n2   INFY     EQ  13-Apr-2026  1,03,66,082      34,88,997              33.66\n3   INFY     EQ  10-Apr-2026  1,92,33,369    1,01,37,268              52.71\n4   INFY     EQ  09-Apr-2026  1,48,94,607      68,80,666              46.20"
+  }
+}

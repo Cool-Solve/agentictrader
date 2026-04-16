@@ -1,0 +1,7 @@
+{
+  "cached_at": "2026-04-15T10:03:06.472638+00:00",
+  "value": {
+    "provider": "nselib",
+    "value": "  Symbol Series         Date    TradedQty DeliverableQty  %DlyQttoTradedQty\n0  WIPRO     EQ  15-Apr-2026  2,41,04,482    1,41,11,567              58.54\n1  WIPRO     EQ  13-Apr-2026  2,19,30,624    1,13,24,156              51.64\n2  WIPRO     EQ  10-Apr-2026  5,12,19,565    1,93,12,043              37.70\n3  WIPRO     EQ  09-Apr-2026  1,45,40,807      71,35,961              49.08\n4  WIPRO     EQ  08-Apr-2026  2,20,84,158      82,79,215              37.49"
+  }
+}

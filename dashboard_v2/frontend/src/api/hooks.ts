@@ -1,18 +1,24 @@
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { apiFetch } from './client';
 import type {
+  ControlSettings,
   OverviewData,
   WatchlistRow,
   SignalDetails,
   PortfolioData,
-  NewsItem,
+  NewsPageData,
   NewsSourceStatus,
-  DebateSummary,
+  DebatePageData,
   DebateDetail,
+  ManualDebateRun,
   SystemEvent,
   HealthData,
   ToolMetric,
   LineageData,
+  PendingQueueData,
+  QuotesResponse,
+  StockDetail,
+  CandlesResponse,
 } from '../types';
 
 export function useOverview() {
@@ -23,11 +29,50 @@ export function useOverview() {
   });
 }
 
+export function useControlSettings() {
+  return useQuery<ControlSettings>({
+    queryKey: ['control-settings'],
+    queryFn: () => apiFetch('/control/settings'),
+    refetchInterval: 30_000,
+  });
+}
+
 export function useWatchlist() {
   return useQuery<WatchlistRow[]>({
     queryKey: ['watchlist'],
     queryFn: () => apiFetch('/watchlist'),
     refetchInterval: 30_000,
+  });
+}
+
+export function useQuotes(symbols: string[]) {
+  const key = [...symbols].map((s) => s.toUpperCase()).sort().join(',');
+  return useQuery<QuotesResponse>({
+    queryKey: ['quotes', key],
+    queryFn: () =>
+      apiFetch(`/quotes${key ? `?symbols=${encodeURIComponent(key)}` : ''}`),
+    enabled: symbols.length > 0,
+    refetchInterval: 10_000,
+    staleTime: 4_000,
+  });
+}
+
+export function useStockDetail(symbol: string | null) {
+  return useQuery<StockDetail>({
+    queryKey: ['stock', symbol],
+    queryFn: () => apiFetch(`/stock/${symbol}`),
+    enabled: !!symbol,
+    refetchInterval: 30_000,
+  });
+}
+
+export function useStockCandles(symbol: string | null, lookback = 120) {
+  return useQuery<CandlesResponse>({
+    queryKey: ['stock-candles', symbol, lookback],
+    queryFn: () => apiFetch(`/stock/${symbol}/candles?lookback=${lookback}`),
+    enabled: !!symbol,
+    refetchInterval: 60_000,
+    staleTime: 30_000,
   });
 }
 
@@ -47,32 +92,86 @@ export function usePortfolio() {
   });
 }
 
-export function useNews(symbol?: string | null) {
+type NewsQueryOptions = {
+  symbol?: string | null;
+  source?: string | null;
+  status?: string | null;
+  queryText?: string | null;
+  page?: number;
+  pageSize?: number;
+  allItems?: boolean;
+};
+
+export function useNews(options?: NewsQueryOptions) {
   const params = new URLSearchParams();
-  if (symbol) params.set('symbol', symbol);
+  if (options?.symbol) params.set('symbol', options.symbol);
+  if (options?.source) params.set('source', options.source);
+  if (options?.status) params.set('status', options.status);
+  if (options?.queryText) params.set('q', options.queryText);
+  if (options?.page && options.page > 1) params.set('page', String(options.page));
+  if (options?.pageSize) params.set('page_size', String(options.pageSize));
+  if (options?.allItems) params.set('all_items', 'true');
   const qs = params.toString();
-  return useQuery<NewsItem[]>({
-    queryKey: ['news', symbol ?? ''],
+  return useQuery<NewsPageData>({
+    queryKey: [
+      'news',
+      options?.symbol ?? '',
+      options?.source ?? '',
+      options?.status ?? '',
+      options?.queryText ?? '',
+      options?.page ?? 1,
+      options?.pageSize ?? 50,
+      options?.allItems ?? false,
+    ],
     queryFn: () => apiFetch(`/news${qs ? `?${qs}` : ''}`),
+    placeholderData: keepPreviousData,
     refetchInterval: 30_000,
   });
 }
 
-export function useNewsSources() {
-  return useQuery<NewsSourceStatus[]>({
-    queryKey: ['news-sources'],
-    queryFn: () => apiFetch('/news/sources'),
-    refetchInterval: 30_000,
-  });
-}
-
-export function useDebates(symbol?: string | null) {
+export function useNewsSources(options?: NewsQueryOptions) {
   const params = new URLSearchParams();
-  if (symbol) params.set('symbol', symbol);
+  if (options?.symbol) params.set('symbol', options.symbol);
+  if (options?.source) params.set('source', options.source);
+  if (options?.status) params.set('status', options.status);
+  if (options?.queryText) params.set('q', options.queryText);
+  if (options?.page && options.page > 1) params.set('page', String(options.page));
+  if (options?.pageSize) params.set('page_size', String(options.pageSize));
+  if (options?.allItems) params.set('all_items', 'true');
   const qs = params.toString();
-  return useQuery<DebateSummary[]>({
-    queryKey: ['debates', symbol ?? ''],
+  return useQuery<NewsSourceStatus[]>({
+    queryKey: [
+      'news-sources',
+      options?.symbol ?? '',
+      options?.source ?? '',
+      options?.status ?? '',
+      options?.queryText ?? '',
+      options?.page ?? 1,
+      options?.pageSize ?? 50,
+      options?.allItems ?? false,
+    ],
+    queryFn: () => apiFetch(`/news/sources${qs ? `?${qs}` : ''}`),
+    placeholderData: keepPreviousData,
+    refetchInterval: 30_000,
+  });
+}
+
+type DebateQueryOptions = {
+  symbol?: string | null;
+  page?: number;
+  pageSize?: number;
+};
+
+export function useDebates(options?: DebateQueryOptions) {
+  const params = new URLSearchParams();
+  if (options?.symbol) params.set('symbol', options.symbol);
+  if (options?.page && options.page > 1) params.set('page', String(options.page));
+  if (options?.pageSize) params.set('page_size', String(options.pageSize));
+  const qs = params.toString();
+  return useQuery<DebatePageData>({
+    queryKey: ['debates', options?.symbol ?? '', options?.page ?? 1, options?.pageSize ?? 50],
     queryFn: () => apiFetch(`/debates${qs ? `?${qs}` : ''}`),
+    placeholderData: keepPreviousData,
     refetchInterval: 30_000,
   });
 }
@@ -83,6 +182,14 @@ export function useDebateDetail(debateId: string | null) {
     queryFn: () => apiFetch(`/debates/${debateId}`),
     enabled: !!debateId,
     refetchInterval: 30_000,
+  });
+}
+
+export function useManualDebateRuns(limit = 10) {
+  return useQuery<ManualDebateRun[]>({
+    queryKey: ['manual-debate-runs', limit],
+    queryFn: () => apiFetch(`/debates/manual-runs?limit=${limit}`),
+    refetchInterval: 15_000,
   });
 }
 
@@ -113,6 +220,18 @@ export function useTools() {
     queryKey: ['tools'],
     queryFn: () => apiFetch('/tools'),
     refetchInterval: 60_000,
+  });
+}
+
+export function useQueue(options?: { status?: string | null; symbol?: string | null }) {
+  const params = new URLSearchParams();
+  if (options?.status) params.set('status', options.status);
+  if (options?.symbol) params.set('symbol', options.symbol);
+  const qs = params.toString();
+  return useQuery<PendingQueueData>({
+    queryKey: ['queue', options?.status ?? '', options?.symbol ?? ''],
+    queryFn: () => apiFetch(`/queue${qs ? `?${qs}` : ''}`),
+    refetchInterval: 15_000,
   });
 }
 

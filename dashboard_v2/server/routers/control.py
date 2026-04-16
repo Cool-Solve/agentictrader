@@ -13,9 +13,10 @@ from typing import Any
 from uuid import uuid4
 
 from fastapi import APIRouter, Depends
+from pydantic import BaseModel, Field
 
 from dashboard_v2.server.deps import get_db
-from src.dashboard.queries import load_overview
+from src.runtime_settings import load_runtime_settings, save_runtime_settings
 
 router = APIRouter()
 
@@ -31,6 +32,18 @@ def _insert_command_event(conn: sqlite3.Connection, command: str) -> dict[str, A
     )
     conn.commit()
     return {"ok": True, "command": command, "event_id": event_id}
+
+
+class ControlSettingsUpdate(BaseModel):
+    debate_daily_limit: int = Field(ge=1, le=1000)
+
+
+def _control_settings_payload() -> dict[str, Any]:
+    runtime, source = load_runtime_settings()
+    return {
+        "debate_daily_limit": runtime.debate_daily_limit,
+        "source": source,
+    }
 
 
 @router.post("/control/pause")
@@ -49,3 +62,17 @@ def resume_trading(conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]
 def kill_trading(conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
     result = _insert_command_event(conn, "kill")
     return result
+
+
+@router.get("/control/settings")
+def get_control_settings() -> dict[str, Any]:
+    return _control_settings_payload()
+
+
+@router.put("/control/settings")
+def update_control_settings(body: ControlSettingsUpdate) -> dict[str, Any]:
+    runtime, source = save_runtime_settings(debate_daily_limit=body.debate_daily_limit)
+    return {
+        "debate_daily_limit": runtime.debate_daily_limit,
+        "source": source,
+    }

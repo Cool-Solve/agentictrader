@@ -1,0 +1,7 @@
+{
+  "cached_at": "2026-04-16T05:03:26.152236+00:00",
+  "value": {
+    "provider": "nselib",
+    "value": "   Symbol Series         Date  TradedQty DeliverableQty  %DlyQttoTradedQty\n0  ASTRAL     EQ  16-Apr-2026   4,89,741       2,87,175              58.64\n1  ASTRAL     EQ  15-Apr-2026   8,96,875       3,37,944              37.68\n2  ASTRAL     EQ  13-Apr-2026   6,52,584       2,31,926              35.54\n3  ASTRAL     EQ  10-Apr-2026  11,27,663       5,12,919              45.49\n4  ASTRAL     EQ  09-Apr-2026   9,08,839       4,25,071              46.77"
+  }
+}

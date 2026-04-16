@@ -1,0 +1,7 @@
+{
+  "cached_at": "2026-04-16T05:58:52.406160+00:00",
+  "value": {
+    "provider": "nselib",
+    "value": "      Symbol Series         Date    TradedQty DeliverableQty  %DlyQttoTradedQty\n0  POWERGRID     EQ  16-Apr-2026    83,13,933      54,73,532              65.84\n1  POWERGRID     EQ  15-Apr-2026  2,18,97,202    1,41,02,867              64.40\n2  POWERGRID     EQ  13-Apr-2026  1,56,81,799      97,86,847              62.41\n3  POWERGRID     EQ  10-Apr-2026  1,32,45,074      89,34,811              67.46\n4  POWERGRID     EQ  09-Apr-2026  1,76,44,642    1,06,11,117              60.14"
+  }
+}

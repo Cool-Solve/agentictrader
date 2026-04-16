@@ -1,44 +1,170 @@
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { useNews, useNewsSources } from '../api/hooks';
+import NewsLiveFeed from '../components/NewsLiveFeed';
+import NewsPipelineTrail from '../components/NewsPipelineTrail';
 import StatusBadge from '../components/StatusBadge';
+import { useRealtimeStore } from '../stores/realtimeStore';
+import type { NewsItem } from '../types';
+
+const PAGE_SIZE_OPTIONS = [
+  { label: '50', value: '50' },
+  { label: '100', value: '100' },
+  { label: 'All', value: 'all' },
+];
+const STATUS_FILTER_OPTIONS = [
+  { label: 'All statuses', value: '' },
+  { label: 'Actionable', value: 'analyzed' },
+  { label: 'Processing', value: 'processing' },
+  { label: 'Filtered', value: 'filtered' },
+];
+const SOURCE_FILTER_OPTIONS = [
+  { label: 'All sources', value: '' },
+  { label: 'Moneycontrol', value: 'moneycontrol' },
+  { label: 'LiveMint', value: 'livemint' },
+  { label: 'Economic Times', value: 'economictimes' },
+  { label: 'BusinessLine', value: 'businessline' },
+  { label: 'Marketaux', value: 'marketaux' },
+];
 
 export default function NewsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const symbol = searchParams.get('symbol') || undefined;
-  const newsQuery = useNews(symbol);
-  const sourceQuery = useNewsSources();
-  const { data, isLoading, error } = newsQuery;
+  const source = searchParams.get('source') || undefined;
+  const status = searchParams.get('status') || undefined;
+  const queryText = searchParams.get('q') || undefined;
+  const pageSizeParam = searchParams.get('page_size') || '50';
+  const showingAll = pageSizeParam === 'all';
+  const pageSize = showingAll ? undefined : normalizePositiveInt(searchParams.get('page_size'), 50);
+  const page = showingAll ? 1 : normalizePositiveInt(searchParams.get('page'), 1);
+  const newsQuery = useNews({ symbol, source, status, queryText, page, pageSize, allItems: showingAll });
+  const sourceQuery = useNewsSources({ symbol, source, status, queryText, page, pageSize, allItems: showingAll });
+  const { data: pageData, isLoading, error } = newsQuery;
+  const hasAdvancedFilters = Boolean(symbol || source || status || queryText);
 
-  if (isLoading && sourceQuery.isLoading) return <Skeleton />;
+  if (!pageData && isLoading && sourceQuery.isLoading) return <Skeleton />;
   if (error) return <div className="text-danger text-sm">{error.message}</div>;
-  if (!data) return null;
+  if (!pageData) return null;
+
+  const data = pageData.items;
 
   const analyzed = data.filter((n) => n.status === 'analyzed');
   const processing = data.filter((n) => n.status === 'processing' || n.status === 'pending');
   const filtered = data.filter((n) => n.status === 'filtered' || n.status === 'error');
+  const onlyFiltered = filtered.length > 0 && analyzed.length === 0 && processing.length === 0;
+  const executed = data.filter((n) => n.execution?.status === 'executed');
+  const debated = data.filter((n) => n.debate != null);
 
   return (
     <div>
-      <div className="flex items-center gap-4 mb-4">
+      <div className="flex flex-wrap items-center gap-3 mb-4">
         <h2 className="text-lg font-semibold text-white">News</h2>
+        <span className="text-xs text-muted">Live flow · watch headlines progress from source to execution</span>
         <input
           type="text"
-          placeholder="Filter by symbol..."
+          placeholder="Search headlines..."
+          className="bg-surface-lighter text-white text-sm rounded px-3 py-1.5 border border-border w-56"
+          value={queryText ?? ''}
+          onChange={(e) => {
+            const val = e.target.value.trim();
+            const next = new URLSearchParams(searchParams);
+            setOrDeleteParam(next, 'q', val || null);
+            next.set('page', '1');
+            setSearchParams(next, { replace: true });
+          }}
+        />
+        <input
+          type="text"
+          placeholder="Symbol..."
           className="bg-surface-lighter text-white text-sm rounded px-3 py-1.5 border border-border w-40"
           value={symbol ?? ''}
           onChange={(e) => {
             const val = e.target.value.trim().toUpperCase();
-            setSearchParams(val ? { symbol: val } : {});
+            const next = new URLSearchParams(searchParams);
+            setOrDeleteParam(next, 'symbol', val || null);
+            next.set('page', '1');
+            setSearchParams(next, { replace: true });
           }}
         />
+        <select
+          className="bg-surface-lighter text-white text-sm rounded px-3 py-1.5 border border-border"
+          value={source ?? ''}
+          onChange={(e) => {
+            const next = new URLSearchParams(searchParams);
+            setOrDeleteParam(next, 'source', e.target.value || null);
+            next.set('page', '1');
+            setSearchParams(next, { replace: true });
+          }}
+        >
+          {SOURCE_FILTER_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+        <select
+          className="bg-surface-lighter text-white text-sm rounded px-3 py-1.5 border border-border"
+          value={status ?? ''}
+          onChange={(e) => {
+            const next = new URLSearchParams(searchParams);
+            setOrDeleteParam(next, 'status', e.target.value || null);
+            next.set('page', '1');
+            setSearchParams(next, { replace: true });
+          }}
+        >
+          {STATUS_FILTER_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+        <label className="flex items-center gap-2 text-xs text-muted">
+          <span>Show</span>
+          <select
+            className="bg-surface-lighter text-white text-sm rounded px-3 py-1.5 border border-border"
+            value={pageSizeParam}
+            onChange={(e) => {
+              const next = new URLSearchParams(searchParams);
+              const nextValue = e.target.value;
+              setOrDeleteParam(next, 'page_size', nextValue === '50' ? null : nextValue);
+              next.set('page', '1');
+              setSearchParams(next, { replace: true });
+            }}
+          >
+            {PAGE_SIZE_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        {hasAdvancedFilters && (
+          <button
+            type="button"
+            className="rounded border border-border bg-surface-light px-3 py-2 text-sm text-white hover:bg-surface-lighter"
+            onClick={() => {
+              const next = new URLSearchParams(searchParams);
+              ['symbol', 'source', 'status', 'q', 'page'].forEach((key) => next.delete(key));
+              setSearchParams(next, { replace: true });
+            }}
+          >
+            Reset filters
+          </button>
+        )}
       </div>
 
+      <NewsLiveFeed />
+
       {/* Stats bar */}
-      <div className="flex gap-4 mb-4 text-xs text-muted">
-        <span>Total: {data.length}</span>
+      <div className="flex flex-wrap gap-4 mb-4 text-xs text-muted">
+        <span>Showing: {data.length}</span>
+        <span>Total: {pageData.total_count}</span>
         <span>Analyzed: {analyzed.length}</span>
         <span>Processing: {processing.length}</span>
         <span>Filtered: {filtered.length}</span>
+        <span>Debated: {debated.length}</span>
+        <span>Executed: {executed.length}</span>
+        {!pageData.showing_all && <span>Page: {pageData.page} / {pageData.total_pages}</span>}
       </div>
 
       <SourceMonitor
@@ -47,16 +173,43 @@ export default function NewsPage() {
         error={sourceQuery.error?.message ?? null}
       />
 
+      {data.length === 0 && (
+        <div className="mb-4 rounded-lg border border-border bg-surface-light p-4 text-sm text-muted">
+          No recent headlines have been ingested yet.
+        </div>
+      )}
+
+      {onlyFiltered && (
+        <div className="mb-4 rounded-lg border border-warning/30 bg-warning/10 p-4 text-sm text-warning">
+          Recent headlines are reaching the dashboard, but the latest items were filtered out because they did not
+          match a tracked ticker closely enough to pass the news gate.
+        </div>
+      )}
+
       {/* Sections */}
+      {processing.length > 0 && (
+        <Section title="In-Flight" items={processing} />
+      )}
       {analyzed.length > 0 && (
         <Section title="Actionable" items={analyzed} />
       )}
-      {processing.length > 0 && (
-        <Section title="Processing" items={processing} />
-      )}
       {filtered.length > 0 && (
-        <Section title="Filtered" items={filtered} defaultCollapsed />
+        <Section title="Filtered" items={filtered} defaultCollapsed={!onlyFiltered} />
       )}
+
+      <PaginationBar
+        page={pageData.page}
+        totalPages={pageData.total_pages}
+        hasPrev={pageData.has_prev}
+        hasNext={pageData.has_next}
+        showingAll={pageData.showing_all}
+        totalCount={pageData.total_count}
+        onPageChange={(nextPage) => {
+          const next = new URLSearchParams(searchParams);
+          setOrDeleteParam(next, 'page', nextPage <= 1 ? null : String(nextPage));
+          setSearchParams(next);
+        }}
+      />
     </div>
   );
 }
@@ -76,6 +229,8 @@ function SourceMonitor({
     next_check_at: string | null;
     last_successful_ingest_at: string | null;
     headline_count: number;
+    filtered_count: number;
+    actioned_count: number;
     message: string | null;
   }>;
   isLoading: boolean;
@@ -98,11 +253,11 @@ function SourceMonitor({
   if (sources.length === 0) return null;
 
   return (
-    <div className="mb-6">
+      <div className="mb-6">
       <div className="flex items-center justify-between gap-3 mb-3">
         <div>
           <h3 className="text-sm font-semibold text-white">Source Monitor</h3>
-          <p className="text-xs text-muted">Each card shows provider health, latest successful ingest, and the next scheduled check.</p>
+          <p className="text-xs text-muted">Each card shows provider health plus counts for the current filtered results view.</p>
         </div>
         {error ? <span className="text-xs text-warning">Refresh issue: {error}</span> : null}
       </div>
@@ -128,6 +283,8 @@ function SourceCard({
     next_check_at: string | null;
     last_successful_ingest_at: string | null;
     headline_count: number;
+    filtered_count: number;
+    actioned_count: number;
     message: string | null;
   };
 }) {
@@ -152,11 +309,73 @@ function SourceCard({
         <p>Schedule: every {formatInterval(source.check_interval_seconds)}</p>
         <p>Last checked: {formatDateTime(source.last_checked_at)}</p>
         <p>Last ingest: {formatDateTime(source.last_successful_ingest_at)}</p>
-        <p>Headlines seen: {source.headline_count}</p>
+        <p>Showing: {source.headline_count}</p>
+        <p>Filtered: {source.filtered_count}</p>
+        <p>Actioned: {source.actioned_count}</p>
       </div>
       {source.message ? <p className={`mt-3 text-xs ${messageClassName}`}>{source.message}</p> : null}
     </div>
   );
+}
+
+function PaginationBar({
+  page,
+  totalPages,
+  hasPrev,
+  hasNext,
+  showingAll,
+  totalCount,
+  onPageChange,
+}: {
+  page: number;
+  totalPages: number;
+  hasPrev: boolean;
+  hasNext: boolean;
+  showingAll: boolean;
+  totalCount: number;
+  onPageChange: (page: number) => void;
+}) {
+  if (showingAll) {
+    return <div className="mt-6 text-xs text-muted">Showing all {totalCount} headlines.</div>;
+  }
+
+  if (totalPages <= 1) return null;
+
+  return (
+    <div className="mt-6 flex items-center justify-between gap-3">
+      <button
+        type="button"
+        className="rounded border border-border bg-surface-light px-3 py-2 text-sm text-white disabled:cursor-not-allowed disabled:opacity-50"
+        onClick={() => onPageChange(page - 1)}
+        disabled={!hasPrev}
+      >
+        Previous
+      </button>
+      <span className="text-xs text-muted">Page {page} of {totalPages}</span>
+      <button
+        type="button"
+        className="rounded border border-border bg-surface-light px-3 py-2 text-sm text-white disabled:cursor-not-allowed disabled:opacity-50"
+        onClick={() => onPageChange(page + 1)}
+        disabled={!hasNext}
+      >
+        Next
+      </button>
+    </div>
+  );
+}
+
+function normalizePositiveInt(value: string | null, fallback: number) {
+  if (!value) return fallback;
+  const parsed = Number.parseInt(value, 10);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
+}
+
+function setOrDeleteParam(params: URLSearchParams, key: string, value: string | null) {
+  if (value) {
+    params.set(key, value);
+    return;
+  }
+  params.delete(key);
 }
 
 function Section({
@@ -165,14 +384,7 @@ function Section({
   defaultCollapsed = false,
 }: {
   title: string;
-  items: Array<{
-    headline: Record<string, unknown>;
-    brief: Record<string, unknown> | null;
-    analysis_runs: Array<{ stage: string; status: string; latency_ms: number | null }>;
-    status: string;
-    status_reason: string;
-    matched_symbols: string[];
-  }>;
+  items: NewsItem[];
   defaultCollapsed?: boolean;
 }) {
   return (
@@ -182,68 +394,117 @@ function Section({
       </summary>
       <div className="space-y-2">
         {items.map((item, i) => (
-          <NewsCard key={i} item={item} />
+          <NewsCard key={String((item.headline as { id?: string }).id ?? i)} item={item} />
         ))}
       </div>
     </details>
   );
 }
 
-function NewsCard({
-  item,
-}: {
-  item: {
-    headline: Record<string, unknown>;
-    brief: Record<string, unknown> | null;
-    analysis_runs: Array<{ stage: string; status: string; latency_ms: number | null }>;
-    status: string;
-    status_reason: string;
-    matched_symbols: string[];
-  };
-}) {
+function useRecentHeadlineIds(windowMs = 90_000): Set<string> {
+  const newsEvents = useRealtimeStore((s) => s.newsEvents);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const interval = window.setInterval(() => setNow(Date.now()), 5000);
+    return () => window.clearInterval(interval);
+  }, []);
+  return useMemo(() => {
+    const ids = new Set<string>();
+    for (const event of newsEvents) {
+      if (event.event_type !== 'news_raw') continue;
+      if (!event.headline_id) continue;
+      if (now - event.received_at <= windowMs) ids.add(event.headline_id);
+    }
+    return ids;
+  }, [newsEvents, now, windowMs]);
+}
+
+function NewsCard({ item }: { item: NewsItem }) {
+  const recentIds = useRecentHeadlineIds();
   const headline = item.headline;
   const title = String(headline.title ?? '');
   const source = String(headline.source ?? '');
   const headlineId = String(headline.id ?? '');
-  const fetchedAt = headline.fetched_at ? new Date(String(headline.fetched_at)).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) : '';
+  const fetchedAtRaw = headline.fetched_at ? String(headline.fetched_at) : '';
+  const fetchedAtDate = fetchedAtRaw ? new Date(fetchedAtRaw) : null;
+  const fetchedAt = fetchedAtDate
+    ? fetchedAtDate.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })
+    : '';
 
-  const finbert = item.analysis_runs.find((r) => r.stage === 'finbert_filter');
-  const gemini = item.analysis_runs.find((r) => r.stage === 'gemini_deep_pass');
+  const justArrived =
+    (headlineId && recentIds.has(headlineId)) ||
+    (fetchedAtDate ? Date.now() - fetchedAtDate.getTime() < 90_000 : false);
+
+  const rootClass = [
+    'bg-surface-light rounded-lg border border-border p-3 transition-shadow',
+    justArrived ? 'news-card-arrived ring-1 ring-accent/40' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
 
   return (
-    <div className="bg-surface-light rounded-lg border border-border p-3">
+    <div className={rootClass}>
       <div className="flex items-start justify-between gap-3">
         <div className="flex-1 min-w-0">
           <p className="text-sm text-white font-medium truncate">{title}</p>
-          <div className="flex items-center gap-2 mt-1">
+          <div className="flex items-center gap-2 mt-1 flex-wrap">
             <span className="text-xs text-muted">{source}</span>
             <span className="text-xs text-muted">{fetchedAt}</span>
             <StatusBadge status={item.status} />
+            {justArrived && (
+              <span className="text-[10px] uppercase tracking-wide text-accent-light">just arrived</span>
+            )}
           </div>
         </div>
       </div>
 
-      {/* Pipeline Steps */}
-      <div className="flex items-center gap-1 mt-2">
-        <PipelineStep label="FinBERT" status={finbert?.status} latency={finbert?.latency_ms} />
-        <span className="text-muted text-xs">-&gt;</span>
-        <PipelineStep label="Gemini" status={gemini?.status} latency={gemini?.latency_ms} />
-        <span className="text-muted text-xs">-&gt;</span>
-        <PipelineStep label="Brief" status={item.brief ? 'ok' : undefined} />
+      <div className="mt-3">
+        <NewsPipelineTrail item={item} />
       </div>
 
-      {/* Brief details */}
-      {item.brief && (
+      {item.status_reason ? (
+        <p className="mt-2 text-xs text-muted">{item.status_reason}</p>
+      ) : null}
+
+      {(item.brief || item.matched_symbols.length > 0) && (
         <div className="mt-2 flex flex-wrap gap-2 text-xs">
-          {Boolean(item.brief.direction) && <StatusBadge status={String(item.brief.direction)} />}
-          {Boolean(item.brief.event_type) && (
+          {item.brief && Boolean(item.brief.direction) && (
+            <StatusBadge status={String(item.brief.direction)} />
+          )}
+          {item.brief && Boolean(item.brief.event_type) && (
             <span className="text-muted">{String(item.brief.event_type)}</span>
           )}
-          {item.brief.magnitude != null && (
+          {item.brief && item.brief.magnitude != null && (
             <span className="text-muted">mag: {String(item.brief.magnitude)}</span>
           )}
           {item.matched_symbols.length > 0 && (
             <span className="text-accent-light">{item.matched_symbols.join(', ')}</span>
+          )}
+        </div>
+      )}
+
+      {(item.debate || item.execution) && (
+        <div className="mt-3 flex flex-wrap items-center gap-3 text-xs">
+          {item.debate && (
+            <Link to={`/debates/${item.debate.debate_id}`} className="text-accent-light hover:underline">
+              Debate → {item.debate.decision_label ?? 'in progress'}
+              {item.debate.confidence != null
+                ? ` (${Math.round(Number(item.debate.confidence) * 100)}%)`
+                : ''}
+            </Link>
+          )}
+          {item.execution?.status === 'executed' && (
+            <span className="text-success">
+              Trade executed {item.execution.side ? `· ${item.execution.side}` : ''}{' '}
+              {item.execution.quantity != null ? `× ${item.execution.quantity}` : ''}
+              {item.execution.price != null ? ` @ ${item.execution.price}` : ''}
+            </span>
+          )}
+          {item.execution?.status === 'pending' && (
+            <span className="text-accent-light">Trade pending…</span>
+          )}
+          {item.execution?.status === 'skipped' && (
+            <span className="text-muted">No trade (hold / no-trade)</span>
           )}
         </div>
       )}
@@ -255,32 +516,6 @@ function NewsCard({
           </Link>
         </div>
       ) : null}
-    </div>
-  );
-}
-
-function PipelineStep({
-  label,
-  status,
-  latency,
-}: {
-  label: string;
-  status?: string;
-  latency?: number | null;
-}) {
-  const dotColor = !status
-    ? 'bg-surface-lighter'
-    : status === 'accepted' || status === 'ok'
-      ? 'bg-success'
-      : status === 'rejected'
-        ? 'bg-warning'
-        : 'bg-danger';
-
-  return (
-    <div className="flex items-center gap-1">
-      <div className={`w-2 h-2 rounded-full ${dotColor}`} />
-      <span className="text-xs text-muted">{label}</span>
-      {latency != null && <span className="text-xs text-muted opacity-60">{latency.toFixed(0)}ms</span>}
     </div>
   );
 }

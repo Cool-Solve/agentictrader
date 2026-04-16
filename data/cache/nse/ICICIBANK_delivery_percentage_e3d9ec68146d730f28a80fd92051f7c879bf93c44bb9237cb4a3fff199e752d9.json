@@ -1,0 +1,7 @@
+{
+  "cached_at": "2026-04-15T04:30:47.555257+00:00",
+  "value": {
+    "provider": "nselib",
+    "value": "      Symbol Series         Date    TradedQty DeliverableQty  %DlyQttoTradedQty\n0  ICICIBANK     EQ  13-Apr-2026  3,05,72,141    1,88,70,489              61.72\n1  ICICIBANK     EQ  10-Apr-2026  1,81,74,755    1,06,95,254              58.85\n2  ICICIBANK     EQ  09-Apr-2026  2,29,23,062    1,03,38,289              45.10\n3  ICICIBANK     EQ  08-Apr-2026  2,51,48,651    1,47,46,595              58.64"
+  }
+}
