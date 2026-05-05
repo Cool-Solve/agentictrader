@@ -1,4 +1,14 @@
+.DS_Store
+*.local
+*.log
+*.swp
+*.swo
+.idea/
+.vscode/
+
 .env
+.env.*
+!.env.example
 .venv/
 .pytest_cache/
 .mypy_cache/
@@ -14,4 +24,8 @@ data/backtest/cache/
 dashboard_v2/frontend/data/cache/
 data/logs/
 
-data/*.sqlite
+data/runtime_settings.json
+data/**/*.db
+data/**/*.sqlite
+data/**/*.sqlite-*
+data/**/*.bak
