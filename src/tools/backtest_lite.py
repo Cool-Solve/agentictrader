@@ -5,19 +5,15 @@ from typing import Any
 
 import pandas as pd
 
-from src.data.upstox_client import UpstoxClient
+from src.data.providers import get_candle_provider
 
 from .base import ToolRegistry, ToolResult
 
 
 def _load_candles(symbol: str, lookback_days: int) -> pd.DataFrame:
-    client = UpstoxClient()
-    try:
-        end = date.today()
-        start = end - timedelta(days=lookback_days)
-        return client.get_candles(symbol, "1d", start, end)
-    finally:
-        client.close()
+    end = date.today()
+    start = end - timedelta(days=lookback_days)
+    return get_candle_provider().get_candles(symbol, "1d", start, end)
 
 
 def _manual_backtest(candles: pd.DataFrame, params: dict[str, Any]) -> dict[str, float]:

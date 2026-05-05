@@ -1,21 +1,12 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Link, useParams } from 'react-router';
-import {
-  Bar,
-  CartesianGrid,
-  ComposedChart,
-  Line,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
 import { useStockCandles, useStockDetail } from '../api/hooks';
 import { useRefreshStockTool } from '../api/mutations';
+import CandlestickChart, { DEFAULT_TIMEFRAME_ID, TIMEFRAMES } from '../components/CandlestickChart';
 import ConfirmDialog from '../components/ConfirmDialog';
 import LivePriceCell from '../components/LivePriceCell';
 import StatusBadge from '../components/StatusBadge';
-import type { Candle, StockDetail, ToolCacheEntry } from '../types';
+import type { StockDetail, ToolCacheEntry } from '../types';
 
 const EXPENSIVE_TOOLS = new Set(['chart_vision', 'web_search']);
 
@@ -37,7 +28,15 @@ export default function StockDetailPage() {
   const { symbol: rawSymbol } = useParams<{ symbol: string }>();
   const symbol = (rawSymbol ?? '').toUpperCase() || null;
   const { data, isLoading, error } = useStockDetail(symbol);
-  const { data: candles } = useStockCandles(symbol, 120);
+  const [timeframe, setTimeframe] = useState(
+    TIMEFRAMES.find((t) => t.id === DEFAULT_TIMEFRAME_ID)!,
+  );
+  const { data: candles, isLoading: candlesLoading } = useStockCandles(
+    symbol,
+    timeframe.lookback,
+    timeframe.interval,
+    timeframe.days,
+  );
   const refreshTool = useRefreshStockTool(symbol ?? '');
   const [confirmTool, setConfirmTool] = useState<string | null>(null);
 
@@ -79,7 +78,13 @@ export default function StockDetailPage() {
         </Section>
 
         <Section id="chart" title="Price Chart">
-          <PriceChart candles={candles?.candles ?? []} />
+          <CandlestickChart
+            candles={candles?.candles ?? []}
+            news={data.news}
+            timeframe={timeframe}
+            onTimeframeChange={setTimeframe}
+            isLoading={candlesLoading}
+          />
         </Section>
 
         <Section id="technical" title="Technical">
@@ -330,39 +335,6 @@ function Kpi({ label, value }: { label: string; value: string }) {
     <div className="bg-surface rounded border border-border/40 p-3">
       <div className="text-[10px] uppercase tracking-wider text-muted">{label}</div>
       <div className="text-white font-mono mt-1">{value}</div>
-    </div>
-  );
-}
-
-function PriceChart({ candles }: { candles: Candle[] }) {
-  const chartData = useMemo(
-    () =>
-      candles.map((c) => ({
-        t: c.t.slice(0, 10),
-        close: c.c,
-        volume: c.v,
-      })),
-    [candles],
-  );
-  if (chartData.length === 0) {
-    return <p className="text-muted text-xs">No candle data.</p>;
-  }
-  return (
-    <div className="h-64">
-      <ResponsiveContainer width="100%" height="100%">
-        <ComposedChart data={chartData}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#2a2a2e" />
-          <XAxis dataKey="t" tick={{ fontSize: 10, fill: '#888' }} />
-          <YAxis yAxisId="price" tick={{ fontSize: 10, fill: '#888' }} domain={['auto', 'auto']} />
-          <YAxis yAxisId="volume" orientation="right" tick={{ fontSize: 10, fill: '#555' }} />
-          <Tooltip
-            contentStyle={{ backgroundColor: '#1a1a1e', border: '1px solid #333', fontSize: 12 }}
-            labelStyle={{ color: '#ccc' }}
-          />
-          <Bar yAxisId="volume" dataKey="volume" fill="#3f3f46" opacity={0.6} />
-          <Line yAxisId="price" type="monotone" dataKey="close" stroke="#60a5fa" dot={false} strokeWidth={1.5} />
-        </ComposedChart>
-      </ResponsiveContainer>
     </div>
   );
 }

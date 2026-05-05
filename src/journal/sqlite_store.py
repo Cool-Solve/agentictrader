@@ -118,7 +118,7 @@ class PortfolioSnapshotRow(BaseModel):
 class NewsAnalysisRunRow(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid4()))
     headline_id: str
-    stage: Literal["finbert_filter", "gemini_deep_pass"]
+    stage: Literal["finbert_filter", "gemini_deep_pass", "groq_gate", "ollama_triage"]
     model: str
     status: Literal["accepted", "rejected", "error"]
     created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
@@ -220,6 +220,12 @@ def _ensure_parent_dirs() -> None:
 def _connect(path: Path) -> sqlite3.Connection:
     connection = sqlite3.connect(path)
     connection.row_factory = sqlite3.Row
+    try:
+        connection.execute("PRAGMA journal_mode=WAL;")
+        connection.execute("PRAGMA synchronous=NORMAL;")
+        connection.execute("PRAGMA busy_timeout=5000;")
+    except sqlite3.DatabaseError:
+        pass
     return connection
 
 
@@ -843,6 +849,35 @@ def count_debates_for_day(trade_day: date) -> int:
             (start.isoformat(), end.isoformat()),
         ).fetchone()
     return int(row["count"]) if row is not None else 0
+
+
+def list_debates(
+    *,
+    status: str | None = None,
+    created_after: datetime | None = None,
+    created_before: datetime | None = None,
+    limit: int = 100,
+) -> list[dict[str, Any]]:
+    init_db()
+    query = ["SELECT payload, created_at FROM debates WHERE 1=1"]
+    params: list[Any] = []
+    if created_after is not None:
+        query.append("AND created_at >= ?")
+        params.append(created_after.isoformat())
+    if created_before is not None:
+        query.append("AND created_at < ?")
+        params.append(created_before.isoformat())
+    query.append("ORDER BY created_at DESC LIMIT ?")
+    params.append(limit)
+    with closing(_connect(settings.trades_db_path)) as connection:
+        rows = connection.execute(" ".join(query), params).fetchall()
+    results: list[dict[str, Any]] = []
+    for row in rows:
+        payload = json.loads(row["payload"])
+        if status is not None and payload.get("status") != status:
+            continue
+        results.append(payload)
+    return results
 
 
 def list_tool_calls(*, debate_id: str | None = None) -> list[dict[str, Any]]:

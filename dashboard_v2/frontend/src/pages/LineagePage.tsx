@@ -12,6 +12,12 @@ import { computePipelineStages, findActiveInFlightStage } from '../components/pi
 import StatusBadge from '../components/StatusBadge';
 import type { LineageData } from '../types';
 
+/** Strip HTML tags and decode common entities to produce plain text. */
+function stripHtml(html: string): string {
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  return doc.body.textContent ?? '';
+}
+
 function asRecord(value: unknown): Record<string, unknown> {
   return value && typeof value === 'object' ? (value as Record<string, unknown>) : {};
 }
@@ -184,7 +190,8 @@ function NewsArticleHeader({ data }: { data: LineageData }) {
   const title = String(headline.title ?? '').trim() || 'Untitled headline';
   const source = String(headline.source ?? '').trim();
   const url = String(headline.url ?? '').trim();
-  const body = String(headline.body ?? '').trim();
+  const rawBody = String(headline.body ?? '').trim();
+  const body = rawBody ? stripHtml(rawBody) : '';
   const fetchedAt = String(headline.fetched_at ?? '');
   const processedAt = String(headline.processed_at ?? '');
 

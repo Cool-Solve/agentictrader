@@ -2,12 +2,12 @@ from __future__ import annotations
 
 import argparse
 import json
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Callable
 
 from src.config import settings
-from src.data.upstox_client import UpstoxClient
+from src.data.providers import FundamentalsProvider, get_fundamentals_provider
 
 from .base import FundamentalsView
 
@@ -34,20 +34,6 @@ def _write_cache(path: Path, view: FundamentalsView) -> None:
     path.write_text(view.model_dump_json(indent=2))
 
 
-def _default_metadata_provider(symbol: str) -> dict[str, Any]:
-    import yfinance as yf
-
-    ticker_symbol = symbol.split("|")[-1]
-    if "." not in ticker_symbol:
-        ticker_symbol = f"{ticker_symbol}.NS"
-    ticker = yf.Ticker(ticker_symbol)
-    info = getattr(ticker, "info", {}) or {}
-    return {
-        "market_cap": float(info.get("marketCap") or 0.0),
-        "sector": str(info.get("sectorDisp") or info.get("sector") or "unknown"),
-    }
-
-
 def _coerce_float(value: Any, default: float = 0.0) -> float:
     try:
         if value is None:
@@ -60,7 +46,7 @@ def _coerce_float(value: Any, default: float = 0.0) -> float:
 def fetch(
     symbol: str,
     *,
-    client: UpstoxClient | None = None,
+    provider: FundamentalsProvider | None = None,
     metadata_provider: Callable[[str], dict[str, Any]] | None = None,
     now: datetime | None = None,
     ttl_seconds: int = CACHE_TTL_SECONDS,
@@ -71,43 +57,25 @@ def fetch(
     if cached is not None:
         return cached
 
-    owns_client = client is None
-    upstox = client or UpstoxClient()
-    metadata_provider = metadata_provider or _default_metadata_provider
+    fundamentals_provider = provider or get_fundamentals_provider()
+    payload = fundamentals_provider.get_fundamentals(symbol)
 
-    try:
-        quote = upstox.get_full_market_quote(symbol)
-        try:
-            ohlc_quote = upstox.get_ohlc_quote(symbol)
-        except Exception:
-            ohlc_quote = {}
-    finally:
-        if owns_client:
-            upstox.close()
-
-    metadata = metadata_provider(symbol)
-    ohlc = {}
-    if isinstance(ohlc_quote, dict):
-        ohlc.update(ohlc_quote.get("ohlc", {}) if isinstance(ohlc_quote.get("ohlc"), dict) else {})
-    if isinstance(quote.get("ohlc"), dict):
-        ohlc.update(quote.get("ohlc", {}))
-
-    last_price = _coerce_float(
-        quote.get("last_price") or quote.get("ltp") or quote.get("lastPrice") or ohlc.get("close"),
-    )
-    previous_close = _coerce_float(
-        ohlc.get("close") or quote.get("previous_close") or quote.get("prev_close") or quote.get("cp"),
-        last_price,
-    )
+    if metadata_provider is not None:
+        overrides = metadata_provider(symbol)
+        if isinstance(overrides, dict):
+            if overrides.get("market_cap") is not None:
+                payload["market_cap"] = _coerce_float(overrides.get("market_cap"))
+            if overrides.get("sector"):
+                payload["sector"] = str(overrides["sector"])
 
     view = FundamentalsView(
         symbol=symbol.upper(),
         generated_at=now.astimezone(UTC),
-        market_cap=_coerce_float(metadata.get("market_cap")),
-        sector=str(metadata.get("sector") or "unknown"),
-        day_high=_coerce_float(ohlc.get("high") or quote.get("high") or quote.get("dayHigh")),
-        day_low=_coerce_float(ohlc.get("low") or quote.get("low") or quote.get("dayLow")),
-        day_change_pct=round(((last_price - previous_close) / previous_close) * 100 if previous_close else 0.0, 6),
+        market_cap=_coerce_float(payload.get("market_cap")),
+        sector=str(payload.get("sector") or "unknown"),
+        day_high=_coerce_float(payload.get("day_high")),
+        day_low=_coerce_float(payload.get("day_low")),
+        day_change_pct=round(_coerce_float(payload.get("day_change_pct")), 6),
     )
     _write_cache(path, view)
     return view

@@ -2,16 +2,24 @@ from __future__ import annotations
 
 import asyncio
 from datetime import UTC, datetime
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Callable
 
 from pydantic import BaseModel, Field
 
 from src.config import settings
+from src.data.providers import get_tick_cache
 from src.data.upstox_client import Tick, UpstoxClient
 from src.journal.sqlite_store import insert_system_event, upsert_service_heartbeat
 
 if TYPE_CHECKING:
     from .orchestrator import ExecutionOrchestrator
+
+
+TickSink = Callable[[str, Tick], None]
+
+
+def _default_tick_sink(symbol: str, tick: Tick) -> None:
+    get_tick_cache().set(symbol, tick)
 
 
 class MarketDataSupervisorResult(BaseModel):
@@ -34,6 +42,7 @@ class LiveMarketSupervisor:
         stale_after_seconds: float = settings.UPSTOX_STREAM_STALE_AFTER_SECONDS,
         idle_check_seconds: float = settings.UPSTOX_STREAM_IDLE_CHECK_SECONDS,
         now_provider: Any | None = None,
+        tick_sink: TickSink | None = _default_tick_sink,
     ) -> None:
         self.orchestrator = orchestrator
         self.symbols = [symbol.upper() for symbol in symbols]
@@ -42,6 +51,7 @@ class LiveMarketSupervisor:
         self.idle_check_seconds = float(idle_check_seconds)
         self.now_provider = now_provider or (lambda: datetime.now(UTC))
         self._instrument_map: dict[str, str] | None = None
+        self._tick_sink: TickSink | None = tick_sink
 
     def _now(self) -> datetime:
         return self.now_provider()
@@ -156,7 +166,13 @@ class LiveMarketSupervisor:
                         fills_flattened=len(fills),
                     )
 
-                self.orchestrator.broker.mark_to_market(self._resolve_symbol(tick), tick.last_price)
+                resolved_symbol = self._resolve_symbol(tick)
+                self.orchestrator.broker.mark_to_market(resolved_symbol, tick.last_price)
+                if self._tick_sink is not None:
+                    try:
+                        self._tick_sink(resolved_symbol, tick)
+                    except Exception:  # defensive: sink must never break the trading loop
+                        pass
                 last_tick_at = self._now()
                 ticks_processed += 1
                 self._record_heartbeat(status="ok", last_tick_at=last_tick_at, ticks_processed=ticks_processed)

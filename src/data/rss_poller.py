@@ -21,6 +21,10 @@ class RSSPoller:
         "livemint": "https://www.livemint.com/rss/markets",
         "economictimes": "https://economictimes.indiatimes.com/markets/rssfeeds/1977021501.cms",
         "businessline": "https://www.thehindubusinessline.com/markets/feeder/default.rss",
+        "ndtv_profit": "https://feeds.feedburner.com/ndtvprofit-latest",
+        "business_standard": "https://www.business-standard.com/rss/markets-106.rss",
+        "business_standard_stocks": "https://www.business-standard.com/rss/stock-market-news-10618.rss",
+        "business_standard_companies": "https://www.business-standard.com/rss/companies-101.rss",
     }
 
     def __init__(

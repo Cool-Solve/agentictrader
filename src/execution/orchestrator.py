@@ -16,7 +16,6 @@ from pydantic import BaseModel, Field, ValidationError
 
 from src.agents import run_debate
 from src.agents.graph import DebateBudgetExceeded
-from src.llm.clients import LLMParseError
 from src.agents.state import (
     DebateInput,
     DebateState,
@@ -29,6 +28,7 @@ from src.agents.state import (
     MonitorEvidencePoint,
     MonitorEvidenceSummary,
     MonitorPlan,
+    PortfolioContext,
     TradeDecision,
 )
 from src.config import settings
@@ -83,6 +83,17 @@ DETERMINISTIC_ATR_TRAIL_MULTIPLIER = 3.0
 STALE_DEBATE_AFTER = timedelta(minutes=15)
 DEBATE_RUN_TIMEOUT_SECONDS = 120.0
 MEMORY_SYNC_MAX_ATTEMPTS = 5
+
+PENDING_ACTION_TTL_BY_SENSITIVITY: dict[str, timedelta] = {
+    "immediate": timedelta(hours=24),
+    "intraday": timedelta(hours=48),
+    "multi_day": timedelta(days=7),
+    "slow": timedelta(days=14),
+}
+PENDING_ACTION_TTL_BY_MODE: dict[str, timedelta] = {
+    "retry_decision": timedelta(hours=24),
+    "recheck_trigger": timedelta(hours=24),
+}
 LOGGER = logging.getLogger(__name__)
 UPSTOX_INCIDENT_FAILURE_KINDS = frozenset({"auth", "network_dns", "network_transport"})
 UPSTOX_INCIDENT_HALT_REASONS = frozenset({"upstox_connection_degraded", "upstox_auth_invalid"})
@@ -93,6 +104,7 @@ class Trigger(BaseModel):
     kind: Literal["news", "indicator", "risk_check", "manual", "monitor"]
     symbol: str
     headline_id: str | None = None
+    headline_ids: list[str] = Field(default_factory=list)
     details: dict[str, Any] = Field(default_factory=dict)
     triggered_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
@@ -272,6 +284,25 @@ def _as_debate_positions(portfolio: PortfolioSnapshot) -> list[Position]:
     return rows
 
 
+def _build_portfolio_context(portfolio: PortfolioSnapshot, max_positions: int = 5) -> PortfolioContext:
+    equity = portfolio.current_equity or max(portfolio.cash, 1.0)
+    gross_exposure = sum(abs(p.market_value()) for p in portfolio.positions)
+    concentrations: dict[str, float] = {}
+    for p in portfolio.positions:
+        concentrations[p.symbol] = round(abs(p.market_value()) / equity, 4) if equity > 0 else 0.0
+    return PortfolioContext(
+        total_equity=round(equity, 2),
+        start_of_day_equity=round(portfolio.start_of_day_equity, 2),
+        day_pnl=round(portfolio.realized_pnl_day + portfolio.unrealized_pnl, 2),
+        gross_exposure=round(gross_exposure, 2),
+        gross_exposure_pct=round(gross_exposure / equity, 4) if equity > 0 else 0.0,
+        cash_pct=round(portfolio.cash / equity, 4) if equity > 0 else 1.0,
+        open_positions=portfolio.open_positions_count(),
+        max_positions=max_positions,
+        position_concentrations=concentrations,
+    )
+
+
 def build_debate_input(
     symbol: str,
     *,
@@ -288,6 +319,7 @@ def build_debate_input(
     trigger: Trigger | None = None,
     trigger_context: dict[str, Any] | None = None,
     news_brief_fetcher: Any = fetch_news_brief,
+    max_positions: int = 5,
 ) -> DebateInput:
     current_time = now or datetime.now(UTC)
     normalized = symbol.upper()
@@ -297,11 +329,21 @@ def build_debate_input(
         merged_trigger_context.setdefault("trigger_kind", trigger.kind)
         merged_trigger_context.setdefault("triggered_at", trigger.triggered_at.isoformat())
         merged_trigger_context.setdefault("details", dict(trigger.details))
-        if trigger.headline_id:
-            merged_trigger_context.setdefault("headline_id", trigger.headline_id)
-            brief = news_brief_fetcher(trigger.headline_id)
-            if brief is not None:
-                merged_trigger_context.setdefault("news_brief", brief)
+        all_headline_ids = list(trigger.headline_ids) if trigger.headline_ids else []
+        if trigger.headline_id and trigger.headline_id not in all_headline_ids:
+            all_headline_ids.insert(0, trigger.headline_id)
+        if all_headline_ids:
+            merged_trigger_context.setdefault("headline_id", all_headline_ids[0])
+            merged_trigger_context.setdefault("headline_ids", all_headline_ids)
+            news_briefs: list[dict[str, Any]] = []
+            for hid in all_headline_ids:
+                fetched_brief = news_brief_fetcher(hid)
+                if fetched_brief is not None:
+                    news_briefs.append(fetched_brief)
+            if news_briefs:
+                merged_trigger_context.setdefault("news_brief", news_briefs[0])
+                merged_trigger_context.setdefault("news_briefs", news_briefs)
+                merged_trigger_context.setdefault("cluster_size", len(news_briefs))
             age_minutes = max(0, int((current_time - trigger.triggered_at).total_seconds() / 60))
             sentiment_window_minutes = max(240, min(age_minutes + 15, 72 * 60))
     candles = technical_loader(normalized, "1d", 120)
@@ -326,10 +368,20 @@ def build_debate_input(
         global_cues=_coerce_global_cues(dict(cues.value)),
         triggered_by=triggered_by,
         trigger_context=merged_trigger_context,
+        portfolio_context=_build_portfolio_context(portfolio, max_positions),
     )
 
 
 def _default_last_price(symbol: str) -> float:
+    # Tier 1: live WS tick cache (populated by LiveMarketSupervisor during live trading).
+    # No network, no quota cost. Runs on every position-monitor tick.
+    from src.data.providers import get_tick_cache
+
+    tick = get_tick_cache().get(symbol, max_age_seconds=settings.TICK_CACHE_MAX_AGE_SECONDS)
+    if tick is not None:
+        return float(tick.last_price)
+
+    # Tier 2: Upstox REST (existing fallback; kept for when WS is down or stale).
     client = UpstoxClient()
     try:
         row = client.get_full_market_quote(symbol)
@@ -409,6 +461,7 @@ class ExecutionOrchestrator:
                 fii_fetcher=fii_fetcher,
                 trigger=kwargs.get("trigger"),
                 trigger_context=kwargs.get("trigger_context"),
+                max_positions=self.risk_engine.max_positions,
             )
         )
         self.news_fetcher = news_fetcher
@@ -502,12 +555,19 @@ class ExecutionOrchestrator:
             payload = event.get("payload") or {}
             if str(payload.get("kind") or "").lower() != "news":
                 continue
-            remember(payload.get("headline_id"), event.get("symbol"))
+            event_symbol = event.get("symbol")
+            remember(payload.get("headline_id"), event_symbol)
+            for hid in payload.get("headline_ids") or []:
+                remember(hid, event_symbol)
 
-        for row in list_pending_actions(limit=limit):
+        for row in list_pending_actions(unresolved_only=True, limit=limit):
             if str(row.get("trigger_kind") or "").lower() != "news":
                 continue
-            remember(row.get("headline_id"), row.get("symbol"))
+            row_symbol = row.get("symbol")
+            remember(row.get("headline_id"), row_symbol)
+            trigger_payload = (row.get("payload") or {}).get("trigger") or {}
+            for hid in trigger_payload.get("headline_ids") or []:
+                remember(hid, row_symbol)
 
         recent_window_start = self._now() - timedelta(days=7)
         for payload in list_debates(created_after=recent_window_start, limit=limit):
@@ -517,7 +577,10 @@ class ExecutionOrchestrator:
             trigger_kind = str(trigger_context.get("trigger_kind") or payload.get("triggered_by") or "").lower()
             if trigger_kind != "news":
                 continue
-            remember(trigger_context.get("headline_id"), payload.get("symbol"))
+            debate_symbol = payload.get("symbol")
+            remember(trigger_context.get("headline_id"), debate_symbol)
+            for hid in trigger_context.get("headline_ids") or []:
+                remember(hid, debate_symbol)
 
         return claims
 
@@ -575,6 +638,8 @@ class ExecutionOrchestrator:
     ) -> DebateInput:
         trigger_context = {
             "headline_id": trigger.headline_id,
+            "headline_ids": trigger.headline_ids,
+            "cluster_size": len(trigger.headline_ids) if trigger.headline_ids else (1 if trigger.headline_id else 0),
             "original_triggered_at": trigger.triggered_at.isoformat(),
             "details": dict(trigger.details),
         }
@@ -927,6 +992,42 @@ class ExecutionOrchestrator:
         )
         return self._upsert_pending_action(updated, reason=reason)
 
+    def _pending_action_time_sensitivity(self, row: PendingActionRow) -> str | None:
+        trigger_payload = row.payload.get("trigger") if isinstance(row.payload, dict) else None
+        if isinstance(trigger_payload, dict):
+            details = trigger_payload.get("details")
+            if isinstance(details, dict):
+                sensitivity = details.get("time_sensitivity")
+                if isinstance(sensitivity, str) and sensitivity:
+                    return sensitivity.lower()
+            brief = trigger_payload.get("brief")
+            if isinstance(brief, dict):
+                sensitivity = brief.get("time_sensitivity")
+                if isinstance(sensitivity, str) and sensitivity:
+                    return sensitivity.lower()
+        headline_id = row.headline_id
+        if not headline_id and isinstance(trigger_payload, dict):
+            headline_id = trigger_payload.get("headline_id")
+        if headline_id:
+            try:
+                brief = fetch_news_brief(headline_id)
+            except Exception:
+                brief = None
+            if isinstance(brief, dict):
+                sensitivity = brief.get("time_sensitivity")
+                if isinstance(sensitivity, str) and sensitivity:
+                    return sensitivity.lower()
+        return None
+
+    def _pending_action_ttl_deadline(self, row: PendingActionRow) -> datetime | None:
+        sensitivity = self._pending_action_time_sensitivity(row)
+        if sensitivity and sensitivity in PENDING_ACTION_TTL_BY_SENSITIVITY:
+            return row.created_at + PENDING_ACTION_TTL_BY_SENSITIVITY[sensitivity]
+        fallback = PENDING_ACTION_TTL_BY_MODE.get(row.action_mode)
+        if fallback is None:
+            return None
+        return row.created_at + fallback
+
     def _resolve_pending_action(
         self,
         row: PendingActionRow,
@@ -976,7 +1077,7 @@ class ExecutionOrchestrator:
     def _is_recoverable_debate_error(self, error: Exception) -> bool:
         if isinstance(error, (asyncio.TimeoutError, TimeoutError)):
             return True
-        if isinstance(error, (LLMParseError, ValidationError)):
+        if isinstance(error, ValidationError):
             return True
         message = str(error).lower()
         recoverable_keywords = {
@@ -2436,8 +2537,6 @@ class ExecutionOrchestrator:
             entry_price=price,
             stop_loss=position.stop_loss or 0.0,
             target=position.target or 0.0,
-            exit_policy=position.exit_policy,
-            time_exit_minutes=position.time_exit_minutes,
             confidence=1.0,
             reasoning=reason,
             dissenting_view="deterministic exit",
@@ -2484,12 +2583,11 @@ class ExecutionOrchestrator:
 
     def poll_news_triggers(self) -> list[Trigger]:
         briefs = list(self.news_fetcher(limit=50))
-        triggers: list[Trigger] = []
         claims = self._recent_news_trigger_claims(limit=max(len(briefs) * 20, 500))
-        for brief in sorted(
-            briefs,
-            key=lambda row: str(row.get("generated_at", "")),
-        ):
+
+        # Phase 1: Collect unclaimed (headline_id, symbol) pairs grouped by symbol
+        symbol_briefs: dict[str, list[dict[str, Any]]] = {}
+        for brief in sorted(briefs, key=lambda row: str(row.get("generated_at", ""))):
             headline_id = str(brief.get("headline_id") or "")
             if not headline_id:
                 continue
@@ -2499,24 +2597,41 @@ class ExecutionOrchestrator:
             if not eligible_symbols:
                 continue
             claimed_symbols = claims.setdefault(headline_id, set())
-            unclaimed_symbols = [symbol for symbol in eligible_symbols if symbol not in claimed_symbols]
-            if not unclaimed_symbols:
-                continue
+            for symbol in eligible_symbols:
+                if symbol not in claimed_symbols:
+                    symbol_briefs.setdefault(symbol, []).append(brief)
+                    claimed_symbols.add(symbol)
+
+        # Phase 2: Build one clustered trigger per symbol
+        max_cluster_size = 10
+        triggers: list[Trigger] = []
+        for symbol, briefs_for_symbol in symbol_briefs.items():
+            if len(briefs_for_symbol) > max_cluster_size:
+                briefs_for_symbol = sorted(
+                    briefs_for_symbol,
+                    key=lambda b: int(b.get("magnitude") or 0),
+                    reverse=True,
+                )[:max_cluster_size]
+            headline_ids = [str(b["headline_id"]) for b in briefs_for_symbol]
+            most_recent = max(briefs_for_symbol, key=lambda b: str(b.get("generated_at", "")))
             try:
-                triggered_at = datetime.fromisoformat(str(brief["generated_at"]).replace("Z", "+00:00"))
+                triggered_at = datetime.fromisoformat(str(most_recent["generated_at"]).replace("Z", "+00:00"))
             except (KeyError, ValueError):
                 triggered_at = self._now()
-            for symbol in unclaimed_symbols:
-                triggers.append(
-                    Trigger(
-                        kind="news",
-                        symbol=symbol,
-                        headline_id=headline_id,
-                        details={"headline_id": headline_id},
-                        triggered_at=triggered_at,
-                    )
+            triggers.append(
+                Trigger(
+                    kind="news",
+                    symbol=symbol,
+                    headline_id=headline_ids[0],
+                    headline_ids=headline_ids,
+                    details={
+                        "headline_id": headline_ids[0],
+                        "headline_ids": headline_ids,
+                        "cluster_size": len(headline_ids),
+                    },
+                    triggered_at=triggered_at,
                 )
-                claimed_symbols.add(symbol)
+            )
         return triggers
 
     def poll_manual_triggers(self, *, limit: int = 50) -> list[Trigger]:
@@ -2774,6 +2889,8 @@ class ExecutionOrchestrator:
                     "kind": trigger.kind,
                     "request_id": request_id,
                     "headline_id": trigger.headline_id,
+                    "headline_ids": trigger.headline_ids,
+                    "cluster_size": len(trigger.headline_ids) if trigger.headline_ids else 1,
                     "details": trigger.details,
                     "triggered_at": trigger.triggered_at.isoformat(),
                     "pending_action_id": pending_action.id if pending_action is not None else None,
@@ -2882,6 +2999,8 @@ class ExecutionOrchestrator:
                 "kind": trigger.kind,
                 "request_id": request_id,
                 "headline_id": trigger.headline_id,
+                "headline_ids": trigger.headline_ids,
+                "cluster_size": len(trigger.headline_ids) if trigger.headline_ids else 1,
                 "trigger_details": trigger.details,
                 "portfolio": snapshot.model_dump(mode="json"),
                 "debate_input": debate_input.model_dump(mode="json"),
@@ -3126,6 +3245,19 @@ class ExecutionOrchestrator:
         results: list[ExecutionResult] = []
         for row in rows:
             current_time = self._now()
+            ttl_deadline = self._pending_action_ttl_deadline(row)
+            if ttl_deadline is not None and current_time >= ttl_deadline:
+                self._resolve_pending_action(
+                    row,
+                    status="expired",
+                    reason="ttl_expired_during_downtime",
+                    extra_payload={
+                        "ttl_deadline": ttl_deadline.isoformat(),
+                        "time_sensitivity": self._pending_action_time_sensitivity(row),
+                        "age_seconds": (current_time - row.created_at).total_seconds(),
+                    },
+                )
+                continue
             session_status = self._market_session_status(current_time)
             if not session_status.is_open:
                 if row.action_mode == "retry_decision":
@@ -3444,80 +3576,93 @@ class ExecutionOrchestrator:
                 if fallback_price is None:
                     continue
                 last_price = float(fallback_price)
-            self.broker.mark_to_market(position.symbol, last_price)
-            refreshed = self.broker.snapshot().find_position(position.symbol)
-            if refreshed is None:
-                continue
+            try:
+                self.broker.mark_to_market(position.symbol, last_price)
+                refreshed = self.broker.snapshot().find_position(position.symbol)
+                if refreshed is None:
+                    continue
 
-            current_time = self._now()
-            exit_reason = self._deterministic_exit_hit(refreshed, last_price, now=current_time)
-            if exit_reason is not None:
-                decision = self._exit_decision(refreshed, last_price, reason=f"deterministic_{exit_reason}")
-                trigger = Trigger(
-                    kind="risk_check",
-                    symbol=refreshed.symbol,
-                    details={
-                        "exit_reason": exit_reason,
-                        "position_debate_id": refreshed.debate_id,
-                        "origin_key": f"{refreshed.debate_id or refreshed.symbol}:exit:{exit_reason}",
-                    },
-                    triggered_at=current_time,
-                )
-                if not session_open:
-                    queued = self._queue_retry_decision(
-                        trigger=trigger,
-                        decision=decision,
-                        reason=f"market_closed_{exit_reason}",
+                current_time = self._now()
+                exit_reason = self._deterministic_exit_hit(refreshed, last_price, now=current_time)
+                if exit_reason is not None:
+                    decision = self._exit_decision(refreshed, last_price, reason=f"deterministic_{exit_reason}")
+                    trigger = Trigger(
+                        kind="risk_check",
+                        symbol=refreshed.symbol,
+                        details={
+                            "exit_reason": exit_reason,
+                            "position_debate_id": refreshed.debate_id,
+                            "origin_key": f"{refreshed.debate_id or refreshed.symbol}:exit:{exit_reason}",
+                        },
+                        triggered_at=current_time,
                     )
-                    results.append(
-                        ExecutionResult(
-                            status="queued",
+                    if not session_open:
+                        queued = self._queue_retry_decision(
                             trigger=trigger,
                             decision=decision,
-                            note=f"Queued deterministic {exit_reason} exit until market open.",
-                            pending_action_id=queued.id,
+                            reason=f"market_closed_{exit_reason}",
                         )
-                    )
+                        results.append(
+                            ExecutionResult(
+                                status="queued",
+                                trigger=trigger,
+                                decision=decision,
+                                note=f"Queued deterministic {exit_reason} exit until market open.",
+                                pending_action_id=queued.id,
+                            )
+                        )
+                        continue
+                    result = await self._execute_decision(decision, trigger)
+                    if result.fill is not None:
+                        self._record_event(
+                            "exit",
+                            symbol=result.fill.symbol,
+                            debate_id=decision.debate_id,
+                            trade_id=result.fill.id,
+                            payload={"fill": result.fill.model_dump(mode="json"), "reason": exit_reason},
+                        )
+                        self._refresh_snapshots(
+                            result.fill.symbol,
+                            event_type="risk_check",
+                            last_debate_id=decision.debate_id,
+                            trigger_state=f"exit_{exit_reason}",
+                            reason=f"exit_{exit_reason}",
+                        )
+                        self._record_portfolio_snapshot(self.broker.snapshot(), reason=f"deterministic_{exit_reason}")
+                        self._record_heartbeat(
+                            snapshot=self.broker.snapshot(),
+                            payload={"last_decision_status": "exit_filled", "last_trade_id": result.fill.id},
+                        )
+                        results.append(result.model_copy(update={"status": "exit_filled"}))
                     continue
-                result = await self._execute_decision(decision, trigger)
-                if result.fill is not None:
-                    self._record_event(
-                        "exit",
-                        symbol=result.fill.symbol,
-                        debate_id=decision.debate_id,
-                        trade_id=result.fill.id,
-                        payload={"fill": result.fill.model_dump(mode="json"), "reason": exit_reason},
-                    )
-                    self._refresh_snapshots(
-                        result.fill.symbol,
-                        event_type="risk_check",
-                        last_debate_id=decision.debate_id,
-                        trigger_state=f"exit_{exit_reason}",
-                        reason=f"exit_{exit_reason}",
-                    )
-                    self._record_portfolio_snapshot(self.broker.snapshot(), reason=f"deterministic_{exit_reason}")
-                    self._record_heartbeat(
-                        snapshot=self.broker.snapshot(),
-                        payload={"last_decision_status": "exit_filled", "last_trade_id": result.fill.id},
-                    )
-                    results.append(result.model_copy(update={"status": "exit_filled"}))
-                continue
 
-            ratio = self._distance_to_stop_ratio(refreshed, last_price)
-            if ratio is not None and ratio >= 0.8:
-                results.append(
-                    await self.process_trigger(
-                        Trigger(
-                            kind="risk_check",
-                            symbol=refreshed.symbol,
-                            details={
-                                "distance_to_stop_ratio": round(ratio, 6),
-                                "position_debate_id": refreshed.debate_id,
-                                "origin_key": f"{refreshed.debate_id or refreshed.symbol}:stop_buffer",
-                            },
-                            triggered_at=self._now(),
+                ratio = self._distance_to_stop_ratio(refreshed, last_price)
+                if ratio is not None and ratio >= 0.8:
+                    results.append(
+                        await self.process_trigger(
+                            Trigger(
+                                kind="risk_check",
+                                symbol=refreshed.symbol,
+                                details={
+                                    "distance_to_stop_ratio": round(ratio, 6),
+                                    "position_debate_id": refreshed.debate_id,
+                                    "origin_key": f"{refreshed.debate_id or refreshed.symbol}:stop_buffer",
+                                },
+                                triggered_at=self._now(),
+                            )
                         )
                     )
+            except Exception as exc:
+                LOGGER.exception("Error monitoring position %s", position.symbol)
+                self._record_event(
+                    "error",
+                    level="error",
+                    symbol=position.symbol,
+                    debate_id=position.debate_id,
+                    payload={
+                        "reason": "position_monitor_error",
+                        "message": str(exc),
+                    },
                 )
 
         await self.enforce_kill_switch()
@@ -3527,6 +3672,8 @@ class ExecutionOrchestrator:
 
     async def run_once(self, *, symbols: list[str] | None = None) -> list[ExecutionResult]:
         results: list[ExecutionResult] = []
+        if isinstance(self.broker, PaperBroker):
+            self.broker.sync_cash()
         await self._probe_upstox_recovery_if_needed()
         self._probe_upstox_connection_if_due()
         reconciled_stale_debates = self._reconcile_stale_running_debates()
@@ -3566,7 +3713,18 @@ class ExecutionOrchestrator:
             market_data_task = asyncio.create_task(self.monitor_market_data(symbols=symbols))
         try:
             while True:
-                await self.run_once(symbols=symbols)
+                try:
+                    await self.run_once(symbols=symbols)
+                except Exception as exc:
+                    LOGGER.exception("run_once failed, will retry next cycle")
+                    self._record_event(
+                        "error",
+                        level="error",
+                        payload={
+                            "reason": "run_once_crash",
+                            "message": str(exc),
+                        },
+                    )
                 sleep_seconds = poll_interval_seconds
                 if count_pending_actions(unresolved_only=True) > 0:
                     sleep_seconds = min(sleep_seconds, settings.PENDING_ACTION_POLL_INTERVAL_SECONDS)

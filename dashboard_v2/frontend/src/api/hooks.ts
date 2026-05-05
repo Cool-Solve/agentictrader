@@ -13,6 +13,7 @@ import type {
   ManualDebateRun,
   SystemEvent,
   HealthData,
+  NewsBackfillGapsData,
   ToolMetric,
   LineageData,
   PendingQueueData,
@@ -66,13 +67,23 @@ export function useStockDetail(symbol: string | null) {
   });
 }
 
-export function useStockCandles(symbol: string | null, lookback = 120) {
+export function useStockCandles(
+  symbol: string | null,
+  lookback = 120,
+  interval = 'day',
+  days?: number,
+) {
+  const params = new URLSearchParams();
+  params.set('lookback', String(lookback));
+  params.set('interval', interval);
+  if (days !== undefined) params.set('days', String(days));
   return useQuery<CandlesResponse>({
-    queryKey: ['stock-candles', symbol, lookback],
-    queryFn: () => apiFetch(`/stock/${symbol}/candles?lookback=${lookback}`),
+    queryKey: ['stock-candles', symbol, lookback, interval],
+    queryFn: () => apiFetch(`/stock/${symbol}/candles?${params.toString()}`),
     enabled: !!symbol,
     refetchInterval: 60_000,
     staleTime: 30_000,
+    placeholderData: keepPreviousData,
   });
 }
 
@@ -212,6 +223,14 @@ export function useHealth() {
     queryKey: ['health'],
     queryFn: () => apiFetch('/health'),
     refetchInterval: 30_000,
+  });
+}
+
+export function useNewsBackfillGaps(days = 7) {
+  return useQuery<NewsBackfillGapsData>({
+    queryKey: ['health', 'gaps', days],
+    queryFn: () => apiFetch(`/health/gaps?days=${days}`),
+    refetchInterval: 60_000,
   });
 }
 

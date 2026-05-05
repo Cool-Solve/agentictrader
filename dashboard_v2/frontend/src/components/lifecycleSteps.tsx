@@ -211,6 +211,7 @@ export function lineageToPipelineInput(data: LineageData): PipelineInput {
     ? {
         symbol: triggerEvent.symbol ?? null,
         kind: typeof triggerPayload.kind === 'string' ? (triggerPayload.kind as string) : null,
+        cluster_size: typeof triggerPayload.cluster_size === 'number' ? (triggerPayload.cluster_size as number) : undefined,
       }
     : null;
 

@@ -35,7 +35,12 @@ from src.journal.sqlite_store import (
 from src.runtime_settings import get_debate_daily_limit
 
 IST = ZoneInfo("Asia/Kolkata")
-CONFIGURED_NEWS_SOURCES = ("moneycontrol", "livemint", "economictimes", "businessline", "marketaux")
+CONFIGURED_NEWS_SOURCES = (
+    "moneycontrol", "livemint", "economictimes", "businessline", "marketaux",
+    "googlenews_business", "googlenews_market", "googlenews_ticker",
+    "ndtv_profit", "business_standard", "business_standard_stocks", "business_standard_companies",
+    "yfinance",
+)
 NEWS_SOURCE_SERVICE_PREFIX = "news_source:"
 _OVERVIEW_HEARTBEAT_SERVICES = (
     "orchestrator",
@@ -52,6 +57,12 @@ def connect() -> sqlite3.Connection:
     # cross-thread use.
     connection = sqlite3.connect(settings.trades_db_path, check_same_thread=False)
     connection.row_factory = sqlite3.Row
+    try:
+        connection.execute("PRAGMA journal_mode=WAL;")
+        connection.execute("PRAGMA synchronous=NORMAL;")
+        connection.execute("PRAGMA busy_timeout=5000;")
+    except sqlite3.DatabaseError:
+        pass
     connection.execute("ATTACH DATABASE ? AS news_db", (str(settings.news_db_path),))
     return connection
 
@@ -553,12 +564,18 @@ def _news_source_service_name(source: str) -> str:
 
 
 def _news_source_kind(source: str) -> str:
-    return "api" if source == "marketaux" else "rss"
+    if source in {"marketaux", "yfinance"}:
+        return "api"
+    return "rss"
 
 
 def _news_source_interval_seconds(source: str) -> int:
     if source == "marketaux":
         return settings.MARKETAUX_POLL_INTERVAL_SECONDS
+    if source == "googlenews_ticker":
+        return settings.GOOGLE_NEWS_TICKER_POLL_INTERVAL_SECONDS
+    if source == "yfinance":
+        return settings.YFINANCE_NEWS_POLL_INTERVAL_SECONDS
     return settings.NEWS_POLL_INTERVAL_SECONDS
 
 
@@ -919,7 +936,7 @@ def _matched_symbols_text(symbols: list[str]) -> str:
 
 
 def _gate_run(runs: list[dict[str, Any]]) -> dict[str, Any] | None:
-    for stage in ("groq_gate", "finbert_filter"):
+    for stage in ("ollama_triage", "groq_gate", "finbert_filter"):
         run = next((item for item in runs if item.get("stage") == stage), None)
         if run is not None:
             return run
@@ -938,19 +955,31 @@ def _news_status(headline: dict[str, Any], brief: dict[str, Any] | None, runs: l
 
     gate_run = _gate_run(runs)
     gate_output = gate_run.get("output_payload") if isinstance(gate_run, dict) else {}
-    matched_symbols = list(gate_output.get("matched_symbols", [])) if isinstance(gate_output, dict) else []
+    if isinstance(gate_output, dict):
+        matched_symbols = list(gate_output.get("matched_symbols") or gate_output.get("symbols") or [])
+    else:
+        matched_symbols = []
     gate_stage = str(gate_run.get("stage") or "") if isinstance(gate_run, dict) else ""
     if gate_run is not None and gate_run.get("status") == "rejected":
         if matched_symbols:
             return "filtered", f"Matched {_matched_symbols_text(matched_symbols)}, but the gate still rejected it."
+        if gate_stage == "ollama_triage":
+            relevance = (gate_output.get("relevance") or "") if isinstance(gate_output, dict) else ""
+            return "filtered", f"Ollama triage: {relevance or 'irrelevant'} — no tracked ticker detected."
         if gate_stage == "finbert_filter":
             return "filtered", "Filtered out because it did not match a tracked ticker."
         return "filtered", "Filtered out because no tradable NSE symbol could be validated."
 
     if gate_run is not None and gate_run.get("status") == "accepted":
+        gate_label = "Ollama triage" if gate_stage == "ollama_triage" else "gate"
+        sentiment = ""
+        if gate_stage == "ollama_triage" and isinstance(gate_output, dict):
+            s = gate_output.get("sentiment")
+            if s and s != "neutral":
+                sentiment = f" ({s})"
         if processed_at:
-            return "processing", f"Matched {_matched_symbols_text(matched_symbols)} and passed the gate, but the deep analysis is not stored yet."
-        return "processing", f"Matched {_matched_symbols_text(matched_symbols)} and passed the gate. Waiting for the deep analysis."
+            return "processing", f"Matched {_matched_symbols_text(matched_symbols)} via {gate_label}{sentiment}, but the deep analysis is not stored yet."
+        return "processing", f"Matched {_matched_symbols_text(matched_symbols)} via {gate_label}{sentiment}. Waiting for the deep analysis."
 
     if processed_at:
         return "filtered", "Processed without producing a stored brief."
@@ -961,7 +990,10 @@ def _news_status(headline: dict[str, Any], brief: dict[str, Any] | None, runs: l
 def _news_matched_symbols(runs: list[dict[str, Any]]) -> list[str]:
     gate_run = _gate_run(runs)
     output = gate_run.get("output_payload") if isinstance(gate_run, dict) else {}
-    matched = output.get("matched_symbols", []) if isinstance(output, dict) else []
+    if not isinstance(output, dict):
+        return []
+    # Support both FinBERT ("matched_symbols") and Ollama triage ("symbols") field names
+    matched = output.get("matched_symbols") or output.get("symbols") or []
     return [str(symbol).upper() for symbol in matched]
 
 
@@ -1593,9 +1625,9 @@ def _flow_event_summary(event: dict[str, Any]) -> str:
         matched_text = ""
         if isinstance(matched_symbols, list) and matched_symbols:
             matched_text = f" · gate matched {', '.join(str(symbol) for symbol in matched_symbols)}"
-        if service == "news_poller" and stage in {"groq_gate", "finbert_filter"}:
+        if service == "news_poller" and stage in {"ollama_triage", "groq_gate", "finbert_filter"}:
             accepted = payload.get("accepted")
-            gate_label = "Groq gate" if stage == "groq_gate" else "FinBERT"
+            gate_label = "Ollama triage" if stage == "ollama_triage" else ("Groq gate" if stage == "groq_gate" else "FinBERT")
             if accepted is True:
                 return f"{gate_label} accepted{matched_text}"
             if accepted is False:
@@ -1776,7 +1808,7 @@ def _build_lineage_flow(
         trades=trades,
         pending_actions=pending_actions,
         monitor_plans=monitor_plans,
-        default_status="pending",
+        default_status="none",
         default_reason=trigger_reason or "Waiting for the trigger to start the debate.",
     )
 
@@ -2335,15 +2367,25 @@ def _load_news_lineage_summaries(
     for row in trigger_rows:
         payload = _json_loads(row["payload"]) or {}
         hid = _event_headline_id(payload)
+        cluster_size = int(payload.get("cluster_size") or 1)
+        cluster_headline_ids = list(payload.get("headline_ids") or [])
+        trigger_summary = {
+            "id": row["id"],
+            "kind": payload.get("kind"),
+            "symbol": row["symbol"],
+            "debate_id": row["debate_id"],
+            "trade_id": row["trade_id"],
+            "created_at": row["created_at"],
+            "cluster_size": cluster_size,
+            "cluster_headline_ids": cluster_headline_ids,
+        }
+        # Map primary headline_id
         if hid and hid in id_set and hid not in triggers_by_headline:
-            triggers_by_headline[hid] = {
-                "id": row["id"],
-                "kind": payload.get("kind"),
-                "symbol": row["symbol"],
-                "debate_id": row["debate_id"],
-                "trade_id": row["trade_id"],
-                "created_at": row["created_at"],
-            }
+            triggers_by_headline[hid] = trigger_summary
+        # Map all clustered headline_ids to the same trigger/debate lineage
+        for clustered_hid in cluster_headline_ids:
+            if clustered_hid and clustered_hid in id_set and clustered_hid not in triggers_by_headline:
+                triggers_by_headline[clustered_hid] = trigger_summary
 
     debate_ids = sorted({trig["debate_id"] for trig in triggers_by_headline.values() if trig.get("debate_id")})
     debates_by_id: dict[str, dict[str, Any]] = {}
@@ -2390,6 +2432,8 @@ def _load_news_lineage_summaries(
                 "kind": trig.get("kind"),
                 "symbol": trig.get("symbol"),
                 "created_at": trig["created_at"],
+                "cluster_size": trig.get("cluster_size", 1),
+                "cluster_headline_ids": trig.get("cluster_headline_ids", []),
             },
             "debate": None,
             "execution": None,

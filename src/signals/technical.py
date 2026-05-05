@@ -4,10 +4,9 @@ import argparse
 from datetime import UTC, date, datetime, timedelta
 import math
 
-import httpx
 import pandas as pd
 
-from src.data.upstox_client import UpstoxClient
+from src.data.providers import get_candle_provider
 
 from .base import TechnicalView
 
@@ -168,23 +167,15 @@ def score(symbol: str, candles: pd.DataFrame) -> TechnicalView:
 
 
 def _load_live_candles(symbol: str, interval: str, lookback_days: int) -> pd.DataFrame:
-    client = UpstoxClient()
-    try:
-        to_ts = date.today()
-        from_ts = to_ts - timedelta(days=lookback_days)
-        try:
-            return client.get_candles(symbol, interval, from_ts, to_ts)
-        except httpx.HTTPStatusError as error:
-            if error.response.status_code != 400:
-                raise
-            to_ts = date.today() - timedelta(days=1)
-            from_ts = to_ts - timedelta(days=lookback_days)
-            try:
-                return client.get_candles(symbol, interval, from_ts, to_ts)
-            except httpx.HTTPStatusError:
-                return client.get_candles(symbol, "1d", to_ts - timedelta(days=max(lookback_days, 120)), to_ts)
-    finally:
-        client.close()
+    provider = get_candle_provider()
+    to_ts = date.today()
+    from_ts = to_ts - timedelta(days=lookback_days)
+    frame = provider.get_candles(symbol, interval, from_ts, to_ts)
+    if frame is None or frame.empty:
+        fallback_to = date.today() - timedelta(days=1)
+        fallback_from = fallback_to - timedelta(days=max(lookback_days, 120))
+        frame = provider.get_candles(symbol, "1d", fallback_from, fallback_to)
+    return frame
 
 
 def _parse_args() -> argparse.Namespace:

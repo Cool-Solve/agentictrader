@@ -132,6 +132,18 @@ class TradeDecision(BaseModel):
     monitor_plan: MonitorPlan | None = None
 
 
+class PortfolioContext(BaseModel):
+    total_equity: float
+    start_of_day_equity: float
+    day_pnl: float
+    gross_exposure: float
+    gross_exposure_pct: float
+    cash_pct: float
+    open_positions: int
+    max_positions: int
+    position_concentrations: dict[str, float] = Field(default_factory=dict)
+
+
 class DebateInput(BaseModel):
     symbol: str
     technical: TechnicalView
@@ -144,6 +156,7 @@ class DebateInput(BaseModel):
     global_cues: GlobalCues
     triggered_by: Literal["news", "indicator", "risk_check", "manual", "monitor"]
     trigger_context: dict[str, Any] = Field(default_factory=dict)
+    portfolio_context: PortfolioContext | None = None
 
 
 class DebateState(DebateInput):
@@ -158,6 +171,10 @@ class DebateState(DebateInput):
     decision: TradeDecision | None = None
     transcript: list[DebateTurn] = Field(default_factory=list)
     tool_calls: list[ToolResult] = Field(default_factory=list)
+    memory_synced_at: datetime | None = None
+    memory_sync_last_attempt_at: datetime | None = None
+    memory_sync_last_error: str | None = None
+    memory_sync_attempts: int = 0
 
     @classmethod
     def from_input(

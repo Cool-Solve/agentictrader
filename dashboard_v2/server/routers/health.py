@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any
 from urllib.parse import parse_qs, urlparse
 from uuid import uuid4
@@ -26,6 +26,44 @@ router = APIRouter()
 @router.get("/health")
 def get_health(conn: sqlite3.Connection = Depends(get_db)) -> dict[str, Any]:
     return load_health(conn)
+
+
+@router.get("/health/gaps")
+def get_news_backfill_gaps(
+    conn: sqlite3.Connection = Depends(get_db),
+    days: int = 7,
+) -> dict[str, Any]:
+    days = max(1, min(days, 30))
+    since = (datetime.now(UTC) - timedelta(days=days)).isoformat()
+    rows = conn.execute(
+        """
+        SELECT created_at, payload
+        FROM system_events
+        WHERE source = 'news_pipeline'
+          AND event_type = 'news_backfill_gap'
+          AND created_at >= ?
+        ORDER BY created_at DESC
+        LIMIT 200
+        """,
+        (since,),
+    ).fetchall()
+    gaps: list[dict[str, Any]] = []
+    for row in rows:
+        try:
+            payload = json.loads(row["payload"]) if row["payload"] else {}
+        except (TypeError, ValueError):
+            payload = {}
+        gaps.append(
+            {
+                "created_at": row["created_at"],
+                "source": payload.get("source"),
+                "gap_seconds": payload.get("gap_seconds"),
+                "inserted": payload.get("inserted"),
+                "strategy": payload.get("strategy"),
+                "error": payload.get("error"),
+            }
+        )
+    return {"gaps": gaps, "days": days}
 
 
 class UpstoxAuthUrlResponse(BaseModel):

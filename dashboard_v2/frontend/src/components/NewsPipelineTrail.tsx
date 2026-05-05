@@ -17,7 +17,7 @@ function buildPipelineInput(item: NewsItem): PipelineInput {
     analysis_runs: item.analysis_runs ?? [],
     brief: item.brief ?? null,
     trigger: item.trigger
-      ? { symbol: item.trigger.symbol, kind: item.trigger.kind }
+      ? { symbol: item.trigger.symbol, kind: item.trigger.kind, cluster_size: item.trigger.cluster_size }
       : null,
     debate: item.debate
       ? {

@@ -11,7 +11,7 @@ from qdrant_client.http import models as qdrant_models
 
 from src.config import settings
 from src.data.rss_poller import RSSPoller
-from src.journal.sqlite_store import count_rows, list_service_heartbeats
+from src.journal.sqlite_store import count_rows, list_service_heartbeats, list_system_events, upsert_service_heartbeat
 from src.news import gemini_deep_pass
 from src.news import pipeline as news_pipeline_module
 from src.news.pipeline import NewsBrief, NewsPipeline, RawHeadline
@@ -64,7 +64,7 @@ async def test_news_pipeline_processes_material_headlines_end_to_end(
 
 
 @pytest.mark.asyncio
-async def test_gemini_parse_failure_invokes_groq_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
+async def test_gemini_parse_failure_falls_to_heuristic(monkeypatch: pytest.MonkeyPatch) -> None:
     headline = RawHeadline(
         id="headline-1",
         source="moneycontrol",
@@ -73,35 +73,194 @@ async def test_gemini_parse_failure_invokes_groq_fallback(monkeypatch: pytest.Mo
         body="Reliance Industries shares gained after better than expected quarterly earnings.",
         fetched_at=datetime.now(UTC),
     )
-    calls = {"groq": 0}
 
     async def fake_gemini(prompt: str) -> str:
         return "{not-valid-json"
 
-    async def fake_groq(prompt: str) -> str:
-        calls["groq"] += 1
-        return json.dumps(
-            {
-                "headline_id": headline.id,
-                "tickers": ["RELIANCE"],
-                "event_type": "earnings",
-                "direction": "bullish",
-                "magnitude": 4,
-                "time_sensitivity": "intraday",
-                "rationale": "Fallback parser still generated a valid brief.",
-                "counter_considerations": "Further confirmation may be needed once the primary path recovers.",
-                "generated_at": datetime.now(UTC).isoformat(),
-            }
-        )
-
     monkeypatch.setattr(gemini_deep_pass, "_generate_with_gemini", fake_gemini)
-    monkeypatch.setattr(gemini_deep_pass, "_generate_with_groq", fake_groq)
 
     brief = await gemini_deep_pass.process(headline)
 
-    assert calls["groq"] == 1
+    assert brief.headline_id == headline.id
+    # Heuristic fallback produces a brief based on keyword matching
+    assert isinstance(brief.tickers, list)
+
+
+@pytest.mark.asyncio
+async def test_groq_gate_success_stores_brief(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from src.news import groq_gate
+
+    monkeypatch.setattr(settings, "DATA_DIR", str(tmp_path))
+    monkeypatch.setattr(settings, "GROQ_GATE_ENABLED", True)
+
+    headline = RawHeadline(
+        id="headline-gate-1",
+        source="moneycontrol",
+        url="https://example.com/headline-gate-1",
+        title="RELIANCE surges after strong Q4 earnings beat",
+        body="Reliance Industries shares gained after better than expected quarterly earnings.",
+        fetched_at=datetime.now(UTC),
+    )
+
+    canned_brief = NewsBrief(
+        headline_id=headline.id,
+        tickers=["RELIANCE"],
+        event_type="earnings",
+        direction="bullish",
+        magnitude=4,
+        time_sensitivity="intraday",
+        rationale="Strong Q4 earnings beat expectations.",
+        counter_considerations="Market may have already priced in the beat.",
+        generated_at=datetime.now(UTC),
+    )
+    canned_trace = groq_gate.GroqGateTrace(
+        model="qwen/qwen3-32b",
+        status="accepted",
+        latency_ms=150.0,
+        prompt="test",
+        raw_text="{}",
+        payload=canned_brief.model_dump(mode="json"),
+    )
+
+    async def fake_groq_gate(h, *, article_text=None):
+        return canned_brief, canned_trace
+
+    monkeypatch.setattr(groq_gate, "process_with_trace", fake_groq_gate)
+
+    # Stub article scraping
+    async def no_scrape(url):
+        return None
+    monkeypatch.setattr("src.news.article_scraper.fetch_article_text", no_scrape)
+
+    qdrant = QdrantClient(location=":memory:")
+    pipeline = NewsPipeline(qdrant_client=qdrant, embedding_provider=lambda _: [0.1] * 8)
+
+    brief = await pipeline._run_deep_pass(headline)
+
+    assert brief is not None
     assert brief.headline_id == headline.id
     assert brief.direction == "bullish"
+    assert count_rows("news_briefs") == 1
+
+
+@pytest.mark.asyncio
+async def test_groq_gate_failure_falls_to_gemini(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from src.news import groq_gate
+
+    monkeypatch.setattr(settings, "DATA_DIR", str(tmp_path))
+    monkeypatch.setattr(settings, "GROQ_GATE_ENABLED", True)
+
+    headline = RawHeadline(
+        id="headline-gate-2",
+        source="moneycontrol",
+        url="https://example.com/headline-gate-2",
+        title="RELIANCE surges after strong Q4 earnings beat",
+        body="Reliance Industries shares gained.",
+        fetched_at=datetime.now(UTC),
+    )
+
+    async def failing_groq_gate(h, *, article_text=None):
+        raise RuntimeError("Groq rate limit hit")
+
+    monkeypatch.setattr(groq_gate, "process_with_trace", failing_groq_gate)
+
+    canned_brief = NewsBrief(
+        headline_id=headline.id,
+        tickers=["RELIANCE"],
+        event_type="earnings",
+        direction="bullish",
+        magnitude=4,
+        time_sensitivity="intraday",
+        rationale="Gemini analysis.",
+        counter_considerations="None.",
+        generated_at=datetime.now(UTC),
+    )
+
+    async def fake_deep_pass(h, article_text=None):
+        from src.news.gemini_deep_pass import DeepPassTrace
+        return canned_brief, DeepPassTrace(
+            provider="gemini", model="gemini-test", status="accepted",
+            latency_ms=200.0, prompt="test", raw_text="{}", payload={},
+        )
+
+    # Stub article scraping
+    async def no_scrape(url):
+        return None
+    monkeypatch.setattr("src.news.article_scraper.fetch_article_text", no_scrape)
+
+    qdrant = QdrantClient(location=":memory:")
+    pipeline = NewsPipeline(
+        qdrant_client=qdrant,
+        deep_pass_processor=fake_deep_pass,
+        embedding_provider=lambda _: [0.1] * 8,
+    )
+
+    brief = await pipeline._run_deep_pass(headline)
+
+    assert brief is not None
+    assert brief.headline_id == headline.id
+    assert count_rows("news_briefs") == 1
+
+
+@pytest.mark.asyncio
+async def test_groq_gate_disabled_skips_to_gemini(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(settings, "DATA_DIR", str(tmp_path))
+    monkeypatch.setattr(settings, "GROQ_GATE_ENABLED", False)
+
+    headline = RawHeadline(
+        id="headline-gate-3",
+        source="moneycontrol",
+        url="https://example.com/headline-gate-3",
+        title="RELIANCE surges after strong Q4 earnings beat",
+        body="Reliance Industries shares gained.",
+        fetched_at=datetime.now(UTC),
+    )
+
+    canned_brief = NewsBrief(
+        headline_id=headline.id,
+        tickers=["RELIANCE"],
+        event_type="earnings",
+        direction="bullish",
+        magnitude=4,
+        time_sensitivity="intraday",
+        rationale="Gemini analysis.",
+        counter_considerations="None.",
+        generated_at=datetime.now(UTC),
+    )
+
+    async def fake_deep_pass(h, article_text=None):
+        from src.news.gemini_deep_pass import DeepPassTrace
+        return canned_brief, DeepPassTrace(
+            provider="gemini", model="gemini-test", status="accepted",
+            latency_ms=200.0, prompt="test", raw_text="{}", payload={},
+        )
+
+    # Stub article scraping
+    async def no_scrape(url):
+        return None
+    monkeypatch.setattr("src.news.article_scraper.fetch_article_text", no_scrape)
+
+    qdrant = QdrantClient(location=":memory:")
+    pipeline = NewsPipeline(
+        qdrant_client=qdrant,
+        deep_pass_processor=fake_deep_pass,
+        embedding_provider=lambda _: [0.1] * 8,
+    )
+
+    brief = await pipeline._run_deep_pass(headline)
+
+    assert brief is not None
+    assert brief.headline_id == headline.id
+    assert count_rows("news_briefs") == 1
 
 
 def test_pipeline_coerces_existing_newsbrief_instances() -> None:
@@ -374,3 +533,130 @@ async def test_run_forever_once_records_source_heartbeats(
     assert heartbeats["news_source:moneycontrol"]["status"] == "ok"
     assert heartbeats["news_source:marketaux"]["status"] == "ok"
     assert heartbeats["news_source:marketaux"]["payload"]["headlines_inserted"] == 2
+
+
+@pytest.mark.asyncio
+async def test_backfill_sources_once_detects_gap_and_logs_event(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(settings, "DATA_DIR", str(tmp_path))
+    from src.news.backfill import backfill_sources_once
+    from src.data.marketaux_client import MarketauxClient
+    from src.data.rss_poller import RSSPoller
+
+    stale_at = datetime.now(UTC) - timedelta(minutes=30)
+    upsert_service_heartbeat(
+        {
+            "service": "news_source:marketaux",
+            "status": "ok",
+            "last_seen_at": stale_at,
+            "payload": {"check_interval_seconds": 240},
+        }
+    )
+    upsert_service_heartbeat(
+        {
+            "service": "news_source:moneycontrol",
+            "status": "ok",
+            "last_seen_at": stale_at,
+            "payload": {"check_interval_seconds": 30},
+        }
+    )
+
+    captured: dict[str, object] = {}
+
+    class FakeMarketauxClient:
+        api_key = "test"
+
+        def ingest_watchlist(self, symbols, *, limit, raise_on_error, published_after):
+            captured["marketaux_symbols"] = list(symbols)
+            captured["marketaux_published_after"] = published_after
+            return 3
+
+    class FakeRSSPoller:
+        feeds = RSSPoller.feeds
+
+        async def poll_once(self):
+            captured["rss_poll_once_called"] = True
+            return 5
+
+    class FakeYFinancePoller:
+        async def backfill_all_once(self):
+            captured["yfinance_called"] = True
+            return 0
+
+    class FakePipeline:
+        def __init__(self):
+            self.events: list[dict] = []
+
+        def _record_event(self, event_type, *, level="info", payload=None, **_):
+            self.events.append({"event_type": event_type, "level": level, "payload": payload or {}})
+
+    pipeline = FakePipeline()
+    interval_by_source = {source: 30 for source in RSSPoller.feeds}
+    interval_by_source["marketaux"] = 240
+    interval_by_source["yfinance"] = 180
+
+    summaries = await backfill_sources_once(
+        pipeline=pipeline,
+        rss_poller=FakeRSSPoller(),
+        marketaux_client=FakeMarketauxClient(),
+        yfinance_poller=FakeYFinancePoller(),
+        symbols=["RELIANCE"],
+        interval_by_source=interval_by_source,
+    )
+
+    assert "marketaux" in summaries
+    assert "moneycontrol" in summaries
+    assert captured.get("rss_poll_once_called") is True
+    assert captured["marketaux_symbols"] == ["RELIANCE"]
+    assert isinstance(captured["marketaux_published_after"], datetime)
+    assert summaries["marketaux"]["inserted"] == 3
+    event_types = {event["event_type"] for event in pipeline.events}
+    assert event_types == {"news_backfill_gap"}
+    sources_seen = {event["payload"]["source"] for event in pipeline.events}
+    assert "marketaux" in sources_seen
+    assert "moneycontrol" in sources_seen
+
+
+@pytest.mark.asyncio
+async def test_backfill_sources_once_no_gap_returns_empty(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(settings, "DATA_DIR", str(tmp_path))
+    from src.news.backfill import backfill_sources_once
+    from src.data.rss_poller import RSSPoller
+
+    fresh_at = datetime.now(UTC) - timedelta(seconds=30)
+    upsert_service_heartbeat(
+        {
+            "service": "news_source:marketaux",
+            "status": "ok",
+            "last_seen_at": fresh_at,
+            "payload": {"check_interval_seconds": 240},
+        }
+    )
+
+    class FakePipeline:
+        def _record_event(self, *args, **kwargs):
+            raise AssertionError("should not record events on fresh heartbeats")
+
+    class FakeRSSPoller:
+        feeds = RSSPoller.feeds
+
+        async def poll_once(self):
+            raise AssertionError("should not poll RSS on fresh heartbeats")
+
+    interval_by_source = {source: 30 for source in RSSPoller.feeds}
+    interval_by_source["marketaux"] = 240
+    interval_by_source["yfinance"] = 180
+
+    summaries = await backfill_sources_once(
+        pipeline=FakePipeline(),
+        rss_poller=FakeRSSPoller(),
+        marketaux_client=None,
+        yfinance_poller=None,
+        symbols=["RELIANCE"],
+        interval_by_source=interval_by_source,
+    )
+
+    assert summaries == {}

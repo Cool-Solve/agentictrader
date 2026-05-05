@@ -843,6 +843,56 @@ def test_network_partition_drill_cli(tmp_path) -> None:
     assert payload["result"]["fills_flattened"] >= 1
 
 
+@pytest.mark.asyncio
+async def test_pending_action_expires_when_ttl_passed_during_downtime(
+    tmp_path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(settings, "DATA_DIR", str(tmp_path))
+    closed_now = datetime(2026, 4, 13, 14, 45, tzinfo=UTC)
+    wake_time = datetime(2026, 4, 16, 5, 0, tzinfo=UTC)  # ~2.5 days later, market open
+    insert_news_brief(
+        {
+            "headline_id": "headline-ttl",
+            "tickers": ["RELIANCE"],
+            "event_type": "earnings",
+            "direction": "bullish",
+            "magnitude": 3,
+            "time_sensitivity": "immediate",
+            "rationale": "beat",
+            "counter_considerations": "valuation",
+            "generated_at": closed_now.isoformat(),
+        }
+    )
+    current_time = [closed_now]
+    broker = PaperBroker(start_cash=100_000.0)
+    calls = {"debates": 0}
+    orchestrator = ExecutionOrchestrator(
+        broker,
+        notifier=_Notifier(),
+        debate_runner=lambda debate_input: _fake_runner(debate_input, calls),
+        debate_input_builder=_build_input,
+        now_provider=lambda: current_time[0],
+    )
+
+    triggers = orchestrator.poll_news_triggers()
+    queued = await orchestrator.process_trigger(triggers[0])
+    assert queued.status == "queued"
+    assert count_rows("pending_actions") == 1
+
+    current_time[0] = wake_time
+    results = await orchestrator.process_pending_actions_once()
+    pending = list_pending_actions()
+
+    assert calls["debates"] == 0
+    assert count_rows("trades") == 0
+    assert all(result.status != "filled" for result in results)
+    assert pending[0]["status"] == "expired"
+    assert pending[0]["resolved_at"] is not None
+    payload = pending[0]["payload"] or {}
+    assert payload.get("resolution_reason") == "ttl_expired_during_downtime"
+    assert payload.get("time_sensitivity") == "immediate"
+
+
 def test_orchestrator_refuses_live_without_canary(tmp_path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(settings, "DATA_DIR", str(tmp_path))
     monkeypatch.setattr(settings, "LIVE", True)

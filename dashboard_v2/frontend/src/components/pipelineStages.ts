@@ -15,7 +15,7 @@ export interface PipelineInput {
   source?: string | null;
   analysis_runs: AnalysisRun[];
   brief: Record<string, unknown> | null;
-  trigger: { symbol?: string | null; kind?: string | null } | null;
+  trigger: { symbol?: string | null; kind?: string | null; cluster_size?: number } | null;
   debate: {
     decision_label?: string | null;
     decision_action?: string | null;
@@ -69,24 +69,44 @@ function ingestStage(input: PipelineInput): Stage {
   };
 }
 
+function gateLabel(run: AnalysisRun): string {
+  if (run.stage === 'ollama_triage') return 'Ollama';
+  if (run.stage === 'groq_gate') return 'Groq';
+  return 'FinBERT';
+}
+
+function gateDetail(run: AnalysisRun, duration: string | undefined): string {
+  const parts: string[] = [];
+  if (run.stage === 'ollama_triage') {
+    const out = run.output_payload ?? {};
+    const relevance = typeof out.relevance === 'string' ? (out.relevance as string) : null;
+    const sentiment = typeof out.sentiment === 'string' ? (out.sentiment as string) : null;
+    if (relevance && relevance !== 'actionable') parts.push(relevance);
+    if (sentiment && sentiment !== 'neutral') parts.push(sentiment);
+  }
+  if (duration) parts.push(duration);
+  return parts.join(' · ') || undefined as unknown as string;
+}
+
 function gateStage(runs: AnalysisRun[]): Stage {
-  const run = findAnalysisRun(runs, ['groq_gate', 'finbert_filter']);
+  const run = findAnalysisRun(runs, ['ollama_triage', 'groq_gate', 'finbert_filter']);
   if (!run) {
     return { key: 'gate', label: 'Gate', state: 'pending', detail: 'waiting' };
   }
+  const label = gateLabel(run);
   const duration = formatDuration(run.latency_ms);
   if (run.status === 'accepted' || run.status === 'ok') {
-    return { key: 'gate', label: 'Gate', state: 'done', detail: duration };
+    return { key: 'gate', label, state: 'done', detail: gateDetail(run, duration) };
   }
   if (run.status === 'rejected') {
     return {
       key: 'gate',
-      label: 'Gate',
+      label,
       state: 'skipped',
       detail: `rejected${duration ? ` · ${duration}` : ''}`,
     };
   }
-  return { key: 'gate', label: 'Gate', state: 'error', detail: run.status };
+  return { key: 'gate', label, state: 'error', detail: run.status };
 }
 
 function deepPassStage(runs: AnalysisRun[], gate: Stage): Stage {
@@ -129,13 +149,16 @@ function briefStage(input: PipelineInput, deep: Stage): Stage {
 
 function triggerStage(input: PipelineInput, brief: Stage): Stage {
   if (input.trigger) {
+    const clusterSize = input.trigger.cluster_size ?? 1;
+    const symbolDetail = input.trigger.symbol
+      ? `for ${input.trigger.symbol}`
+      : input.trigger.kind ?? 'fired';
+    const detail = clusterSize > 1 ? `${symbolDetail} · ${clusterSize} sources` : symbolDetail;
     return {
       key: 'trigger',
       label: 'Trigger',
       state: 'done',
-      detail: input.trigger.symbol
-        ? `for ${input.trigger.symbol}`
-        : input.trigger.kind ?? 'fired',
+      detail,
     };
   }
   if (brief.state === 'done') {

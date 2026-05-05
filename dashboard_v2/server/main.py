@@ -27,6 +27,11 @@ from dashboard_v2.server.routers import (
     tools,
     watchlist,
 )
+from dashboard_v2.server.routers.watchlist import get_effective_watchlist
+from src.execution.dashboard_tick_supervisor import (
+    start_dashboard_tick_supervisor,
+    stop_dashboard_tick_supervisor,
+)
 
 FRONTEND_DIST = Path(__file__).resolve().parent.parent / "frontend" / "dist"
 
@@ -36,8 +41,15 @@ async def lifespan(app: FastAPI):
     bus = EventBus(poll_seconds=2.0)
     app.state.event_bus = bus
     bus.start()
-    yield
-    bus.stop()
+    tick_supervisor = start_dashboard_tick_supervisor(
+        symbols_provider=get_effective_watchlist,
+    )
+    app.state.tick_supervisor = tick_supervisor
+    try:
+        yield
+    finally:
+        await stop_dashboard_tick_supervisor()
+        bus.stop()
 
 
 def create_app() -> FastAPI:

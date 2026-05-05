@@ -18,10 +18,13 @@ except Exception:  # pragma: no cover
     hf_pipeline = None
 
 _CLASSIFIER = None
-_SYMBOL_ALIASES: dict[str, tuple[str, ...]] = {
-    "LT": ("L&T", "Larsen & Toubro", "Larsen and Toubro"),
-    "RELIANCE": ("Reliance", "Reliance Industries", "Reliance Industries Ltd", "Reliance Industries Limited"),
-}
+try:
+    from src.news.ollama_triage import NSE_COMPANY_NAMES as _SYMBOL_ALIASES
+except ImportError:
+    _SYMBOL_ALIASES: dict[str, tuple[str, ...]] = {
+        "LT": ("L&T", "Larsen & Toubro", "Larsen and Toubro"),
+        "RELIANCE": ("Reliance", "Reliance Industries", "Reliance Industries Ltd", "Reliance Industries Limited"),
+    }
 
 
 class MaterialityDecision(BaseModel):

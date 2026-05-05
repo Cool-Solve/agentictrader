@@ -19,7 +19,7 @@ from src.dashboard.queries import (
     load_positions_table,
     load_signal_details,
 )
-from src.data.upstox_client import UpstoxClient
+from src.data.providers import get_candle_provider
 from src.tools.cache_reader import TOOL_TTLS, read_cached
 
 LOGGER = logging.getLogger(__name__)
@@ -47,7 +47,7 @@ _CHEAP_BACKGROUND_TOOLS: tuple[str, ...] = (
     "fundamentals",
 )
 
-_candles_cache: dict[tuple[str, str, int], tuple[float, dict[str, Any]]] = {}
+_candles_cache: dict[tuple[str, str, int, int | None], tuple[float, dict[str, Any]]] = {}
 _CANDLES_TTL_SECONDS = 60.0
 
 
@@ -248,32 +248,36 @@ async def get_stock_detail(
 @router.get("/stock/{symbol}/candles")
 def get_stock_candles(
     symbol: str,
-    lookback: int = Query(120, ge=1, le=500),
+    lookback: int = Query(120, ge=1, le=2000),
     interval: str = Query("day"),
+    days: int | None = Query(None, ge=1, le=400),
 ) -> dict[str, Any]:
     symbol = symbol.strip().upper()
     if not symbol:
         raise HTTPException(status_code=400, detail="Symbol is required")
-    key = (symbol, interval, lookback)
+    key = (symbol, interval, lookback, days)
     entry = _candles_cache.get(key)
     if entry is not None and entry[0] > time.monotonic():
         return entry[1]
 
-    client = UpstoxClient()
+    if days is not None:
+        date_range_days = days
+    elif interval in ("1m", "1min", "1minute"):
+        date_range_days = max(lookback // 375 + 1, 2)
+    elif interval in ("5m", "5min", "5minute"):
+        date_range_days = max(lookback // 75 + 1, 2)
+    elif interval in ("15m", "15min", "15minute"):
+        date_range_days = max(lookback // 25 + 1, 7)
+    else:
+        date_range_days = max(lookback * 2, lookback + 10)
+
     try:
         end = date.today()
-        start = end - timedelta(days=max(lookback * 2, lookback + 10))
-        frame = client.get_candles(symbol, interval, start, end)
+        start = end - timedelta(days=date_range_days)
+        frame = get_candle_provider().get_candles(symbol, interval, start, end)
     except Exception as error:
         LOGGER.warning("Candles fetch for %s failed: %s", symbol, error)
         raise HTTPException(status_code=502, detail=str(error)) from error
-    finally:
-        close = getattr(client, "close", None)
-        if callable(close):
-            try:
-                close()
-            except Exception:
-                pass
 
     if frame.empty:
         candles: list[dict[str, Any]] = []

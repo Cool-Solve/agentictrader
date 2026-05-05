@@ -17,6 +17,8 @@ from src.journal.sqlite_store import (
     upsert_position,
 )
 
+from uuid import uuid4
+
 from . import ExecutionPosition, Fill, PortfolioSnapshot
 
 
@@ -44,6 +46,12 @@ class PaperBroker:
         init_db()
         connection = sqlite3.connect(settings.trades_db_path)
         connection.row_factory = sqlite3.Row
+        try:
+            connection.execute("PRAGMA journal_mode=WAL;")
+            connection.execute("PRAGMA synchronous=NORMAL;")
+            connection.execute("PRAGMA busy_timeout=5000;")
+        except sqlite3.DatabaseError:
+            pass
         return connection
 
     def _load_state(self) -> None:
@@ -64,6 +72,16 @@ class PaperBroker:
         if not self._positions and last_trade is None:
             self._cash = self._default_start_cash
             self._start_of_day_equity = self._default_start_cash
+
+    def sync_cash(self) -> None:
+        """Re-read cash from the last trade record in the DB.
+
+        Call this periodically so that external writes (e.g. dashboard cash
+        deposits/withdrawals) are picked up by the in-memory broker.
+        """
+        last_trade = fetch_last_trade()
+        if last_trade is not None:
+            self._cash = float(last_trade.get("cash_after", self._cash))
 
     def _slippage_fraction(self, symbol: str) -> float:
         return 0.0005 if symbol.upper() in settings.watchlist_symbols else 0.001
@@ -145,6 +163,10 @@ class PaperBroker:
             position.last_price = float(last_price)
             position.updated_at = self._time_provider()
             position.unrealized_pnl = self._unrealized_pnl(position)
+            if position.highest_price_since_entry is None or last_price > position.highest_price_since_entry:
+                position.highest_price_since_entry = last_price
+            if position.lowest_price_since_entry is None or last_price < position.lowest_price_since_entry:
+                position.lowest_price_since_entry = last_price
             self._persist_position(position, symbol=position.symbol)
         return self.snapshot()
 
@@ -167,6 +189,8 @@ class PaperBroker:
                     opened_at=fill.timestamp,
                     updated_at=fill.timestamp,
                     debate_id=decision.debate_id,
+                    highest_price_since_entry=fill.price,
+                    lowest_price_since_entry=fill.price,
                 )
             else:
                 if position.side != "LONG":
@@ -196,6 +220,8 @@ class PaperBroker:
                     opened_at=fill.timestamp,
                     updated_at=fill.timestamp,
                     debate_id=decision.debate_id,
+                    highest_price_since_entry=fill.price,
+                    lowest_price_since_entry=fill.price,
                 )
             else:
                 if position.side != "SHORT":
@@ -288,6 +314,48 @@ class PaperBroker:
 
         self._persist_fill(fill, cash_after=self._cash)
         return fill
+
+    def adjust_cash(self, amount: float, *, reason: str = "manual_adjustment", event_id: str | None = None) -> float:
+        """Add or remove cash from the portfolio.
+
+        Args:
+            amount: Positive to deposit, negative to withdraw.
+            reason: Human-readable reason for the adjustment.
+            event_id: Optional system_event id that triggered this adjustment.
+
+        Returns:
+            The new cash balance after the adjustment.
+
+        Raises:
+            ValueError: If a withdrawal would make cash negative.
+        """
+        if amount < 0 and (self._cash + amount) < 0:
+            raise ValueError(f"Insufficient cash: have {self._cash:.2f}, tried to withdraw {abs(amount):.2f}")
+
+        self._cash = round(self._cash + amount, 6)
+        side = "DEPOSIT" if amount >= 0 else "WITHDRAW"
+        now = self._time_provider()
+        payload: dict[str, Any] = {
+            "id": str(uuid4()),
+            "symbol": "_CASH",
+            "side": side,
+            "quantity": 1,
+            "price": round(abs(amount), 6),
+            "brokerage": 0.0,
+            "fees": 0.0,
+            "timestamp": now.isoformat(),
+            "mode": "paper",
+            "debate_id": None,
+            "cash_after": round(self._cash, 6),
+            "portfolio_start_of_day_equity": round(self._start_of_day_equity, 6),
+            "halt_new_entries": self._halt_new_entries,
+            "halted_reason": self._halted_reason,
+            "adjustment_amount": round(amount, 6),
+            "reason": reason,
+            "event_id": event_id,
+        }
+        insert_trade(payload)
+        return self._cash
 
     def flatten_all(self, reason: str = "flatten_all") -> list[Fill]:
         fills: list[Fill] = []

@@ -18,14 +18,6 @@ const STATUS_FILTER_OPTIONS = [
   { label: 'Processing', value: 'processing' },
   { label: 'Filtered', value: 'filtered' },
 ];
-const SOURCE_FILTER_OPTIONS = [
-  { label: 'All sources', value: '' },
-  { label: 'Moneycontrol', value: 'moneycontrol' },
-  { label: 'LiveMint', value: 'livemint' },
-  { label: 'Economic Times', value: 'economictimes' },
-  { label: 'BusinessLine', value: 'businessline' },
-  { label: 'Marketaux', value: 'marketaux' },
-];
 
 export default function NewsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -39,8 +31,20 @@ export default function NewsPage() {
   const page = showingAll ? 1 : normalizePositiveInt(searchParams.get('page'), 1);
   const newsQuery = useNews({ symbol, source, status, queryText, page, pageSize, allItems: showingAll });
   const sourceQuery = useNewsSources({ symbol, source, status, queryText, page, pageSize, allItems: showingAll });
+  // Unfiltered source list for the dropdown — always shows all sources regardless of current filters
+  const allSourcesQuery = useNewsSources({});
   const { data: pageData, isLoading, error } = newsQuery;
   const hasAdvancedFilters = Boolean(symbol || source || status || queryText);
+
+  const sourceFilterOptions = useMemo(() => {
+    const allOption = { label: 'All sources', value: '' };
+    const sources = allSourcesQuery.data;
+    if (!sources || sources.length === 0) return [allOption];
+    return [
+      allOption,
+      ...sources.map((s) => ({ label: formatSourceLabel(s.source), value: s.source })),
+    ];
+  }, [allSourcesQuery.data]);
 
   if (!pageData && isLoading && sourceQuery.isLoading) return <Skeleton />;
   if (error) return <div className="text-danger text-sm">{error.message}</div>;
@@ -96,7 +100,7 @@ export default function NewsPage() {
             setSearchParams(next, { replace: true });
           }}
         >
-          {SOURCE_FILTER_OPTIONS.map((option) => (
+          {sourceFilterOptions.map((option) => (
             <option key={option.value} value={option.value}>
               {option.label}
             </option>
@@ -569,5 +573,10 @@ function formatSourceLabel(source: string) {
     businessline: 'BusinessLine',
     marketaux: 'Marketaux',
   };
-  return labels[source] ?? source;
+  if (labels[source]) return labels[source];
+  // Turn GOOGLENEWS_TICKER → Google News Ticker, rss_custom → Rss Custom, etc.
+  return source
+    .toLowerCase()
+    .replace(/_/g, ' ')
+    .replace(/\b\w/g, (c) => c.toUpperCase());
 }

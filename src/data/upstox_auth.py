@@ -35,6 +35,13 @@ def resolve_live_access_token() -> str:
     return settings.UPSTOX_ACCESS_TOKEN.strip()
 
 
+def resolve_live_access_token_source() -> str:
+    """Return a label describing where the live access token was resolved from."""
+    if read_access_token():
+        return "token_file"
+    return "env_var"
+
+
 def write_access_token(token: str, path: str | Path | None = None) -> Path:
     normalized = token.strip()
     if not normalized:

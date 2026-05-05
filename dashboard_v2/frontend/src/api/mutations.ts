@@ -146,6 +146,22 @@ export function useUpdateControlSettings() {
   });
 }
 
+export function useAdjustCash() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { amount: number; type: 'deposit' | 'withdraw'; note?: string }) =>
+      apiFetch<{ ok: boolean; event_id: string; type: string; amount: number }>('/portfolio/adjust-cash', {
+        method: 'POST',
+        body: JSON.stringify(input),
+      }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['portfolio'] });
+      qc.invalidateQueries({ queryKey: ['overview'] });
+      qc.invalidateQueries({ queryKey: ['timeline'] });
+    },
+  });
+}
+
 export function useCreateUpstoxAuthorizeUrl() {
   return useMutation({
     mutationFn: () => apiFetch<UpstoxAuthorizeResponse>('/health/upstox/authorize'),

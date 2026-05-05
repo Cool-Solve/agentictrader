@@ -393,6 +393,8 @@ export interface NewsTriggerSummary {
   kind: string | null;
   symbol: string | null;
   created_at: string;
+  cluster_size?: number;
+  cluster_headline_ids?: string[];
 }
 
 export interface NewsDebateSummary {
@@ -485,6 +487,20 @@ export interface HealthData {
   last_successful_debate: { debate_id: string; created_at: string } | null;
 }
 
+export interface NewsBackfillGap {
+  created_at: string;
+  source: string | null;
+  gap_seconds: number | null;
+  inserted: number | null;
+  strategy: string | null;
+  error: string | null;
+}
+
+export interface NewsBackfillGapsData {
+  gaps: NewsBackfillGap[];
+  days: number;
+}
+
 export interface Quote {
   symbol: string;
   last_price: number | null;
@@ -548,6 +564,14 @@ export interface CandlesResponse {
   interval: string;
   candles: Candle[];
 }
+
+export type TimeframePreset = {
+  id: string;
+  label: string;
+  interval: string;
+  lookback: number;
+  days: number;
+};
 
 export interface PendingQueueItem {
   id: string;

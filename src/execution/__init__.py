@@ -49,6 +49,13 @@ class ExecutionPosition(BaseModel):
     realized_pnl: float = 0.0
     unrealized_pnl: float = 0.0
     payload: dict[str, Any] = Field(default_factory=dict)
+    exit_policy: str = "hard_target"
+    time_exit_minutes: float | None = None
+    trail_armed_at: datetime | None = None
+    active_trailing_stop: float | None = Field(default=None, ge=0.0)
+    trailing_reference_at: datetime | None = None
+    highest_price_since_entry: float | None = Field(default=None, ge=0.0)
+    lowest_price_since_entry: float | None = Field(default=None, ge=0.0)
 
     def signed_quantity(self) -> int:
         return self.quantity if self.side == "LONG" else -self.quantity

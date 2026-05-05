@@ -14,14 +14,17 @@ from dashboard_v2.server.deps import get_db
 from dashboard_v2.server.routers.watchlist import get_effective_watchlist
 from src.config import settings
 from src.dashboard.queries import load_last_quotes
-from src.data.upstox_client import UpstoxAuthError, UpstoxClient
+from src.data.providers import QuoteProvider, get_quote_provider
+from src.data.upstox_client import UpstoxAuthError
 
 LOGGER = logging.getLogger(__name__)
 
 router = APIRouter()
 
-_QUOTE_TTL_SECONDS = 3.0
+_QUOTE_TTL_SECONDS = 5.0
 _quote_cache: dict[str, tuple[float, dict[str, Any]]] = {}
+_inflight: dict[str, asyncio.Event] = {}
+_inflight_results: dict[str, dict[str, Any]] = {}
 
 
 class Quote(BaseModel):
@@ -34,7 +37,15 @@ class Quote(BaseModel):
     day_low: float | None = None
     volume: int | None = None
     timestamp: str
-    source: Literal["upstox_live", "snapshot", "stale_cache", "missing"]
+    source: Literal[
+        "upstox_live",
+        "upstox_ws",
+        "yfinance",
+        "composite",
+        "snapshot",
+        "stale_cache",
+        "missing",
+    ]
 
 
 class QuotesResponse(BaseModel):
@@ -47,9 +58,12 @@ def _coerce_float(value: Any) -> float | None:
     if value is None:
         return None
     try:
-        return float(value)
+        out = float(value)
     except (TypeError, ValueError):
         return None
+    if out != out:
+        return None
+    return out
 
 
 def _coerce_int(value: Any) -> int | None:
@@ -59,31 +73,6 @@ def _coerce_int(value: Any) -> int | None:
         return int(value)
     except (TypeError, ValueError):
         return None
-
-
-def _extract_quote_fields(raw: dict[str, Any]) -> dict[str, Any]:
-    ohlc = raw.get("ohlc") if isinstance(raw.get("ohlc"), dict) else {}
-    last_price = _coerce_float(raw.get("last_price") or raw.get("ltp") or raw.get("lastPrice"))
-    previous_close = _coerce_float(
-        ohlc.get("close") or raw.get("previous_close") or raw.get("prev_close") or raw.get("cp")
-    )
-    day_high = _coerce_float(ohlc.get("high") or raw.get("high") or raw.get("dayHigh"))
-    day_low = _coerce_float(ohlc.get("low") or raw.get("low") or raw.get("dayLow"))
-    volume = _coerce_int(raw.get("volume") or raw.get("vtt"))
-    day_change = None
-    day_change_pct = None
-    if last_price is not None and previous_close:
-        day_change = round(last_price - previous_close, 4)
-        day_change_pct = round(((last_price - previous_close) / previous_close) * 100, 4)
-    return {
-        "last_price": last_price,
-        "previous_close": previous_close,
-        "day_high": day_high,
-        "day_low": day_low,
-        "volume": volume,
-        "day_change": day_change,
-        "day_change_pct": day_change_pct,
-    }
 
 
 def _cached(symbol: str) -> dict[str, Any] | None:
@@ -100,27 +89,63 @@ def _remember(symbol: str, quote: dict[str, Any]) -> None:
     _quote_cache[symbol] = (time.monotonic() + _QUOTE_TTL_SECONDS, quote)
 
 
-def _fetch_one(client: UpstoxClient, symbol: str) -> dict[str, Any]:
+async def _fetch_one(provider: QuoteProvider, symbol: str) -> dict[str, Any] | None:
     cached = _cached(symbol)
     if cached is not None:
         return cached
+
+    inflight_event = _inflight.get(symbol)
+    if inflight_event is not None:
+        await inflight_event.wait()
+        return _inflight_results.get(symbol) or _cached(symbol)
+
+    event = asyncio.Event()
+    _inflight[symbol] = event
     try:
-        raw = client.get_full_market_quote(symbol)
-    except UpstoxAuthError as error:
-        LOGGER.warning("Upstox auth error fetching %s: %s", symbol, error)
-        raise
-    except Exception as error:  # network / parsing
-        LOGGER.warning("Upstox error fetching %s: %s", symbol, error)
-        raise
-    fields = _extract_quote_fields(raw if isinstance(raw, dict) else {})
-    quote = {
-        "symbol": symbol.upper(),
-        **fields,
-        "timestamp": datetime.now(UTC).isoformat(),
-        "source": "upstox_live",
-    }
-    _remember(symbol, quote)
-    return quote
+        try:
+            payload = await provider.get_quote(symbol)
+        except UpstoxAuthError:
+            raise
+        except Exception as error:
+            LOGGER.warning("Quote provider failed for %s: %s", symbol, error)
+            return None
+
+        if payload is None or payload.get("last_price") is None:
+            _inflight_results.pop(symbol, None)
+            return None
+
+        payload.setdefault("symbol", symbol.upper())
+        payload.setdefault("timestamp", datetime.now(UTC).isoformat())
+        payload.setdefault("source", "composite")
+        _remember(symbol, payload)
+        _inflight_results[symbol] = payload
+        return payload
+    finally:
+        event.set()
+        _inflight.pop(symbol, None)
+        _inflight_results.pop(symbol, None)
+
+
+def _position_fallback(conn: sqlite3.Connection, symbols: list[str]) -> dict[str, float]:
+    if not symbols:
+        return {}
+    import json as _json
+
+    placeholders = ",".join("?" for _ in symbols)
+    rows = conn.execute(
+        f"SELECT symbol, payload FROM positions WHERE symbol IN ({placeholders})",
+        tuple(s.upper() for s in symbols),
+    ).fetchall()
+    out: dict[str, float] = {}
+    for row in rows:
+        try:
+            payload = _json.loads(row["payload"]) if isinstance(row["payload"], str) else {}
+            price = _coerce_float(payload.get("last_price"))
+            if price is not None:
+                out[str(row["symbol"]).upper()] = price
+        except Exception:
+            pass
+    return out
 
 
 def _snapshot_fallback(
@@ -128,21 +153,24 @@ def _snapshot_fallback(
 ) -> dict[str, dict[str, Any]]:
     fallback = load_last_quotes(conn, symbols)
     now_iso = datetime.now(UTC).isoformat()
+    missing_symbols = [s for s in symbols if s.upper() not in fallback]
+    pos_prices = _position_fallback(conn, missing_symbols)
     result: dict[str, dict[str, Any]] = {}
     for symbol in symbols:
         entry = fallback.get(symbol.upper())
         if entry is None:
+            pos_price = pos_prices.get(symbol.upper())
             result[symbol.upper()] = {
                 "symbol": symbol.upper(),
-                "last_price": None,
+                "last_price": pos_price,
                 "previous_close": None,
                 "day_change": None,
-                "day_change_pct": None,
+                "day_change_pct": None if pos_price is None else 0.0,
                 "day_high": None,
                 "day_low": None,
                 "volume": None,
                 "timestamp": now_iso,
-                "source": "missing",
+                "source": "missing" if pos_price is None else "stale_cache",
             }
             continue
         last_price = _coerce_float(entry.get("last_price"))
@@ -170,41 +198,38 @@ def _live_enabled() -> bool:
 
 
 async def _fetch_live_quotes(symbols: list[str]) -> dict[str, dict[str, Any]]:
-    client = UpstoxClient()
+    provider = get_quote_provider()
     results: dict[str, dict[str, Any]] = {}
-    try:
-        async def one(symbol: str) -> None:
-            try:
-                results[symbol.upper()] = await asyncio.to_thread(_fetch_one, client, symbol)
-            except Exception:
-                pass
 
-        await asyncio.gather(*(one(s) for s in symbols))
-    finally:
-        close = getattr(client, "close", None)
-        if callable(close):
-            try:
-                close()
-            except Exception:
-                pass
+    async def one(symbol: str) -> None:
+        try:
+            payload = await _fetch_one(provider, symbol)
+        except Exception:
+            return
+        if payload is not None:
+            results[symbol.upper()] = payload
+
+    await asyncio.gather(*(one(s) for s in symbols))
     return results
 
 
 async def fetch_quotes(
     symbols: list[str], conn: sqlite3.Connection
 ) -> dict[str, dict[str, Any]]:
-    """Shared entry point used by both the REST endpoint and the EventBus poller."""
+    """Shared entry point used by both the REST endpoint and the EventBus poller.
+
+    Uses the configured QuoteProvider (composite: Upstox WS tick cache → yfinance).
+    Falls back to signal_snapshots for symbols that neither live source can cover.
+    """
     normalized = [s.strip().upper() for s in symbols if s.strip()]
     if not normalized:
         return {}
-    if _live_enabled():
-        live = await _fetch_live_quotes(normalized)
-        missing = [s for s in normalized if s not in live]
-        if missing:
-            fallback = _snapshot_fallback(conn, missing, source="stale_cache")
-            live.update(fallback)
-        return live
-    return _snapshot_fallback(conn, normalized, source="snapshot")
+    live = await _fetch_live_quotes(normalized)
+    missing = [s for s in normalized if s not in live]
+    if missing:
+        fallback = _snapshot_fallback(conn, missing, source="stale_cache")
+        live.update(fallback)
+    return live
 
 
 def _is_market_open(now: datetime | None = None) -> bool:

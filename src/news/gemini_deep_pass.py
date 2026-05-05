@@ -29,8 +29,8 @@ class DeepPassTrace(BaseModel):
     payload: dict[str, Any] = Field(default_factory=dict)
 
 
-def _headline_prompt(headline: "RawHeadline") -> str:
-    return (
+def _headline_prompt(headline: "RawHeadline", article_text: str | None = None) -> str:
+    parts = [
         "Return strict JSON matching the NewsBrief schema.\n"
         "Fields: headline_id, tickers, event_type, direction, magnitude, "
         "time_sensitivity, rationale, counter_considerations, generated_at.\n"
@@ -43,7 +43,10 @@ def _headline_prompt(headline: "RawHeadline") -> str:
         f"Source: {headline.source}\n"
         f"Title: {headline.title}\n"
         f"Body: {headline.body or ''}\n"
-    )
+    ]
+    if article_text:
+        parts.append(f"\nFull Article Content:\n{article_text}\n")
+    return "".join(parts)
 
 
 def _strip_code_fences(text: str) -> str:
@@ -129,13 +132,15 @@ def _fallback_worthy(error: Exception) -> bool:
     return any(keyword in message for keyword in ("quota", "rate limit", "429", "configured"))
 
 
-async def process(headline: "RawHeadline") -> "NewsBrief":
-    brief, _ = await process_with_trace(headline)
+async def process(headline: "RawHeadline", article_text: str | None = None) -> "NewsBrief":
+    brief, _ = await process_with_trace(headline, article_text=article_text)
     return brief
 
 
-async def process_with_trace(headline: "RawHeadline") -> tuple["NewsBrief", DeepPassTrace]:
-    prompt = _headline_prompt(headline)
+async def process_with_trace(
+    headline: "RawHeadline", *, article_text: str | None = None,
+) -> tuple["NewsBrief", DeepPassTrace]:
+    prompt = _headline_prompt(headline, article_text=article_text)
     started_perf = time.perf_counter()
     try:
         gemini_text = await _generate_with_gemini(prompt)
@@ -153,31 +158,14 @@ async def process_with_trace(headline: "RawHeadline") -> tuple["NewsBrief", Deep
     except (json.JSONDecodeError, ValidationError, RuntimeError) as error:
         if not isinstance(error, (json.JSONDecodeError, ValidationError)) and not _fallback_worthy(error):
             raise
-        LOGGER.warning("Gemini deep pass failed for %s, trying Groq fallback: %s", headline.id, error)
-
-    fallback_started = time.perf_counter()
-    try:
-        groq_text = await _generate_with_groq(prompt)
-        payload = json.loads(_strip_code_fences(groq_text))
-        brief = _normalize_generated_at(headline, _validate_payload(payload))
-        return brief, DeepPassTrace(
-            provider="groq",
-            model=settings.GROQ_MODEL,
-            status="accepted",
-            latency_ms=round((time.perf_counter() - fallback_started) * 1000, 6),
-            prompt=prompt,
-            raw_text=groq_text,
-            payload=payload,
-        )
-    except Exception as error:  # pragma: no cover - only hit when both LLM routes fail live.
-        LOGGER.warning("Groq fallback failed for %s, using heuristic brief: %s", headline.id, error)
+        LOGGER.warning("Gemini deep pass failed for %s, using heuristic brief: %s", headline.id, error)
         payload = _heuristic_payload(headline)
         brief = _normalize_generated_at(headline, _validate_payload(payload))
         return brief, DeepPassTrace(
             provider="heuristic",
             model="heuristic",
             status="accepted",
-            latency_ms=round((time.perf_counter() - fallback_started) * 1000, 6),
+            latency_ms=round((time.perf_counter() - started_perf) * 1000, 6),
             prompt=prompt,
             raw_text=None,
             payload=payload,

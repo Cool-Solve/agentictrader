@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 import logging
+from typing import Any
 
 import httpx
 
@@ -29,20 +30,25 @@ class MarketauxClient:
         *,
         limit: int = 20,
         raise_on_error: bool = False,
+        published_after: datetime | None = None,
     ) -> list[dict[str, str]]:
         if not self.api_key:
             return []
 
+        params: dict[str, Any] = {
+            "api_token": self.api_key,
+            "symbols": ",".join(symbols),
+            "filter_entities": "true",
+            "language": "en",
+            "limit": limit,
+        }
+        if published_after is not None:
+            params["published_after"] = published_after.astimezone(UTC).strftime("%Y-%m-%dT%H:%M")
+
         try:
             response = self._http_client.get(
                 self.endpoint,
-                params={
-                    "api_token": self.api_key,
-                    "symbols": ",".join(symbols),
-                    "filter_entities": "true",
-                    "language": "en",
-                    "limit": limit,
-                },
+                params=params,
                 headers={"Accept": "application/json"},
             )
             response.raise_for_status()
@@ -71,8 +77,22 @@ class MarketauxClient:
             )
         return headlines
 
-    def ingest_watchlist(self, symbols: list[str], *, limit: int = 20, raise_on_error: bool = False) -> int:
-        return insert_raw_headlines(self.fetch_watchlist(symbols, limit=limit, raise_on_error=raise_on_error))
+    def ingest_watchlist(
+        self,
+        symbols: list[str],
+        *,
+        limit: int = 20,
+        raise_on_error: bool = False,
+        published_after: datetime | None = None,
+    ) -> int:
+        return insert_raw_headlines(
+            self.fetch_watchlist(
+                symbols,
+                limit=limit,
+                raise_on_error=raise_on_error,
+                published_after=published_after,
+            )
+        )
 
 
 class RSSHash:

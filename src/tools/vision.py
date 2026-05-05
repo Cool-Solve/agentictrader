@@ -10,7 +10,7 @@ import mplfinance as mpf
 import pandas as pd
 
 from src.config import settings
-from src.data.upstox_client import UpstoxClient
+from src.data.providers import get_candle_provider
 from src.signals.technical import score as technical_score
 
 from .base import ToolRegistry, ToolResult, read_disk_cache, write_disk_cache
@@ -19,14 +19,10 @@ matplotlib.use("Agg")
 
 
 def _load_candles(symbol: str, timeframe: str, bars: int = 200) -> pd.DataFrame:
-    client = UpstoxClient()
-    try:
-        end = date.today()
-        start = end - timedelta(days=max(5, bars))
-        frame = client.get_candles(symbol, timeframe, start, end)
-        return frame.tail(bars)
-    finally:
-        client.close()
+    end = date.today()
+    start = end - timedelta(days=max(5, bars))
+    frame = get_candle_provider().get_candles(symbol, timeframe, start, end)
+    return frame.tail(bars)
 
 
 def _render_chart_png(candles: pd.DataFrame) -> bytes:

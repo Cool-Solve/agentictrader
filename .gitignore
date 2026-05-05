@@ -1,7 +1,17 @@
 .env
 .venv/
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
 __pycache__/
 *.egg-info/
-data/*.sqlite
+.coverage
+.coverage.*
+htmlcov/
 
+data/cache/
+data/backtest/cache/
+dashboard_v2/frontend/data/cache/
+data/logs/
+
+data/*.sqlite

@@ -3,11 +3,10 @@ from __future__ import annotations
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
-import httpx
 import pandas as pd
 
 from src.config import settings
-from src.data.upstox_client import UpstoxClient
+from src.data.providers import get_candle_provider
 
 REQUIRED_COLUMNS = ["timestamp", "open", "high", "low", "close", "volume", "open_interest"]
 
@@ -65,25 +64,18 @@ def _write_cache(path: Path, frame: pd.DataFrame) -> None:
     frame.to_csv(path, index=False)
 
 
-def _fetch_from_upstox(
+def _fetch_candles(
     symbol: str,
     interval: str,
     start_date: date,
     end_date: date,
 ) -> pd.DataFrame:
-    client = UpstoxClient()
-    try:
-        try:
-            frame = client.get_candles(symbol, interval, start_date, end_date)
-        except httpx.HTTPStatusError as error:
-            if error.response.status_code != 400:
-                raise
-            fallback_end = min(end_date, date.today() - timedelta(days=1))
-            if fallback_end < start_date:
-                raise
-            frame = client.get_candles(symbol, interval, start_date, fallback_end)
-    finally:
-        client.close()
+    provider = get_candle_provider()
+    frame = provider.get_candles(symbol, interval, start_date, end_date)
+    if frame is None or frame.empty:
+        fallback_end = min(end_date, date.today() - timedelta(days=1))
+        if fallback_end >= start_date:
+            frame = provider.get_candles(symbol, interval, start_date, fallback_end)
     return _normalize_frame(frame)
 
 
@@ -112,10 +104,10 @@ def load_candles(
         if not cached.empty:
             return cached
 
-    frame = _fetch_from_upstox(symbol, interval, start_date, end_date)
+    frame = _fetch_candles(symbol, interval, start_date, end_date)
     if frame.empty:
         raise RuntimeError(
-            f"Upstox returned no candles for {symbol.upper()} interval={interval} "
+            f"Candle provider returned no candles for {symbol.upper()} interval={interval} "
             f"between {start_date.isoformat()} and {end_date.isoformat()}."
         )
 

@@ -30,6 +30,8 @@ class Settings(BaseSettings):
 
     GROQ_API_KEY: str = ""
     GROQ_MODEL: str = "llama-3.3-70b-versatile"
+    GROQ_GATE_MODEL: str = "qwen/qwen3-32b"
+    GROQ_GATE_ENABLED: bool = True
 
     UPSTOX_API_KEY: str = ""
     UPSTOX_API_SECRET: str = ""
@@ -68,8 +70,17 @@ class Settings(BaseSettings):
         "M&M,MARUTI,MAXHEALTH,NESTLEIND,NTPC,ONGC,POWERGRID,SBILIFE,SHRIRAMFIN,"
         "SUNPHARMA,TATACONSUM,TATAMOTORS,TATASTEEL,TECHM,TITAN,ULTRACEMCO"
     )
+    OLLAMA_BASE_URL: str = "http://localhost:11434"
+    OLLAMA_TRIAGE_MODEL: str = "qwen3.5:4b"
+    OLLAMA_TRIAGE_TIMEOUT_SECONDS: int = 120
+    OLLAMA_TRIAGE_ENABLED: bool = True
+    OLLAMA_TRIAGE_BATCH_SIZE: int = 10
+
     NEWS_POLL_INTERVAL_SECONDS: int = 30
     MARKETAUX_POLL_INTERVAL_SECONDS: int = 240
+    GOOGLE_NEWS_TICKER_POLL_INTERVAL_SECONDS: int = 120
+    YFINANCE_NEWS_POLL_INTERVAL_SECONDS: int = 180
+    YFINANCE_NEWS_BATCH_SIZE: int = 5
     TOOL_BUDGET_DEFAULT: int = 8
     DEBATE_DAILY_LIMIT: int = 50
     MAX_POSITION_INR: float = 0.0
@@ -86,6 +97,16 @@ class Settings(BaseSettings):
     DASHBOARD_SNAPSHOT_INTERVAL_SECONDS: int = 60
     DASHBOARD_V2_HOST: str = "127.0.0.1"
     DASHBOARD_V2_PORT: int = 8000
+
+    # Data provider selection (swappable read sources; writes stay on Upstox).
+    DATA_PROVIDER_QUOTE: str = "composite"
+    DATA_PROVIDER_CANDLES: str = "composite"
+    DATA_PROVIDER_FUNDAMENTALS: str = "composite"
+    YFINANCE_THROTTLE_RPS: float = 1.0
+    YFINANCE_INTRADAY_CACHE_TTL_SECONDS: int = 60
+    YFINANCE_DAILY_CACHE_TTL_SECONDS: int = 86400
+    TICK_CACHE_MAX_AGE_SECONDS: float = 5.0
+    DASHBOARD_TICK_SUPERVISOR_ENABLED: bool = True
 
     @computed_field
     @property
