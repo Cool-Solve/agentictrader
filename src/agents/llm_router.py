@@ -548,11 +548,12 @@ async def run_node(
             "temperature": 0,
             "system": system_blocks,
             "messages": messages,
-            "output_config": {"format": {"type": "json_schema", "schema": output_schema}},
         }
         if tool_payloads:
             request["tools"] = tool_payloads
             request["tool_choice"] = {"type": "auto"}
+        else:
+            request["output_config"] = {"format": {"type": "json_schema", "schema": output_schema}}
 
         response = await _call_model(sonnet_create, **request)
         blocks = list(getattr(response, "content", []))
